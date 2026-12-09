@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>黑洞合并实验室 · 小小宇宙游戏</title>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('desktop') === '1') return;
+      var isMobileUA = /Android|iPhone|iPod|Mobile|Windows Phone/i.test(navigator.userAgent);
+      var isNarrowTouch = window.matchMedia && window.matchMedia('(max-width: 700px) and (pointer: coarse)').matches;
+      if (isMobileUA || isNarrowTouch) {
+        window.location.replace('mobile.html' + window.location.hash);
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg-top: #090f2c;
@@ -110,6 +121,9 @@
 
     .pill-btn {
       appearance: none;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
       border: 1.5px solid var(--border);
       background: rgba(255, 255, 255, 0.08);
       color: #eef5ff;
@@ -712,6 +726,7 @@
         <span id="starCounter" class="star-counter">⭐ 探究星：0 / 3</span>
         <button id="soundBtn" class="pill-btn" type="button" aria-pressed="true">🔊 音效开</button>
         <button id="infoBtn" class="pill-btn" type="button">📖 科学小卡片</button>
+        <a class="pill-btn" href="mobile.html">📱 移动版</a>
       </div>
     </header>
 

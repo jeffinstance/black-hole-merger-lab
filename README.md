@@ -2,8 +2,10 @@
 
 面向小学生的互动科学探究网页小游戏，用于演示《黑洞合并能量模拟探究》：通过“猜想 → 模拟 → 对比 → 结论”，直观理解黑洞合并时的质量亏损与质能转化。
 
-- **在线试玩**：https://jeffinstance.github.io/black-hole-merger-lab/
-- **离线运行**：下载本项目，直接双击 `index.html` 即可在电脑或手机浏览器中打开，无需安装依赖或联网。
+- **在线试玩（自动适配电脑与手机）**：https://jeffinstance.github.io/black-hole-merger-lab/
+- **移动版直达**：https://jeffinstance.github.io/black-hole-merger-lab/mobile.html
+- **桌面版直达**：https://jeffinstance.github.io/black-hole-merger-lab/index.html?desktop=1
+- **离线运行**：下载本项目，电脑双击 `index.html`、手机打开 `mobile.html` 即可运行，无需安装依赖或联网。
 
 ## 游戏特色
 
