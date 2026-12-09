@@ -2,9 +2,16 @@
   "description": "黑洞合并实验室 - 微信小程序工程配置",
   "packOptions": {
     "ignore": [
-      { "type": "file", "value": ".eslintrc.js" },
-      { "type": "file", "value": "README.md" }
-    ]
+      {
+        "value": ".eslintrc.js",
+        "type": "file"
+      },
+      {
+        "value": "README.md",
+        "type": "file"
+      }
+    ],
+    "include": []
   },
   "setting": {
     "bundle": false,
@@ -34,11 +41,21 @@
     "minifyWXML": true,
     "showES6CompileOption": false,
     "useCompilerPlugins": false,
-    "ignoreUploadUnusedFiles": true
+    "ignoreUploadUnusedFiles": true,
+    "compileWorklet": false,
+    "localPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
   },
   "compileType": "miniprogram",
   "libVersion": "3.5.8",
-  "appid": "touristappid",
+  "appid": "wxf7b6dc6a9a119e11",
   "projectname": "black-hole-merger-lab",
-  "condition": {}
+  "condition": {},
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {}
 }
