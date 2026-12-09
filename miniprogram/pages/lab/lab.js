@@ -122,6 +122,15 @@ Page({
     this.stopStageLoop();
   },
 
+  onResize() {
+    if (this.data.sheetOpen) return;
+    if (this.data.tab === 'lab') {
+      this.initStageCanvas();
+    } else {
+      this.initAndDrawChart();
+    }
+  },
+
   onShareAppMessage() {
     return {
       title: '🌌 黑洞合并实验室：测测两个黑洞合体释放多大能量！',
