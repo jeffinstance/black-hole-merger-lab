@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黑洞合并实验室 · 小小宇宙游戏</title>
+  <style>
+    :root {
+      --bg-top: #090f2c;
+      --bg-bottom: #12103b;
+      --card: rgba(20, 29, 68, 0.88);
+      --card-light: rgba(34, 48, 102, 0.72);
+      --border: rgba(145, 186, 255, 0.28);
+      --text: #f3f7ff;
+      --sub: #b5c8f2;
+      --gold: #ffd059;
+      --orange: #ff8a3d;
+      --cyan: #5ce8ff;
+      --pink: #ff79c6;
+      --green: #52f0a8;
+      --radius: 22px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(92, 232, 255, 0.16), transparent 40%),
+        radial-gradient(circle at 86% 14%, rgba(255, 121, 198, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(255, 208, 89, 0.12), transparent 45%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ffd059, #ff7b54);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      box-shadow: 0 6px 18px rgba(255, 138, 61, 0.38);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--sub);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .star-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 208, 89, 0.16);
+      border: 1.5px solid rgba(255, 208, 89, 0.5);
+      color: #ffe799;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef5ff;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* Guide Bubble (Astronaut Xiaoyu) */
+    .guide-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 16px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #5ce8ff, #7c7bff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(92, 232, 255, 0.35);
+    }
+
+    .guide-content {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .guide-text {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .guide-text strong {
+      color: var(--gold);
+    }
+
+    .guess-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .guess-btn {
+      appearance: none;
+      border: 2px solid rgba(145, 186, 255, 0.36);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .guess-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      background: rgba(92, 232, 255, 0.18);
+    }
+
+    .guess-btn.active {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, #ffd059, #ff8a3d);
+      color: #1c1200;
+      box-shadow: 0 5px 15px rgba(255, 180, 60, 0.38);
+    }
+
+    /* Main Game Stage Card */
+    .game-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(145, 186, 255, 0.28);
+      background: #040717;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: rgba(8, 15, 42, 0.8);
+      border: 1.5px solid rgba(145, 186, 255, 0.4);
+      color: #dff4ff;
+      pointer-events: none;
+    }
+
+    .stage-pill.boom {
+      background: rgba(88, 34, 8, 0.9);
+      border-color: var(--gold);
+      color: #ffe89e;
+    }
+
+    .stage-tiny-note {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 0.74rem;
+      color: rgba(196, 218, 255, 0.8);
+      background: rgba(6, 10, 28, 0.68);
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Controls beneath stage */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .bh-control {
+      background: var(--card-light);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .bh-control.orange {
+      border-color: rgba(255, 184, 77, 0.42);
+    }
+
+    .bh-control.blue {
+      border-color: rgba(92, 232, 255, 0.42);
+    }
+
+    .bh-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .bh-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bh-mass-badge {
+      font-size: 0.96rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-mini {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .step-mini:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(1.08);
+    }
+
+    .step-mini:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 8px;
+      cursor: pointer;
+    }
+
+    #massASlider { accent-color: var(--gold); }
+    #massBSlider { accent-color: var(--cyan); }
+
+    /* Challenge Presets + Big Go Button */
+    .play-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .missions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mission-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e8f2ff;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mission-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--cyan);
+      background: rgba(92, 232, 255, 0.16);
+    }
+
+    .mission-btn.active {
+      border-color: var(--cyan);
+      background: rgba(92, 232, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .mission-btn.cleared {
+      border-color: rgba(82, 240, 168, 0.65);
+    }
+
+    .go-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 220px;
+    }
+
+    .btn-go {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #1c1000;
+      background: linear-gradient(135deg, #ffe270 0%, #ff9b3d 55%, #ff5f7e 100%);
+      box-shadow: 0 8px 22px rgba(255, 128, 72, 0.45);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn-go:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 11px 26px rgba(255, 128, 72, 0.6);
+    }
+
+    .btn-go:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-go:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Result Strip (3 big colorful cards) */
+    .result-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-card {
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(10, 16, 42, 0.72);
+      border: 1.5px solid var(--border);
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card.pop {
+      transform: scale(1.03);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 208, 89, 0.26);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--sub);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: clamp(1.08rem, 2.2vw, 1.38rem);
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.cyan { color: #8af1ff; }
+    .stat-val.green { color: #7ef7bf; }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: #93addb;
+      margin-top: 3px;
+    }
+
+    .fun-compare {
+      margin-top: 10px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: rgba(82, 240, 168, 0.12);
+      border: 1px solid rgba(82, 240, 168, 0.35);
+      color: #a8ffd5;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+
+    .fun-compare.show {
+      display: block;
+    }
+
+    /* Comparison + Trophy Card */
+    .board-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .board-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .board-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) minmax(0, 1.15fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .chart-panel {
+      background: rgba(7, 12, 34, 0.75);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .chart-caption {
+      font-size: 0.8rem;
+      color: var(--sub);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    #chartCanvas {
+      width: 100%;
+      height: 195px;
+      display: block;
+    }
+
+    .mini-table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: rgba(7, 12, 34, 0.68);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 9px 8px;
+      text-align: center;
+      border-bottom: 1px solid rgba(145, 186, 255, 0.14);
+      white-space: nowrap;
+    }
+
+    th {
+      background: rgba(40, 56, 118, 0.52);
+      color: #d7e7ff;
+      font-size: 0.8rem;
+    }
+
+    tbody tr.latest {
+      background: rgba(92, 232, 255, 0.14);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-msg {
+      padding: 34px 12px !important;
+      color: #8ea7d8;
+      white-space: normal !important;
+    }
+
+    /* Victory Banner */
+    .trophy-banner {
+      margin-top: 14px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(44, 112, 92, 0.55), rgba(50, 44, 118, 0.78));
+      border: 2px solid rgba(82, 240, 168, 0.65);
+      display: none;
+    }
+
+    .trophy-banner.show {
+      display: block;
+    }
+
+    .trophy-title {
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: #ffe885;
+      margin-bottom: 6px;
+    }
+
+    .trophy-text {
+      font-size: 0.92rem;
+      color: #eef8ff;
+    }
+
+    .trophy-note {
+      margin-top: 7px;
+      font-size: 0.8rem;
+      color: #ffd996;
+    }
+
+    /* Science Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 20, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: #131c44;
+      border: 2px solid rgba(145, 186, 255, 0.45);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #ffe285;
+    }
+
+    .modal-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      font-size: 0.88rem;
+      color: #dce9ff;
+    }
+
+    .modal-list li {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .modal-list strong {
+      color: #82eeff;
+    }
+
+    @media (max-width: 760px) {
+      .controls-grid,
+      .result-strip,
+      .board-grid {
+        grid-template-columns: 1fr;
+      }
+      .stage-wrap {
+        height: 290px;
+      }
+      .go-wrap {
+        justify-content: stretch;
+        width: 100%;
+      }
+      .btn-go {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌌</div>
+        <div>
+          <h1>黑洞合并实验室</h1>
+          <p>小小宇宙探究游戏 · 看看黑洞撞在一起有多强！</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="starCounter" class="star-counter">⭐ 探究星：0 / 3</span>
+        <button id="soundBtn" class="pill-btn" type="button" aria-pressed="true">🔊 音效开</button>
+        <button id="infoBtn" class="pill-btn" type="button">📖 科学小卡片</button>
+      </div>
+    </header>
+
+    <!-- Guide Astronaut Xiaoyu -->
+    <section class="guide-bar" aria-label="科学小向导">
+      <div class="avatar" aria-hidden="true">🧑‍🚀</div>
+      <div class="guide-content">
+        <div id="guideText" class="guide-text">
+          嗨！先猜一猜：如果两个黑洞<strong>更重</strong>，它们合并时爆发的能量会怎样？
+        </div>
+        <div class="guess-row" role="group" aria-label="我的科学猜想">
+          <button class="guess-btn" type="button" data-guess="larger">💥 能量更大</button>
+          <button class="guess-btn" type="button" data-guess="smaller">🫧 能量更小</button>
+          <button class="guess-btn" type="button" data-guess="same">😐 一样大</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Game Card -->
+    <section class="game-card" aria-label="黑洞模拟舞台">
+      <div class="stage-wrap">
+        <canvas id="gameCanvas" aria-label="黑洞合并动画舞台"></canvas>
+        <div id="stagePill" class="stage-pill">✨ 准备出发！点下方按钮让它们合并</div>
+        <div class="stage-tiny-note">动画为科普示意 · 损失比例固定 5%</div>
+      </div>
+
+      <!-- Two Fun Black Hole Controls -->
+      <div class="controls-grid">
+        <div class="bh-control orange">
+          <div class="bh-head">
+            <span class="bh-name">🟠 黑洞大橘</span>
+            <span class="bh-mass-badge"><span id="massAText">10</span> ☀️ 太阳质量</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-mini" type="button" id="minusA" aria-label="减少黑洞大橘质量">−</button>
+            <input id="massASlider" type="range" min="5" max="100" step="1" value="10" aria-label="黑洞大橘质量" />
+            <button class="step-mini" type="button" id="plusA" aria-label="增加黑洞大橘质量">+</button>
+          </div>
+        </div>
+
+        <div class="bh-control blue">
+          <div class="bh-head">
+            <span class="bh-name">🔵 黑洞小蓝</span>
+            <span class="bh-mass-badge"><span id="massBText">10</span> ☀️ 太阳质量</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-mini" type="button" id="minusB" aria-label="减少黑洞小蓝质量">−</button>
+            <input id="massBSlider" type="range" min="5" max="100" step="1" value="10" aria-label="黑洞小蓝质量" />
+            <button class="step-mini" type="button" id="plusB" aria-label="增加黑洞小蓝质量">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge Presets + Big Merge Button -->
+      <div class="play-bar">
+        <div class="missions" role="group" aria-label="推荐挑战关卡">
+          <button class="mission-btn active" type="button" data-a="10" data-b="10">🥉 第1关 10+10</button>
+          <button class="mission-btn" type="button" data-a="20" data-b="20">🥈 第2关 20+20</button>
+          <button class="mission-btn" type="button" data-a="30" data-b="30">🥇 第3关 30+30</button>
+        </div>
+        <div class="go-wrap">
+          <button id="mergeBtn" class="btn-go" type="button">💥 开始合并！</button>
+          <button id="resetBtn" class="pill-btn" type="button">↺ 重置</button>
+        </div>
+      </div>
+
+      <!-- 3 Big Kid-Friendly Result Cards -->
+      <div class="result-strip">
+        <div class="stat-card" id="cardLoss">
+          <div class="stat-label">✨ 变身能量的质量（5%）</div>
+          <div class="stat-val gold" id="valLoss">等待合并</div>
+          <div class="stat-sub" id="subLoss">合并前总质量：20 个太阳</div>
+        </div>
+        <div class="stat-card" id="cardEnergy">
+          <div class="stat-label">⚡ 释放总能量（E = mc<sup>2</sup>）</div>
+          <div class="stat-val cyan" id="valEnergy">—</div>
+          <div class="stat-sub">单位：焦耳 (J)</div>
+        </div>
+        <div class="stat-card" id="cardTnt">
+          <div class="stat-label">💣 相当于 TNT 炸药</div>
+          <div class="stat-val green" id="valTnt">—</div>
+          <div class="stat-sub">单位：吨 TNT</div>
+        </div>
+      </div>
+
+      <div id="funCompare" class="fun-compare"></div>
+    </section>
+
+    <!-- Comparison Chart & Mini Log + Trophy -->
+    <section class="board-card" aria-label="实验对比成绩单">
+      <div class="board-head">
+        <div class="board-title">📊 我的实验对比图</div>
+        <button id="clearBtn" class="pill-btn" type="button">🗑 清空重玩</button>
+      </div>
+
+      <div class="board-grid">
+        <div class="chart-panel">
+          <div class="chart-caption">
+            <span>柱子越高，能量越强！</span>
+            <span>× 10<sup>47</sup> 焦耳</span>
+          </div>
+          <canvas id="chartCanvas" aria-label="释放能量对比柱状图"></canvas>
+        </div>
+
+        <div class="mini-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>次数</th>
+                <th>黑洞组合</th>
+                <th>损失质量</th>
+                <th>释放能量 (焦耳)</th>
+                <th>TNT 当量 (吨)</th>
+              </tr>
+            </thead>
+            <tbody id="logBody">
+              <tr>
+                <td colspan="5" class="empty-msg">还没有记录哦～试着依次挑战 10+10、20+20、30+30 三关，集齐 3 颗探究星！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="trophyBanner" class="trophy-banner">
+        <div id="trophyTitle" class="trophy-title">🏆 闯关成功！获得“小小黑洞探险家”勋章！</div>
+        <p id="trophyText" class="trophy-text"></p>
+        <p class="trophy-note">💡 小提醒：这是“损失比例固定为 5%”简化模型内的规律，不是真实黑洞合并的直接实验验证；真实宇宙中还会受质量比、自旋等因素影响哦！</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Science Card Modal -->
+  <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">📖 科学小卡片（模型说明）</h2>
+        <button id="closeModalBtn" class="pill-btn" type="button">✕ 关闭</button>
+      </div>
+      <ul class="modal-list">
+        <li><strong>质能方程 E = mc<sup>2</sup>：</strong>黑洞合并时，消失的质量并不会凭空不见，而是全部变成了强大的引力波能量！</li>
+        <li><strong>为什么是 5%？</strong>这是适合小学生探究的简化模型假设。真实黑洞合并的能量损失比例并不是固定 5%，还与<strong>质量比</strong>和<strong>自旋</strong>有关。</li>
+        <li><strong>控制变量小窍门：</strong>推荐玩 10+10、20+20、30+30 三关，让两个黑洞质量保持相等（质量比 1:1 不变），只改变总质量，规律看得最清楚！</li>
+        <li><strong>动画说明：</strong>可爱的黑洞眼睛、爆炸火花和波纹都是为了好玩好懂画出来的示意效果，不是真实引力波波形。</li>
+        <li><strong>科学常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> 千克；光速 c = 299,792,458 米/秒；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SOLAR_MASS_KG = 1.989e30;
+      const C = 299792458;
+      const C2 = C * C;
+      const TNT_J = 4.184e9;
+      const LOSS_RATIO = 0.05;
+
+      const state = {
+        guess: null, // 'larger' | 'smaller' | 'same'
+        massA: 10,
+        massB: 10,
+        soundOn: true,
+        records: [],
+        clearedMissions: new Set(),
+        trophyCelebrated: false,
+        anim: {
+          mode: 'idle', // 'idle' | 'spin' | 'boom' | 'done'
+          elapsed: 0,
+          angle: 0.4,
+          massA: 10,
+          massB: 10,
+          result: null,
+          recorded: false,
+          shake: 0,
+          flash: 0,
+          ripples: [],
+          sparks: [],
+          confetti: [],
+          popText: '',
+          popAlpha: 0
+        }
+      };
+
+      // DOM refs
+      const starCounter = document.getElementById('starCounter');
+      const soundBtn = document.getElementById('soundBtn');
+      const infoBtn = document.getElementById('infoBtn');
+      const infoModal = document.getElementById('infoModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+
+      const guideText = document.getElementById('guideText');
+      const guessBtns = Array.from(document.querySelectorAll('.guess-btn'));
+
+      const massASlider = document.getElementById('massASlider');
+      const massBSlider = document.getElementById('massBSlider');
+      const massAText = document.getElementById('massAText');
+      const massBText = document.getElementById('massBText');
+      const minusA = document.getElementById('minusA');
+      const plusA = document.getElementById('plusA');
+      const minusB = document.getElementById('minusB');
+      const plusB = document.getElementById('plusB');
+      const missionBtns = Array.from(document.querySelectorAll('.mission-btn'));
+      const mergeBtn = document.getElementById('mergeBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const stagePill = document.getElementById('stagePill');
+
+      const cardLoss = document.getElementById('cardLoss');
+      const cardEnergy = document.getElementById('cardEnergy');
+      const cardTnt = document.getElementById('cardTnt');
+      const valLoss = document.getElementById('valLoss');
+      const subLoss = document.getElementById('subLoss');
+      const valEnergy = document.getElementById('valEnergy');
+      const valTnt = document.getElementById('valTnt');
+      const funCompare = document.getElementById('funCompare');
+
+      const clearBtn = document.getElementById('clearBtn');
+      const logBody = document.getElementById('logBody');
+      const trophyBanner = document.getElementById('trophyBanner');
+      const trophyTitle = document.getElementById('trophyTitle');
+      const trophyText = document.getElementById('trophyText');
+
+      const gameCanvas = document.getElementById('gameCanvas');
+      const ctx = gameCanvas.getContext('2d');
+      const chartCanvas = document.getElementById('chartCanvas');
+      const chartCtx = chartCanvas.getContext('2d');
+
+      // Formatting helpers
+      function cleanNum(n) {
+        return Number.isInteger(n) ? String(n) : Number(n.toFixed(2)).toString();
+      }
+
+      function sciHTML(val, digits = 2) {
+        if (!Number.isFinite(val) || val === 0) return '0';
+        const exp = Math.floor(Math.log10(Math.abs(val)));
+        let m = Number((val / Math.pow(10, exp)).toFixed(digits));
+        let e = exp;
+        if (m >= 10) {
+          m = 1;
+          e += 1;
+        }
+        return `${m.toFixed(digits)} × 10<sup>${e}</sup>`;
+      }
+
+      function compute(m1, m2) {
+        const total = m1 + m2;
+        const loss = total * LOSS_RATIO;
+        const finalMass = total - loss;
+        const lossKg = loss * SOLAR_MASS_KG;
+        const energyJ = lossKg * C2;
+        const tntTons = energyJ / TNT_J;
+        let rank = '✨ 宇宙烟花级';
+        if (total >= 120) rank = '👑 超级星系震撼级';
+        else if (total >= 60) rank = '🔥 超新星风暴级';
+        else if (total >= 40) rank = '⚡ 超级能量爆发级';
+        return { m1, m2, total, finalMass, loss, lossKg, energyJ, tntTons, rank };
+      }
+
+      // Fun playful Web Audio sound
+      let audioCtx = null;
+      function playMergerSound(total) {
+        if (!state.soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+
+          // Rising chirp
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 1.28);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 1.65);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.35);
+          gain.gain.linearRampToValueAtTime(0.2, now + 1.28);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.75);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 1.8);
+        } catch (_) {}
+      }
+
+      function playVictoryChime() {
+        if (!state.soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          const now = audioCtx.currentTime;
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.09);
+            gain.gain.setValueAtTime(0.001, now + i * 0.09);
+            gain.gain.linearRampToValueAtTime(0.11, now + i * 0.09 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.09);
+            osc.stop(now + i * 0.09 + 0.3);
+          });
+        } catch (_) {}
+      }
+
+      // Guess interaction
+      const guessTextMap = {
+        larger: '越重，爆发的能量越大',
+        smaller: '越重，爆发的能量越小',
+        same: '不管多重，能量都一样'
+      };
+
+      guessBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.guess = btn.dataset.guess;
+          guessBtns.forEach(b => b.classList.toggle('active', b === btn));
+          updateGuideMessage();
+          updateTrophy();
+        });
+      });
+
+      function updateGuideMessage() {
+        const uniqueCount = new Set(state.records.map(r => r.total)).size;
+        if (uniqueCount >= 3) {
+          guideText.innerHTML = '太棒啦！你集齐了 <strong>3 颗探究星</strong>，快看下面的探险家勋章和发现吧！';
+        } else if (state.guess) {
+          const left = 3 - uniqueCount;
+          guideText.innerHTML = `你猜：<strong>${guessTextMap[state.guess]}</strong>！再完成 <strong>${left} 组</strong>不同质量的合并就能揭晓答案！`;
+        } else if (uniqueCount > 0) {
+          guideText.innerHTML = `已经完成 ${uniqueCount} 组啦！也可以顺手点一下你的猜想，再试 ${3 - uniqueCount} 组不同质量～`;
+        } else {
+          guideText.innerHTML = '嗨！先猜一猜：如果两个黑洞<strong>更重</strong>，它们合并时爆发的能量会怎样？';
+        }
+      }
+
+      // Sound & Info Modal
+      soundBtn.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        soundBtn.setAttribute('aria-pressed', String(state.soundOn));
+        soundBtn.textContent = state.soundOn ? '🔊 音效开' : '🔇 音效关';
+      });
+
+      infoBtn.addEventListener('click', () => infoModal.classList.add('open'));
+      closeModalBtn.addEventListener('click', () => infoModal.classList.remove('open'));
+      infoModal.addEventListener('click', e => {
+        if (e.target === infoModal) infoModal.classList.remove('open');
+      });
+
+      // Mass Controls
+      function isBusy() {
+        return state.anim.mode === 'spin' || state.anim.mode === 'boom';
+      }
+
+      function setDisabled(disabled) {
+        [massASlider, massBSlider, minusA, plusA, minusB, plusB, mergeBtn].forEach(el => {
+          el.disabled = disabled;
+        });
+        missionBtns.forEach(b => (b.disabled = disabled));
+        mergeBtn.textContent = disabled ? '🌀 加速旋转合并中...' : '💥 开始合并！';
+      }
+
+      function syncMassUI() {
+        state.massA = Math.max(5, Math.min(100, Math.round(state.massA)));
+        state.massB = Math.max(5, Math.min(100, Math.round(state.massB)));
+        massASlider.value = state.massA;
+        massBSlider.value = state.massB;
+        massAText.textContent = state.massA;
+        massBText.textContent = state.massB;
+
+        if (state.records.length === 0) {
+          subLoss.textContent = `合并前总质量：${state.massA + state.massB} 个太阳`;
+        }
+
+        missionBtns.forEach(btn => {
+          const key = `${btn.dataset.a}+${btn.dataset.b}`;
+          const active = Number(btn.dataset.a) === state.massA && Number(btn.dataset.b) === state.massB;
+          btn.classList.toggle('active', active);
+          btn.classList.toggle('cleared', state.clearedMissions.has(key));
+          const base = key === '10+10' ? '🥉 第1关 10+10' : key === '20+20' ? '🥈 第2关 20+20' : '🥇 第3关 30+30';
+          btn.textContent = state.clearedMissions.has(key) ? `${base} ✅` : base;
+        });
+
+        if (state.anim.mode === 'idle' || state.anim.mode === 'done') {
+          state.anim.massA = state.massA;
+          state.anim.massB = state.massB;
+          if (state.anim.mode === 'done') resetStage();
+        }
+      }
+
+      massASlider.addEventListener('input', () => { state.massA = Number(massASlider.value); syncMassUI(); });
+      massBSlider.addEventListener('input', () => { state.massB = Number(massBSlider.value); syncMassUI(); });
+      minusA.addEventListener('click', () => { if (!isBusy()) { state.massA -= 5; syncMassUI(); } });
+      plusA.addEventListener('click', () => { if (!isBusy()) { state.massA += 5; syncMassUI(); } });
+      minusB.addEventListener('click', () => { if (!isBusy()) { state.massB -= 5; syncMassUI(); } });
+      plusB.addEventListener('click', () => { if (!isBusy()) { state.massB += 5; syncMassUI(); } });
+
+      missionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (isBusy()) return;
+          state.massA = Number(btn.dataset.a);
+          state.massB = Number(btn.dataset.b);
+          syncMassUI();
+        });
+      });
+
+      function resetStage() {
+        state.anim.mode = 'idle';
+        state.anim.elapsed = 0;
+        state.anim.massA = state.massA;
+        state.anim.massB = state.massB;
+        state.anim.ripples = [];
+        state.anim.sparks = [];
+        state.anim.flash = 0;
+        state.anim.shake = 0;
+        state.anim.popAlpha = 0;
+        setDisabled(false);
+        stagePill.classList.remove('boom');
+        stagePill.textContent = '✨ 准备出发！点下方按钮让它们合并';
+      }
+
+      resetBtn.addEventListener('click', resetStage);
+
+      // Start Merge!
+      mergeBtn.addEventListener('click', () => {
+        if (isBusy()) return;
+        const res = compute(state.massA, state.massB);
+        state.anim.mode = 'spin';
+        state.anim.elapsed = 0;
+        state.anim.massA = state.massA;
+        state.anim.massB = state.massB;
+        state.anim.result = res;
+        state.anim.recorded = false;
+        state.anim.ripples = [];
+        state.anim.sparks = [];
+        state.anim.flash = 0;
+        state.anim.shake = 0;
+
+        setDisabled(true);
+        stagePill.classList.remove('boom');
+        stagePill.textContent = '🌀 越来越快！黑洞正在互相靠近...';
+        playMergerSound(res.total);
+      });
+
+      function showResult(res) {
+        valLoss.innerHTML = `${cleanNum(res.loss)} <span style="font-size:0.75em;">个太阳</span>`;
+        subLoss.textContent = `总质量 ${res.total} → 合并后剩 ${cleanNum(res.finalMass)} 个太阳`;
+        valEnergy.innerHTML = `${sciHTML(res.energyJ, 2)} <span style="font-size:0.72em;">焦耳</span>`;
+        valTnt.innerHTML = `${sciHTML(res.tntTons, 2)} <span style="font-size:0.72em;">吨</span>`;
+
+        [cardLoss, cardEnergy, cardTnt].forEach(c => {
+          c.classList.add('pop');
+          setTimeout(() => c.classList.remove('pop'), 650);
+        });
+
+        if (state.records.length >= 2) {
+          const first = state.records[0];
+          const mult = res.total / first.total;
+          funCompare.classList.add('show');
+          if (Math.abs(mult - 1) > 0.01) {
+            funCompare.textContent = `🌟 神奇发现：对比第 1 次，总质量变为 ${mult.toFixed(2)} 倍，释放的能量也正好变为 ${mult.toFixed(2)} 倍！`;
+          } else {
+            funCompare.textContent = '💡 这次和第 1 次一样重，能量也一样！试试换一个更重的组合吧～';
+          }
+        } else {
+          funCompare.classList.add('show');
+          funCompare.textContent = `🚀 第 1 次成功！能量评级：${res.rank}。试试第 2 关（20+20）看看能量变大多少！`;
+        }
+      }
+
+      function renderBoard() {
+        const uniqueTotals = new Set(state.records.map(r => r.total)).size;
+        const starsEarned = Math.min(3, uniqueTotals);
+        starCounter.textContent = `⭐ 探究星：${starsEarned} / 3`;
+
+        if (state.records.length === 0) {
+          logBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="empty-msg">还没有记录哦～试着依次挑战 10+10、20+20、30+30 三关，集齐 3 颗探究星！</td>
+            </tr>`;
+        } else {
+          logBody.innerHTML = state.records
+            .map((r, i) => `
+              <tr class="${i === state.records.length - 1 ? 'latest' : ''}">
+                <td>#${i + 1}</td>
+                <td><strong>${r.m1} + ${r.m2}</strong> ☀️</td>
+                <td>${cleanNum(r.loss)} ☀️</td>
+                <td>${sciHTML(r.energyJ, 2)}</td>
+                <td>${sciHTML(r.tntTons, 2)}</td>
+              </tr>`)
+            .join('');
+        }
+
+        drawChart();
+        updateGuideMessage();
+        updateTrophy();
+      }
+
+      function updateTrophy() {
+        const uniqueTotals = new Set(state.records.map(r => r.total)).size;
+        if (uniqueTotals < 3) {
+          trophyBanner.classList.remove('show');
+          return;
+        }
+
+        trophyBanner.classList.add('show');
+        if (!state.trophyCelebrated) {
+          state.trophyCelebrated = true;
+          spawnConfetti();
+          playVictoryChime();
+        }
+
+        const sorted = [...state.records].sort((a, b) => a.total - b.total);
+        const low = sorted[0];
+        const high = sorted[sorted.length - 1];
+        const ratio = (high.energyJ / low.energyJ).toFixed(2);
+
+        if (state.guess === 'larger') {
+          trophyTitle.textContent = '🏆 猜对啦！获得“小小黑洞探险家”勋章！';
+        } else if (state.guess === 'smaller' || state.guess === 'same') {
+          trophyTitle.textContent = '🏆 发现新规律！获得“小小黑洞探险家”勋章！';
+        } else {
+          trophyTitle.textContent = '🏆 闯关成功！获得“小小黑洞探险家”勋章！';
+        }
+
+        trophyText.innerHTML =
+          `看对比图就明白：总质量从 <strong>${low.total} 个太阳</strong>增加到 <strong>${high.total} 个太阳</strong>，损失的质量和释放的能量一起扩大到 <strong>${ratio} 倍</strong>！` +
+          `在固定损失 5% 的模型里，黑洞越重，根据 E = mc<sup>2</sup> 爆发的能量就越大！`;
+      }
+
+      clearBtn.addEventListener('click', () => {
+        state.records = [];
+        state.clearedMissions.clear();
+        state.trophyCelebrated = false;
+        valLoss.textContent = '等待合并';
+        subLoss.textContent = `合并前总质量：${state.massA + state.massB} 个太阳`;
+        valEnergy.textContent = '—';
+        valTnt.textContent = '—';
+        funCompare.classList.remove('show');
+        syncMassUI();
+        renderBoard();
+        resetStage();
+      });
+
+      // Colorful Bar Chart
+      function drawChart() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = chartCanvas.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width));
+        const h = 195;
+        if (chartCanvas.width !== Math.floor(w * dpr) || chartCanvas.height !== Math.floor(h * dpr)) {
+          chartCanvas.width = Math.floor(w * dpr);
+          chartCanvas.height = Math.floor(h * dpr);
+        }
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        chartCtx.clearRect(0, 0, w, h);
+
+        if (state.records.length === 0) {
+          chartCtx.fillStyle = '#9bb5e6';
+          chartCtx.font = 'bold 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+          chartCtx.textAlign = 'center';
+          chartCtx.fillText('点“开始合并”，柱子就会长出来哦！✨', w / 2, h / 2 - 4);
+          chartCtx.fillStyle = '#6c84b8';
+          chartCtx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+          chartCtx.fillText('试试 10+10、20+20、30+30 比一比', w / 2, h / 2 + 18);
+          return;
+        }
+
+        const shown = state.records.slice(-6);
+        const vals = shown.map(r => r.energyJ / 1e47);
+        const maxVal = Math.max(...vals, 1) * 1.22;
+
+        const padL = 38, padR = 12, padT = 26, padB = 38;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        // Subtle grid
+        chartCtx.strokeStyle = 'rgba(145, 186, 255, 0.16)';
+        chartCtx.fillStyle = '#8ea7d8';
+        chartCtx.font = '11px system-ui, sans-serif';
+        chartCtx.textAlign = 'right';
+        for (let i = 0; i <= 3; i++) {
+          const y = padT + plotH - (plotH * i) / 3;
+          chartCtx.beginPath();
+          chartCtx.moveTo(padL, y);
+          chartCtx.lineTo(w - padR, y);
+          chartCtx.stroke();
+          chartCtx.fillText(((maxVal * i) / 3).toFixed(1), padL - 6, y + 4);
+        }
+
+        const palette = [
+          ['#ffd059', '#ff7b54'],
+          ['#5ce8ff', '#5f7cff'],
+          ['#7ef7bf', '#2ec4b6'],
+          ['#ff9ae0', '#9b6dff']
+        ];
+
+        const gap = Math.max(10, Math.min(22, plotW / (shown.length * 3.5)));
+        const barW = Math.min(48, (plotW - gap * (shown.length + 1)) / shown.length);
+        const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
+
+        shown.forEach((rec, i) => {
+          const val = rec.energyJ / 1e47;
+          const barH = Math.max(8, (val / maxVal) * plotH);
+          const x = startX + i * (barW + gap);
+          const y = padT + plotH - barH;
+          const [cTop, cBot] = palette[i % palette.length];
+          const grad = chartCtx.createLinearGradient(0, y, 0, padT + plotH);
+          grad.addColorStop(0, cTop);
+          grad.addColorStop(1, cBot);
+
+          chartCtx.fillStyle = grad;
+          const rad = Math.min(9, barW / 2.5, barH / 2);
+          chartCtx.beginPath();
+          chartCtx.moveTo(x, padT + plotH);
+          chartCtx.lineTo(x, y + rad);
+          chartCtx.quadraticCurveTo(x, y, x + rad, y);
+          chartCtx.lineTo(x + barW - rad, y);
+          chartCtx.quadraticCurveTo(x + barW, y, x + barW, y + rad);
+          chartCtx.lineTo(x + barW, padT + plotH);
+          chartCtx.closePath();
+          chartCtx.fill();
+
+          chartCtx.fillStyle = '#fff5cf';
+          chartCtx.font = 'bold 12px system-ui, sans-serif';
+          chartCtx.textAlign = 'center';
+          chartCtx.fillText(val.toFixed(2), x + barW / 2, y - 6);
+
+          chartCtx.fillStyle = '#e5f0ff';
+          chartCtx.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+          chartCtx.fillText(`${rec.m1}+${rec.m2}`, x + barW / 2, padT + plotH + 16);
+          chartCtx.fillStyle = '#8fa8d9';
+          chartCtx.font = '10px system-ui, sans-serif';
+          chartCtx.fillText(`共${rec.total}☀️`, x + barW / 2, padT + plotH + 30);
+        });
+      }
+
+      // Cute Cosmic Canvas Animation
+      const stars = Array.from({ length: 90 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.8 + 0.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 1.5 + 0.6
+      }));
+
+      let shootingStar = { active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, cooldown: 2.5 };
+
+      function bhRadius(mass) {
+        return 13 + Math.pow(mass, 0.36) * 5.2;
+      }
+
+      function drawCuteBlackHole(x, y, r, glowColor, label, labelAbove, mood, lookX, lookY) {
+        // Soft colorful nebula aura
+        const aura = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 2.4);
+        aura.addColorStop(0, glowColor + 'dd');
+        aura.addColorStop(0.38, glowColor + '55');
+        aura.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Swirling glowing ring
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-0.24);
+        ctx.strokeStyle = glowColor + 'cc';
+        ctx.lineWidth = Math.max(2.6, r * 0.14);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 1.65, r * 0.52, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Dark core
+        ctx.fillStyle = '#070914';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bright outline ring
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 1, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Cute expressive cosmic eyes!
+        const eyeSep = r * 0.36;
+        const eyeY = y - r * 0.06;
+        const dx = lookX - x;
+        const dy = lookY - y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const pupilShiftX = (dx / dist) * Math.min(2.2, r * 0.08);
+        const pupilShiftY = (dy / dist) * Math.min(2.2, r * 0.08);
+
+        if (mood === 'happy') {
+          // Happy curved ^ ^ eyes
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(2, r * 0.09);
+          ctx.lineCap = 'round';
+          [-eyeSep, eyeSep].forEach(ox => {
+            ctx.beginPath();
+            ctx.arc(x + ox, eyeY + 2, r * 0.16, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+          });
+          // Cute smile
+          ctx.beginPath();
+          ctx.arc(x, eyeY + r * 0.16, r * 0.16, 0.18 * Math.PI, 0.82 * Math.PI);
+          ctx.stroke();
+        } else {
+          const eyeR = mood === 'excited' ? r * 0.2 : r * 0.16;
+          [-eyeSep, eyeSep].forEach(ox => {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x + ox, eyeY, eyeR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0c1330';
+            ctx.beginPath();
+            ctx.arc(x + ox + pupilShiftX, eyeY + pupilShiftY, eyeR * 0.48, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // Tiny excited mouth during spin-in
+          if (mood === 'excited') {
+            ctx.fillStyle = '#ffd059';
+            ctx.beginPath();
+            ctx.arc(x, eyeY + r * 0.3, r * 0.11, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Clean pill label
+        if (label) {
+          ctx.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.textAlign = 'center';
+          const tw = ctx.measureText(label).width;
+          const ly = labelAbove ? y - r - 14 : y + r + 22;
+          ctx.fillStyle = 'rgba(7, 12, 34, 0.78)';
+          ctx.fillRect(x - tw / 2 - 7, ly - 12, tw + 14, 18);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(label, x, ly);
+        }
+      }
+
+      function triggerBoom(cx, cy, total) {
+        const power = Math.min(1, total / 120);
+        state.anim.shake = 7 + power * 10;
+        state.anim.flash = 0.7 + power * 0.28;
+        state.anim.popText = `💥 BOOM! 5% 质量变身超级能量！`;
+        state.anim.popAlpha = 1;
+
+        const ringColors = ['#ffe066', '#5ce8ff', '#ff79c6', '#7ef7bf'];
+        const rings = 5 + Math.round(power * 4);
+        for (let i = 0; i < rings; i++) {
+          state.anim.ripples.push({
+            r: 16 + i * 10,
+            speed: 155 + i * 28 + power * 60,
+            alpha: 0.95 - i * 0.08,
+            width: 4 + power * 3.5,
+            color: ringColors[i % ringColors.length]
+          });
+        }
+
+        const sparkCount = 34 + Math.round(power * 34);
+        for (let i = 0; i < sparkCount; i++) {
+          const ang = (Math.PI * 2 * i) / sparkCount + Math.random() * 0.3;
+          const spd = 80 + Math.random() * (160 + power * 120);
+          state.anim.sparks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            size: Math.random() * 3.2 + 1.5,
+            color: ringColors[i % ringColors.length]
+          });
+        }
+      }
+
+      function spawnConfetti() {
+        const colors = ['#ffd059', '#5ce8ff', '#ff79c6', '#52f0a8', '#ff8a3d'];
+        const rect = gameCanvas.getBoundingClientRect();
+        const w = Math.max(300, rect.width);
+        for (let i = 0; i < 42; i++) {
+          state.anim.confetti.push({
+            x: Math.random() * w,
+            y: -10 - Math.random() * 60,
+            vx: (Math.random() - 0.5) * 70,
+            vy: 80 + Math.random() * 110,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 8,
+            size: 6 + Math.random() * 5,
+            color: colors[i % colors.length],
+            life: 1
+          });
+        }
+      }
+
+      let lastT = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = gameCanvas.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(260, Math.floor(rect.height));
+        if (gameCanvas.width !== Math.floor(w * dpr) || gameCanvas.height !== Math.floor(h * dpr)) {
+          gameCanvas.width = Math.floor(w * dpr);
+          gameCanvas.height = Math.floor(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const anim = state.anim;
+        let sx = 0, sy = 0;
+        if (anim.shake > 0.1) {
+          sx = (Math.random() - 0.5) * anim.shake;
+          sy = (Math.random() - 0.5) * anim.shake;
+          anim.shake *= Math.pow(0.08, dt);
+        }
+
+        ctx.save();
+        ctx.translate(sx, sy);
+
+        const cx = w / 2;
+        const cy = h / 2 + 10;
+
+        // Rich cosmic backdrop
+        const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(w, h) * 0.72);
+        bg.addColorStop(0, '#18245c');
+        bg.addColorStop(0.55, '#0b1132');
+        bg.addColorStop(1, '#040717');
+        ctx.fillStyle = bg;
+        ctx.fillRect(-20, -20, w + 40, h + 40);
+
+        // Twinkling stars
+        for (const s of stars) {
+          const a = 0.3 + 0.65 * Math.abs(Math.sin(now * 0.0016 * s.speed + s.phase));
+          ctx.fillStyle = `rgba(235, 244, 255, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Occasional cute shooting star
+        if (!shootingStar.active) {
+          shootingStar.cooldown -= dt;
+          if (shootingStar.cooldown <= 0) {
+            shootingStar = {
+              active: true,
+              x: Math.random() * w * 0.5,
+              y: 25 + Math.random() * 70,
+              vx: 260 + Math.random() * 140,
+              vy: 70 + Math.random() * 50,
+              life: 0.7,
+              cooldown: 4 + Math.random() * 4
+            };
+          }
+        } else {
+          shootingStar.x += shootingStar.vx * dt;
+          shootingStar.y += shootingStar.vy * dt;
+          shootingStar.life -= dt;
+          if (shootingStar.life <= 0) {
+            shootingStar.active = false;
+          } else {
+            const tail = ctx.createLinearGradient(
+              shootingStar.x, shootingStar.y,
+              shootingStar.x - shootingStar.vx * 0.14, shootingStar.y - shootingStar.vy * 0.14
+            );
+            tail.addColorStop(0, `rgba(255, 240, 180, ${Math.min(1, shootingStar.life * 2).toFixed(2)})`);
+            tail.addColorStop(1, 'rgba(255, 240, 180, 0)');
+            ctx.strokeStyle = tail;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(shootingStar.x, shootingStar.y);
+            ctx.lineTo(shootingStar.x - shootingStar.vx * 0.14, shootingStar.y - shootingStar.vy * 0.14);
+            ctx.stroke();
+          }
+        }
+
+        const maxSep = Math.min(w * 0.52, 230);
+        const aspect = Math.min(0.58, ((h - 125) * 0.5) / Math.max(maxSep * 0.5, 1));
+        const total = anim.massA + anim.massB;
+
+        if (anim.mode === 'idle') {
+          anim.angle += dt * 0.72;
+          const r1 = maxSep * (anim.massB / total);
+          const r2 = maxSep * (anim.massA / total);
+          const x1 = cx + Math.cos(anim.angle) * r1;
+          const y1 = cy + Math.sin(anim.angle) * r1 * aspect;
+          const x2 = cx - Math.cos(anim.angle) * r2;
+          const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
+
+          ctx.strokeStyle = 'rgba(155, 198, 255, 0.18)';
+          ctx.setLineDash([6, 7]);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, maxSep * 0.5, maxSep * 0.5 * aspect, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const aAbove = y1 < y2;
+          drawCuteBlackHole(x1, y1, bhRadius(anim.massA), '#ffb84d', `大橘 · ${anim.massA} ☀️`, aAbove, 'normal', x2, y2);
+          drawCuteBlackHole(x2, y2, bhRadius(anim.massB), '#5ce8ff', `小蓝 · ${anim.massB} ☀️`, !aAbove, 'normal', x1, y1);
+        } else if (anim.mode === 'spin') {
+          anim.elapsed += dt;
+          const dur = 1.3;
+          const p = Math.min(1, anim.elapsed / dur);
+          const ease = p * p;
+          const sep = maxSep * (1 - 0.94 * ease);
+          anim.angle += dt * (2 + ease * 16);
+
+          const r1 = sep * (anim.massB / total);
+          const r2 = sep * (anim.massA / total);
+          const x1 = cx + Math.cos(anim.angle) * r1;
+          const y1 = cy + Math.sin(anim.angle) * r1 * aspect;
+          const x2 = cx - Math.cos(anim.angle) * r2;
+          const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
+
+          // Glowing spin trail
+          ctx.strokeStyle = `rgba(92, 232, 255, ${(0.22 + p * 0.45).toFixed(2)})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, sep * 0.52, sep * 0.52 * aspect, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const aAbove = y1 < y2;
+          drawCuteBlackHole(x1, y1, bhRadius(anim.massA), '#ffb84d', p < 0.55 ? `大橘 · ${anim.massA} ☀️` : '', aAbove, 'excited', x2, y2);
+          drawCuteBlackHole(x2, y2, bhRadius(anim.massB), '#5ce8ff', p < 0.55 ? `小蓝 · ${anim.massB} ☀️` : '', !aAbove, 'excited', x1, y1);
+
+          if (p >= 1) {
+            anim.mode = 'boom';
+            anim.elapsed = 0;
+            triggerBoom(cx, cy, total);
+            stagePill.classList.add('boom');
+            stagePill.textContent = `💥 合并成功！${anim.result.rank}`;
+
+            if (!anim.recorded && anim.result) {
+              anim.recorded = true;
+              state.records.push(anim.result);
+              const key = `${anim.result.m1}+${anim.result.m2}`;
+              if (key === '10+10' || key === '20+20' || key === '30+30') {
+                state.clearedMissions.add(key);
+              }
+              syncMassUI();
+              showResult(anim.result);
+              renderBoard();
+            }
+          }
+        } else if (anim.mode === 'boom' || anim.mode === 'done') {
+          anim.elapsed += dt;
+
+          // Ripples
+          for (let i = anim.ripples.length - 1; i >= 0; i--) {
+            const rp = anim.ripples[i];
+            rp.r += rp.speed * dt;
+            rp.alpha -= dt * 0.62;
+            if (rp.alpha <= 0) {
+              anim.ripples.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = rp.alpha;
+            ctx.strokeStyle = rp.color;
+            ctx.lineWidth = rp.width;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rp.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Sparks
+          for (let i = anim.sparks.length - 1; i >= 0; i--) {
+            const sp = anim.sparks[i];
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            sp.vx *= 0.96;
+            sp.vy *= 0.96;
+            sp.life -= dt * 0.92;
+            if (sp.life <= 0) {
+              anim.sparks.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = sp.life;
+            ctx.fillStyle = sp.color;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Flash
+          if (anim.flash > 0) {
+            const fg = ctx.createRadialGradient(cx, cy, 6, cx, cy, 180);
+            fg.addColorStop(0, `rgba(255, 248, 210, ${anim.flash.toFixed(2)})`);
+            fg.addColorStop(0.45, `rgba(92, 232, 255, ${(anim.flash * 0.45).toFixed(2)})`);
+            fg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 180, 0, Math.PI * 2);
+            ctx.fill();
+            anim.flash = Math.max(0, anim.flash - dt * 1.6);
+          }
+
+          const fm = anim.result ? anim.result.finalMass : total * 0.95;
+          const bounce = anim.mode === 'done' ? 0 : Math.sin(anim.elapsed * 22) * Math.exp(-anim.elapsed * 3.8) * 5;
+          drawCuteBlackHole(
+            cx,
+            cy,
+            bhRadius(fm) + bounce,
+            '#c98bff',
+            `合体大黑洞 · ${cleanNum(fm)} ☀️`,
+            false,
+            'happy',
+            cx,
+            cy
+          );
+
+          // Floating comic badge
+          if (anim.popAlpha > 0) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, anim.popAlpha);
+            ctx.font = 'bold 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+            ctx.textAlign = 'center';
+            const tw = ctx.measureText(anim.popText).width;
+            const py = cy - bhRadius(fm) - 24;
+            ctx.fillStyle = 'rgba(255, 208, 89, 0.2)';
+            ctx.strokeStyle = 'rgba(255, 208, 89, 0.75)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(cx - tw / 2 - 12, py - 15, tw + 24, 24, 12);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffe999';
+            ctx.fillText(anim.popText, cx, py + 1);
+            ctx.restore();
+          }
+
+          if (anim.mode === 'boom' && anim.elapsed > 1.35) {
+            anim.mode = 'done';
+            setDisabled(false);
+            stagePill.classList.remove('boom');
+            stagePill.textContent = '🎉 合并完成！换一组质量再玩一次吧';
+          }
+        }
+
+        // Confetti when trophy unlocked
+        for (let i = anim.confetti.length - 1; i >= 0; i--) {
+          const cf = anim.confetti[i];
+          cf.x += cf.vx * dt;
+          cf.y += cf.vy * dt;
+          cf.rot += cf.vr * dt;
+          cf.life -= dt * 0.35;
+          if (cf.life <= 0 || cf.y > h + 20) {
+            anim.confetti.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(cf.x, cf.y);
+          ctx.rotate(cf.rot);
+          ctx.globalAlpha = Math.min(1, cf.life * 2);
+          ctx.fillStyle = cf.color;
+          ctx.fillRect(-cf.size / 2, -cf.size / 2, cf.size, cf.size * 0.6);
+          ctx.restore();
+        }
+
+        ctx.restore();
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', drawChart);
+      syncMassUI();
+      renderBoard();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
