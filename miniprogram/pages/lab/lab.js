@@ -168,6 +168,9 @@ Page({
   switchToLab() {
     if (this.data.tab === 'lab') return;
     this.setData({ tab: 'lab' }, () => {
+      if (typeof wx.pageScrollTo === 'function') {
+        wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+      }
       this.initStageCanvas();
     });
   },
@@ -176,6 +179,9 @@ Page({
     if (this.data.tab === 'compare') return;
     this.stopStageLoop();
     this.setData({ tab: 'compare' }, () => {
+      if (typeof wx.pageScrollTo === 'function') {
+        wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+      }
       this.initAndDrawChart();
     });
   },

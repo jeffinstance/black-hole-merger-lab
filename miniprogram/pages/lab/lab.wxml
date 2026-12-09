@@ -12,8 +12,8 @@
     </view>
   </view>
 
-  <!-- Tab 1: Playable Lab -->
-  <scroll-view wx:if="{{tab === 'lab'}}" class="view-lab" scroll-y="true" enhanced="true" bounces="true">
+  <!-- Tab 1: Playable Lab (Native page scroll - works reliably on HarmonyOS & foldables) -->
+  <view wx:if="{{tab === 'lab'}}" class="view-lab">
     <view class="lab-inner">
       <!-- Collapsible Guess Strip -->
       <view class="guess-card {{guess ? 'guessed' : ''}}">
@@ -164,10 +164,10 @@
         </view>
       </view>
     </view>
-  </scroll-view>
+  </view>
 
   <!-- Tab 2: Comparison & Trophy View -->
-  <scroll-view wx:if="{{tab === 'compare'}}" class="view-compare" scroll-y="true">
+  <view wx:if="{{tab === 'compare'}}" class="view-compare">
     <view class="compare-inner">
       <view class="trophy-card {{stars >= 3 ? '' : 'locked'}}">
         <view class="trophy-title">{{trophyTitle}}</view>
@@ -231,7 +231,7 @@
         </view>
       </view>
     </view>
-  </scroll-view>
+  </view>
 
   <!-- Bottom Tab Navigation -->
   <view class="bottom-nav">

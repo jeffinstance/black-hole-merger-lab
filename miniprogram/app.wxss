@@ -3,7 +3,7 @@ page {
   color: #f3f7ff;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
   box-sizing: border-box;
-  height: 100%;
+  min-height: 100%;
 }
 
 view, text, button, scroll-view {
