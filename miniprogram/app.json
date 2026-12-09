@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/lab/lab"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#080d28",
+    "navigationBarTitleText": "黑洞合并实验室",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#080d28",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

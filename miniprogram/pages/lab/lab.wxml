@@ -1,0 +1,272 @@
+<view class="shell">
+  <!-- Top Compact HUD -->
+  <view class="hud">
+    <view class="hud-left">
+      <view class="hud-logo">🌌</view>
+      <text class="hud-subtitle">小小宇宙探究工具</text>
+    </view>
+    <view class="hud-right">
+      <view class="star-pill">⭐ {{stars}}/3</view>
+      <view class="icon-btn" bindtap="toggleSound">{{soundOn ? '🔊' : '🔇'}}</view>
+      <view class="icon-btn" bindtap="openSheet">📖</view>
+    </view>
+  </view>
+
+  <!-- Tab 1: Playable Lab -->
+  <view wx:if="{{tab === 'lab'}}" class="view-lab">
+    <!-- Collapsible Guess Strip -->
+    <view class="guess-card {{guess ? 'guessed' : ''}}">
+      <view class="guess-head">
+        <view class="guess-text">
+          <block wx:if="{{!guess}}">
+            🧑‍🚀 猜一猜：黑洞<text class="gold-bold">更重</text>，合并能量会怎样？
+          </block>
+          <block wx:elif="{{stars < 3}}">
+            🧑‍🚀 你猜：<text class="gold-bold">{{guessLabel}}</text>！再测 <text class="gold-bold">{{3 - stars}}</text> 组揭晓
+          </block>
+          <block wx:else>
+            🧑‍🚀 你猜：<text class="gold-bold">{{guessLabel}}</text>！已集齐 3 颗探究星 🎉
+          </block>
+        </view>
+        <view wx:if="{{guess}}" class="mini-link" bindtap="resetGuess">重猜</view>
+      </view>
+      <view wx:if="{{!guess}}" class="guess-btns">
+        <view class="guess-btn" data-guess="larger" bindtap="pickGuess">💥 更大</view>
+        <view class="guess-btn" data-guess="smaller" bindtap="pickGuess">🫧 更小</view>
+        <view class="guess-btn" data-guess="same" bindtap="pickGuess">😐 一样</view>
+      </view>
+    </view>
+
+    <!-- Cosmic Stage Canvas 2D -->
+    <view class="stage-box" bindtap="onStageTap">
+      <canvas
+        wx:if="{{!sheetOpen}}"
+        type="2d"
+        id="stageCanvas"
+        class="stage-canvas"
+      ></canvas>
+      <view class="stage-tag {{stageBoom ? 'boom' : ''}}">{{stageTagText}}</view>
+      <view class="stage-note">科普示意 · 损失固定 5%</view>
+    </view>
+
+    <!-- 3 Compact Result Chips -->
+    <view class="result-row">
+      <view class="chip {{chipPop ? 'pop' : ''}}">
+        <view class="chip-label">✨ 损失质量(5%)</view>
+        <view class="chip-val gold">{{latest ? latest.lossText + ' ☀️' : '等待合并'}}</view>
+        <view class="chip-unit">{{latest ? '剩 ' + latest.finalMassText + ' ☀️' : '共 ' + (massA + massB) + ' ☀️'}}</view>
+      </view>
+      <view class="chip {{chipPop ? 'pop' : ''}}">
+        <view class="chip-label">⚡ 释放能量</view>
+        <view class="chip-val cyan">
+          <block wx:if="{{latest}}">
+            {{latest.energyMantissa}}×10<text class="sup">{{latest.energyExp}}</text>
+          </block>
+          <block wx:else>—</block>
+        </view>
+        <view class="chip-unit">焦耳 (J)</view>
+      </view>
+      <view class="chip {{chipPop ? 'pop' : ''}}">
+        <view class="chip-label">💣 TNT 当量</view>
+        <view class="chip-val green">
+          <block wx:if="{{latest}}">
+            {{latest.tntMantissa}}×10<text class="sup">{{latest.tntExp}}</text>
+          </block>
+          <block wx:else>—</block>
+        </view>
+        <view class="chip-unit">吨 TNT</view>
+      </view>
+    </view>
+
+    <!-- 3-Star Unlock Jump Banner -->
+    <view wx:if="{{stars >= 3}}" class="unlock-toast" bindtap="switchToCompare">
+      <text>🏆 集齐 3 颗探究星！点我看勋章与对比图</text>
+      <text class="unlock-arrow">去看看 →</text>
+    </view>
+
+    <!-- Control Deck -->
+    <view class="deck">
+      <view class="level-row">
+        <view
+          wx:for="{{presets}}"
+          wx:key="key"
+          class="lvl-btn {{massA === item.a && massB === item.b ? 'active' : ''}} {{item.cleared ? 'cleared' : ''}} {{busy ? 'disabled' : ''}}"
+          data-a="{{item.a}}"
+          data-b="{{item.b}}"
+          bindtap="pickPreset"
+        >
+          {{item.icon}} {{item.key}}{{item.cleared ? ' ✅' : ''}}
+        </view>
+      </view>
+
+      <view class="mass-pair">
+        <view class="mass-card orange">
+          <view class="mass-top">
+            <text class="mass-name">🟠 黑洞大橘</text>
+            <text class="mass-hint">太阳质量</text>
+          </view>
+          <view class="stepper">
+            <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="A" data-delta="-5" bindtap="stepMass">−</view>
+            <view class="mass-num">{{massA}} <text class="sun-icon">☀️</text></view>
+            <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="A" data-delta="5" bindtap="stepMass">+</view>
+          </view>
+          <slider
+            class="mass-slider"
+            min="5"
+            max="100"
+            step="1"
+            value="{{massA}}"
+            disabled="{{busy}}"
+            activeColor="#ffd059"
+            backgroundColor="rgba(255,255,255,0.18)"
+            block-size="18"
+            block-color="#ffd059"
+            data-target="A"
+            bindchanging="onSliderChange"
+            bindchange="onSliderChange"
+          />
+        </view>
+
+        <view class="mass-card blue">
+          <view class="mass-top">
+            <text class="mass-name">🔵 黑洞小蓝</text>
+            <text class="mass-hint">太阳质量</text>
+          </view>
+          <view class="stepper">
+            <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="B" data-delta="-5" bindtap="stepMass">−</view>
+            <view class="mass-num">{{massB}} <text class="sun-icon">☀️</text></view>
+            <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="B" data-delta="5" bindtap="stepMass">+</view>
+          </view>
+          <slider
+            class="mass-slider"
+            min="5"
+            max="100"
+            step="1"
+            value="{{massB}}"
+            disabled="{{busy}}"
+            activeColor="#5ce8ff"
+            backgroundColor="rgba(255,255,255,0.18)"
+            block-size="18"
+            block-color="#5ce8ff"
+            data-target="B"
+            bindchanging="onSliderChange"
+            bindchange="onSliderChange"
+          />
+        </view>
+      </view>
+
+      <view class="launch-row">
+        <view class="btn-launch {{busy ? 'disabled' : ''}}" bindtap="startMerge">
+          {{busy ? '🌀 合并爆发中...' : '💥 开始合并！'}}
+        </view>
+        <view class="btn-reset" bindtap="resetStage">↺</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Tab 2: Comparison & Trophy View -->
+  <scroll-view wx:if="{{tab === 'compare'}}" class="view-compare" scroll-y="true">
+    <view class="compare-inner">
+      <view class="trophy-card {{stars >= 3 ? '' : 'locked'}}">
+        <view class="trophy-title">{{trophyTitle}}</view>
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{progressPercent}}%;"></view>
+        </view>
+        <view class="trophy-desc">{{trophyDesc}}</view>
+        <view class="trophy-caution">
+          💡 科学提示：本实验假设质量损失固定为 5%，得出的规律是模型内的计算结果；真实宇宙还会受质量比、自旋等因素影响。
+        </view>
+      </view>
+
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-title">📊 释放能量对比柱状图</text>
+          <text class="panel-unit">× 10<text class="sup">47</text> 焦耳</text>
+        </view>
+        <canvas
+          wx:if="{{!sheetOpen}}"
+          type="2d"
+          id="chartCanvas"
+          class="chart-canvas"
+        ></canvas>
+      </view>
+
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-title">📝 实验记录卡片</text>
+          <view class="small-btn" bindtap="clearRecords">🗑 清空重玩</view>
+        </view>
+
+        <view wx:if="{{displayRecords.length === 0}}" class="empty-box">
+          还没有实验记录～回「实验室」点一下 💥 开始合并 吧！
+        </view>
+
+        <view wx:else class="record-list">
+          <view
+            wx:for="{{displayRecords}}"
+            wx:key="seq"
+            class="rec-item {{index === 0 ? 'latest' : ''}}"
+          >
+            <view class="rec-top">
+              <text>#{{item.seq}} · 🟠 {{item.m1}} + 🔵 {{item.m2}} ☀️</text>
+              <text class="rec-badge">共 {{item.total}} ☀️</text>
+            </view>
+            <view class="rec-metrics">
+              <view class="rec-col">
+                <text class="rec-lbl">损失质量</text>
+                <text class="rec-val">{{item.lossText}} ☀️</text>
+              </view>
+              <view class="rec-col">
+                <text class="rec-lbl">释放能量</text>
+                <text class="rec-val">{{item.energyMantissa}}×10<text class="sup">{{item.energyExp}}</text> J</text>
+              </view>
+              <view class="rec-col">
+                <text class="rec-lbl">TNT 当量</text>
+                <text class="rec-val">{{item.tntMantissa}}×10<text class="sup">{{item.tntExp}}</text> 吨</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- Bottom Tab Navigation -->
+  <view class="bottom-nav">
+    <view class="nav-btn {{tab === 'lab' ? 'active' : ''}}" bindtap="switchToLab">
+      🚀 实验室
+    </view>
+    <view class="nav-btn {{tab === 'compare' ? 'active' : ''}}" bindtap="switchToCompare">
+      <text>📊 对比图</text>
+      <text class="nav-count">{{recordCount}}</text>
+    </view>
+  </view>
+
+  <!-- Bottom Sheet Modal: Science Card -->
+  <view wx:if="{{sheetOpen}}" class="sheet-backdrop" bindtap="closeSheet">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-bar"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">📖 科学小卡片（模型说明）</text>
+        <view class="small-btn" bindtap="closeSheet">✕ 关闭</view>
+      </view>
+      <view class="sheet-list">
+        <view class="sheet-item">
+          <text class="sheet-key">质能方程 E = mc²：</text>黑洞合并时消失的质量会全部转化为强大的引力波能量。
+        </view>
+        <view class="sheet-item">
+          <text class="sheet-key">为什么是 5%？</text>这是便于青少年探究的简化模型假设。真实黑洞合并的能量损失比例不是固定 5%，还受质量比和自旋影响。
+        </view>
+        <view class="sheet-item">
+          <text class="sheet-key">控制变量小窍门：</text>推荐测试 10+10、20+20、30+30 三组，保持质量比 1:1 不变，只改变总质量，规律最清晰！
+        </view>
+        <view class="sheet-item">
+          <text class="sheet-key">动画仅为示意：</text>卡通表情、火花和波纹都是为了直观演示画出的科普示意，不代表真实引力波波形。
+        </view>
+        <view class="sheet-item">
+          <text class="sheet-key">计算常数：</text>1 太阳质量 = 1.989×10³⁰ kg；光速 c = 299,792,458 m/s；1 吨 TNT = 4.184×10⁹ 焦耳。
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
