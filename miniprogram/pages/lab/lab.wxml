@@ -55,7 +55,7 @@
         <view class="chip {{chipPop ? 'pop' : ''}}">
           <view class="chip-label">✨ 损失质量(5%)</view>
           <view class="chip-val gold">{{latest ? latest.lossText + ' ☀️' : '等待合并'}}</view>
-          <view class="chip-unit">{{latest ? '剩 ' + latest.finalMassText + ' ☀️' : '共 ' + (massA + massB) + ' ☀️'}}</view>
+          <view class="chip-unit">{{latest ? '剩 ' + latest.finalMassText + ' ☀️' : '共 ' + (bhCount === 3 ? (massA + massB + massC) : (massA + massB)) + ' ☀️'}}</view>
         </view>
         <view class="chip {{chipPop ? 'pop' : ''}}">
           <view class="chip-label">⚡ 释放能量</view>
@@ -87,16 +87,25 @@
 
       <!-- Control Deck -->
       <view class="deck">
+        <view class="mode-row">
+          <view class="mode-btn {{bhCount === 2 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="2" bindtap="switchMode">
+            🟠🔵 2 个黑洞
+          </view>
+          <view class="mode-btn {{bhCount === 3 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="3" bindtap="switchMode">
+            🟠🔵🟢 3 个黑洞（连环合并）
+          </view>
+        </view>
+
         <view class="level-row">
           <view
             wx:for="{{presets}}"
             wx:key="key"
-            class="lvl-btn {{massA === item.a && massB === item.b ? 'active' : ''}} {{item.cleared ? 'cleared' : ''}} {{busy ? 'disabled' : ''}}"
+            class="lvl-btn {{(bhCount === 3 ? (massA === item.a && massB === item.b && massC === item.a) : (massA === item.a && massB === item.b)) ? 'active' : ''}} {{item.cleared ? 'cleared' : ''}} {{busy ? 'disabled' : ''}}"
             data-a="{{item.a}}"
             data-b="{{item.b}}"
             bindtap="pickPreset"
           >
-            {{item.icon}} {{item.key}}{{item.cleared ? ' ✅' : ''}}
+            {{item.icon}} {{bhCount === 3 ? (item.a + '+' + item.b + '+' + item.a) : item.key}}{{item.cleared ? ' ✅' : ''}}
           </view>
         </view>
 
@@ -156,6 +165,33 @@
           </view>
         </view>
 
+        <view wx:if="{{bhCount === 3}}" class="mass-card green">
+          <view class="mass-top">
+            <text class="mass-name">🟢 黑洞小绿</text>
+            <text class="mass-hint">第 2 步连环合体 · 太阳质量</text>
+          </view>
+          <view class="stepper">
+            <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="C" data-delta="-5" bindtap="stepMass">−</view>
+            <view class="mass-num">{{massC}} <text class="sun-icon">☀️</text></view>
+            <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="C" data-delta="5" bindtap="stepMass">+</view>
+          </view>
+          <slider
+            class="mass-slider"
+            min="5"
+            max="300"
+            step="1"
+            value="{{massC}}"
+            disabled="{{busy}}"
+            activeColor="#52f0a8"
+            backgroundColor="rgba(255,255,255,0.18)"
+            block-size="18"
+            block-color="#52f0a8"
+            data-target="C"
+            bindchanging="onSliderChange"
+            bindchange="onSliderChange"
+          />
+        </view>
+
         <view class="launch-row">
           <view class="btn-star {{busy ? 'disabled' : ''}}" bindtap="feedStar">☀️ 喂恒星</view>
           <view class="btn-launch {{busy ? 'disabled' : ''}}" bindtap="startMerge">
@@ -211,7 +247,7 @@
             class="rec-item {{index === 0 ? 'latest' : ''}}"
           >
             <view class="rec-top">
-              <text>#{{item.seq}} · 🟠 {{item.m1}} + 🔵 {{item.m2}} ☀️</text>
+              <text>#{{item.seq}} · {{item.comboDisplay}} ☀️</text>
               <text class="rec-badge">共 {{item.total}} ☀️</text>
             </view>
             <view class="rec-metrics">
@@ -262,6 +298,9 @@
         </view>
         <view class="sheet-item">
           <text class="sheet-key">控制变量小窍门：</text>推荐测试 10+10、20+20、30+30、40+40、50+50 五组，保持质量比 1:1 不变，只改变总质量，规律最清晰！
+        </view>
+        <view class="sheet-item">
+          <text class="sheet-key">🟢 三黑洞连环合并：</text>切换到「3 个黑洞」模式，大橘与小蓝先合并损失 5% 质量，再与小绿二次合并再损失 5%，最后进入振铃阶段！
         </view>
         <view class="sheet-item">
           <text class="sheet-key">☀️ 黑洞吞恒星：</text>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞质量变大！点击「喂恒星」即可观察黑洞吞噬恒星增加 5 个太阳质量。

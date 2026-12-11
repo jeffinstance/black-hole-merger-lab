@@ -310,6 +310,30 @@
   border-color: rgba(82, 240, 168, 0.7);
 }
 
+.mode-row {
+  display: flex;
+  gap: 6px;
+  background: rgba(8, 13, 36, 0.72);
+  border: 1px solid rgba(145, 186, 255, 0.28);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.mode-btn {
+  flex: 1;
+  text-align: center;
+  color: #b7cdf6;
+  padding: 6px 6px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, #5ce8ff, #6b8cff);
+  color: #061028;
+}
+
 .mass-pair {
   display: flex;
   gap: 8px;
@@ -325,6 +349,7 @@
 
 .mass-card.orange { border-color: rgba(255, 184, 77, 0.5); }
 .mass-card.blue { border-color: rgba(92, 232, 255, 0.5); }
+.mass-card.green { border-color: rgba(82, 240, 168, 0.52); }
 
 .mass-top {
   display: flex;

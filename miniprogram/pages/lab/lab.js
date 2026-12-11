@@ -40,12 +40,14 @@ function bhRadius(mass) {
 Page({
   data: {
     tab: 'lab',
+    bhCount: 2,
     soundOn: true,
     sheetOpen: false,
     guess: '',
     guessLabel: '',
     massA: 10,
     massB: 10,
+    massC: 10,
     busy: false,
     launchText: '💥 开始合并！',
     stars: 0,
@@ -94,10 +96,13 @@ Page({
 
     this.anim = {
       mode: 'idle',
+      isTriple: false,
       elapsed: 0,
       angle: 0.4,
+      angleC: 0.2,
       massA: 10,
       massB: 10,
+      massC: 10,
       result: null,
       recorded: false,
       shake: 0,
@@ -109,6 +114,7 @@ Page({
       floatTexts: [],
       eatPulseA: 0,
       eatPulseB: 0,
+      eatPulseC: 0,
       eatPulseMerged: 0,
       mergedExtraMass: 0,
       ringWaveTimer: 0,
@@ -212,11 +218,22 @@ Page({
     this.setData({ guess: '', guessLabel: '' });
   },
 
+  switchMode(e) {
+    if (this.data.busy) return;
+    const count = Number(e.currentTarget.dataset.count);
+    if (count !== 2 && count !== 3) return;
+    if (count === this.data.bhCount) return;
+    this.setData({ bhCount: count }, () => {
+      this.resetStage();
+    });
+  },
+
   pickPreset(e) {
     if (this.data.busy) return;
     const a = Number(e.currentTarget.dataset.a);
     const b = Number(e.currentTarget.dataset.b);
-    this.updateMasses(a, b);
+    const c = this.data.bhCount === 3 ? a : this.data.massC;
+    this.updateMasses(a, b, c);
   },
 
   stepMass(e) {
@@ -225,7 +242,8 @@ Page({
     const delta = Number(e.currentTarget.dataset.delta);
     const nextA = target === 'A' ? this.data.massA + delta : this.data.massA;
     const nextB = target === 'B' ? this.data.massB + delta : this.data.massB;
-    this.updateMasses(nextA, nextB);
+    const nextC = target === 'C' ? this.data.massC + delta : this.data.massC;
+    this.updateMasses(nextA, nextB, nextC);
   },
 
   onSliderChange(e) {
@@ -234,17 +252,21 @@ Page({
     const val = Number(e.detail.value);
     const nextA = target === 'A' ? val : this.data.massA;
     const nextB = target === 'B' ? val : this.data.massB;
-    this.updateMasses(nextA, nextB);
+    const nextC = target === 'C' ? val : this.data.massC;
+    this.updateMasses(nextA, nextB, nextC);
   },
 
-  updateMasses(a, b) {
+  updateMasses(a, b, c) {
     const massA = Math.max(5, Math.min(300, Math.round(a)));
     const massB = Math.max(5, Math.min(300, Math.round(b)));
-    this.setData({ massA, massB });
+    const massC = Math.max(5, Math.min(300, Math.round(typeof c === 'number' ? c : this.data.massC)));
+    this.setData({ massA, massB, massC });
 
     if (this.anim.mode === 'idle' || this.anim.mode === 'done') {
+      this.anim.isTriple = this.data.bhCount === 3;
       this.anim.massA = massA;
       this.anim.massB = massB;
+      this.anim.massC = massC;
       if (this.anim.mode === 'done') {
         this.resetStage();
       }
@@ -258,16 +280,20 @@ Page({
   },
 
   resetStage() {
+    const isTriple = this.data.bhCount === 3;
     this.anim.mode = 'idle';
+    this.anim.isTriple = isTriple;
     this.anim.elapsed = 0;
     this.anim.massA = this.data.massA;
     this.anim.massB = this.data.massB;
+    this.anim.massC = this.data.massC;
     this.anim.ripples = [];
     this.anim.sparks = [];
     this.anim.feedingStars = [];
     this.anim.floatTexts = [];
     this.anim.eatPulseA = 0;
     this.anim.eatPulseB = 0;
+    this.anim.eatPulseC = 0;
     this.anim.eatPulseMerged = 0;
     this.anim.mergedExtraMass = 0;
     this.anim.ringWaveTimer = 0;
@@ -275,10 +301,12 @@ Page({
     this.anim.shake = 0;
     this.setData({
       busy: false,
-      launchText: '💥 开始合并！',
+      launchText: isTriple ? '💥 连环合并！' : '💥 开始合并！',
       stageBoom: false,
       stageRing: false,
-      stageTagText: '✨ 点下方按钮或画面开始合并'
+      stageTagText: isTriple
+        ? '✨ 三黑洞就绪！大橘+小蓝先合体，再与小绿合并'
+        : '✨ 点下方按钮或画面开始合并'
     });
   },
 
@@ -289,25 +317,23 @@ Page({
 
     let target = 'merged';
     if (this.anim.mode === 'idle') {
-      const canA = this.data.massA < 300;
-      const canB = this.data.massB < 300;
-      if (!canA && !canB) {
+      const candidates = [];
+      if (this.data.massA < 300) candidates.push('A');
+      if (this.data.massB < 300) candidates.push('B');
+      if (this.data.bhCount === 3 && this.data.massC < 300) candidates.push('C');
+      if (candidates.length === 0) {
         this.setData({
           stageBoom: false,
           stageRing: false,
-          stageTagText: '🌟 大橘和小蓝都吃饱啦（上限 300 ☀️）'
+          stageTagText: '🌟 黑洞们都吃饱啦（上限 300 ☀️）'
         });
         return;
       }
-      if (canA && canB) {
-        target = this.feedToggle % 2 === 0 ? 'A' : 'B';
-        this.feedToggle += 1;
-      } else {
-        target = canA ? 'A' : 'B';
-      }
+      target = candidates[this.feedToggle % candidates.length];
+      this.feedToggle += 1;
     } else if (this.anim.mode === 'done') {
       const baseFm = this.anim.result ? this.anim.result.finalMass : (this.anim.massA + this.anim.massB) * 0.95;
-      if (baseFm + this.anim.mergedExtraMass >= 900) {
+      if (baseFm + this.anim.mergedExtraMass >= 1200) {
         this.setData({
           stageBoom: false,
           stageRing: false,
@@ -318,7 +344,7 @@ Page({
       target = 'merged';
     }
 
-    const fromLeft = target === 'A' ? true : target === 'B' ? false : (this.feedToggle++ % 2 === 0);
+    const fromLeft = target === 'A' ? true : (target === 'B' || target === 'C') ? false : (this.feedToggle++ % 2 === 0);
     const startX = fromLeft ? 18 : w - 18;
     const startY = 36 + Math.random() * Math.max(60, h - 80);
 
@@ -342,17 +368,22 @@ Page({
         ? '☀️ 恒星飞向大橘！黑洞准备吞噬...'
         : target === 'B'
           ? '☀️ 恒星飞向小蓝！黑洞准备吞噬...'
-          : '☀️ 恒星飞向合体大黑洞！'
+          : target === 'C'
+            ? '☀️ 恒星飞向小绿！黑洞准备吞噬...'
+            : '☀️ 恒星飞向合体大黑洞！'
     });
   },
 
   startMerge() {
     if (this.data.busy) return;
-    const res = physics.computeMerger(this.data.massA, this.data.massB);
+    const isTriple = this.data.bhCount === 3;
+    const res = physics.computeMerger(this.data.massA, this.data.massB, isTriple ? this.data.massC : null);
     this.anim.mode = 'spin';
+    this.anim.isTriple = isTriple;
     this.anim.elapsed = 0;
     this.anim.massA = this.data.massA;
     this.anim.massB = this.data.massB;
+    this.anim.massC = this.data.massC;
     this.anim.result = res;
     this.anim.recorded = false;
     this.anim.ripples = [];
@@ -360,6 +391,7 @@ Page({
     this.anim.feedingStars = [];
     this.anim.eatPulseA = 0;
     this.anim.eatPulseB = 0;
+    this.anim.eatPulseC = 0;
     this.anim.eatPulseMerged = 0;
     this.anim.mergedExtraMass = 0;
     this.anim.ringWaveTimer = 0;
@@ -368,10 +400,12 @@ Page({
 
     this.setData({
       busy: true,
-      launchText: '🌀 旋进合并中...',
+      launchText: isTriple ? '🌀 第 1 步合并中...' : '🌀 旋进合并中...',
       stageBoom: false,
       stageRing: false,
-      stageTagText: '🌀 旋进阶段：黑洞越转越快、互相靠近...'
+      stageTagText: isTriple
+        ? '🌀 第 1 步旋进：大橘与小蓝先加速靠近...'
+        : '🌀 旋进阶段：黑洞越转越快、互相靠近...'
     });
     sound.playMergerSound(this.data.soundOn);
   },
@@ -813,22 +847,28 @@ Page({
 
     const maxSep = Math.min(w * 0.54, 180);
     const aspect = Math.min(0.54, ((h - 86) * 0.5) / Math.max(maxSep * 0.5, 1));
-    const total = anim.massA + anim.massB;
+    const pairTotal = anim.massA + anim.massB;
+    const total = anim.isTriple ? pairTotal + anim.massC : pairTotal;
 
     if (anim.eatPulseA > 0) anim.eatPulseA = Math.max(0, anim.eatPulseA - dt * 2.2);
     if (anim.eatPulseB > 0) anim.eatPulseB = Math.max(0, anim.eatPulseB - dt * 2.2);
+    if (anim.eatPulseC > 0) anim.eatPulseC = Math.max(0, anim.eatPulseC - dt * 2.2);
     if (anim.eatPulseMerged > 0) anim.eatPulseMerged = Math.max(0, anim.eatPulseMerged - dt * 2.2);
 
     let posA = { x: cx - 55, y: cy };
     let posB = { x: cx + 55, y: cy };
+    let posC = { x: cx + 90, y: cy };
 
     if (anim.mode === 'idle') {
       anim.angle += dt * 0.72;
-      const r1 = maxSep * (anim.massB / total);
-      const r2 = maxSep * (anim.massA / total);
-      const x1 = cx + Math.cos(anim.angle) * r1;
+      anim.angleC += dt * 0.34;
+      const pairCx = anim.isTriple ? cx - Math.min(w * 0.14, 46) : cx;
+      const pairSep = anim.isTriple ? Math.min(w * 0.36, 118) : maxSep;
+      const r1 = pairSep * (anim.massB / pairTotal);
+      const r2 = pairSep * (anim.massA / pairTotal);
+      const x1 = pairCx + Math.cos(anim.angle) * r1;
       const y1 = cy + Math.sin(anim.angle) * r1 * aspect;
-      const x2 = cx - Math.cos(anim.angle) * r2;
+      const x2 = pairCx - Math.cos(anim.angle) * r2;
       const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
       posA = { x: x1, y: y1 };
       posB = { x: x2, y: y2 };
@@ -836,58 +876,194 @@ Page({
       ctx.strokeStyle = 'rgba(155, 198, 255, 0.18)';
       ctx.setLineDash([5, 6]);
       ctx.beginPath();
-      ctx.ellipse(cx, cy, maxSep * 0.5, maxSep * 0.5 * aspect, 0, 0, Math.PI * 2);
+      ctx.ellipse(pairCx, cy, pairSep * 0.5, pairSep * 0.5 * aspect, 0, 0, Math.PI * 2);
       ctx.stroke();
+
+      if (anim.isTriple) {
+        const cX = cx + Math.min(w * 0.3, 104) + Math.cos(anim.angleC) * 11;
+        const cY = cy + Math.sin(anim.angleC) * 18;
+        posC = { x: cX, y: cY };
+        ctx.strokeStyle = 'rgba(82, 240, 168, 0.18)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, Math.min(w * 0.4, 142), Math.min(h * 0.32, 68), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.setLineDash([]);
 
       const aAbove = y1 < y2;
       const pulseA = anim.eatPulseA > 0 ? Math.sin(anim.eatPulseA * Math.PI) * 6 : 0;
       const pulseB = anim.eatPulseB > 0 ? Math.sin(anim.eatPulseB * Math.PI) * 6 : 0;
+      const pulseC = anim.eatPulseC > 0 ? Math.sin(anim.eatPulseC * Math.PI) * 6 : 0;
       this.drawCuteBlackHole(ctx, x1, y1, bhRadius(anim.massA) + pulseA, '#ffb84d', `大橘 ${anim.massA}☀️`, aAbove, anim.eatPulseA > 0.2 ? 'happy' : 'normal', x2, y2);
       this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massB) + pulseB, '#5ce8ff', `小蓝 ${anim.massB}☀️`, !aAbove, anim.eatPulseB > 0.2 ? 'happy' : 'normal', x1, y1);
+      if (anim.isTriple) {
+        this.drawCuteBlackHole(ctx, posC.x, posC.y, bhRadius(anim.massC) + pulseC, '#52f0a8', `小绿 ${anim.massC}☀️`, posC.y < cy, anim.eatPulseC > 0.2 ? 'happy' : 'normal', pairCx, cy);
+      }
     } else if (anim.mode === 'spin') {
       anim.elapsed += dt;
-      const dur = 1.25;
+      const dur = anim.isTriple ? 1.1 : 1.25;
       const p = Math.min(1, anim.elapsed / dur);
       const ease = p * p;
-      const sep = maxSep * (1 - 0.94 * ease);
+      const pairCx = anim.isTriple ? cx - Math.min(w * 0.14, 46) : cx;
+      const pairSep = anim.isTriple ? Math.min(w * 0.36, 118) : maxSep;
+      const sep = pairSep * (1 - 0.94 * ease);
       anim.angle += dt * (2 + ease * 16);
 
-      const r1 = sep * (anim.massB / total);
-      const r2 = sep * (anim.massA / total);
-      const x1 = cx + Math.cos(anim.angle) * r1;
+      const r1 = sep * (anim.massB / pairTotal);
+      const r2 = sep * (anim.massA / pairTotal);
+      const x1 = pairCx + Math.cos(anim.angle) * r1;
       const y1 = cy + Math.sin(anim.angle) * r1 * aspect;
-      const x2 = cx - Math.cos(anim.angle) * r2;
+      const x2 = pairCx - Math.cos(anim.angle) * r2;
       const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
 
       ctx.strokeStyle = `rgba(92, 232, 255, ${(0.22 + p * 0.45).toFixed(2)})`;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, sep * 0.52, sep * 0.52 * aspect, 0, 0, Math.PI * 2);
+      ctx.ellipse(pairCx, cy, sep * 0.52, sep * 0.52 * aspect, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       const aAbove = y1 < y2;
       this.drawCuteBlackHole(ctx, x1, y1, bhRadius(anim.massA), '#ffb84d', p < 0.5 ? `大橘 ${anim.massA}☀️` : '', aAbove, 'excited', x2, y2);
       this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massB), '#5ce8ff', p < 0.5 ? `小蓝 ${anim.massB}☀️` : '', !aAbove, 'excited', x1, y1);
 
+      if (anim.isTriple) {
+        const cX = cx + Math.min(w * 0.3, 104);
+        const cY = cy + Math.sin(anim.elapsed * 3.5) * 10;
+        this.drawCuteBlackHole(ctx, cX, cY, bhRadius(anim.massC), '#52f0a8', `小绿 ${anim.massC}☀️`, false, 'excited', pairCx, cy);
+      }
+
+      if (p >= 1) {
+        if (anim.isTriple) {
+          anim.mode = 'boom1';
+          anim.elapsed = 0;
+          this.triggerBoom(pairCx, cy, pairTotal);
+          anim.popText = `💥 第 1 次合体！损 ${anim.result.loss1Text}☀️`;
+          this.setData({
+            stageBoom: true,
+            stageRing: false,
+            stageTagText: '💥 第 1 次合体！小绿准备连环撞击...'
+          });
+        } else {
+          anim.mode = 'boom';
+          anim.elapsed = 0;
+          this.triggerBoom(cx, cy, total);
+
+          if (!anim.recorded && anim.result) {
+            anim.recorded = true;
+            this.records.push(anim.result);
+            const key = `${anim.result.m1}+${anim.result.m2}`;
+            if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40' || key === '50+50') {
+              this.clearedKeys[key] = true;
+            }
+            this.setData({
+              latest: anim.result,
+              chipPop: true,
+              stageBoom: true,
+              stageRing: false,
+              stageTagText: `💥 合并爆发！${anim.result.rank}`
+            });
+            setTimeout(() => {
+              this.setData({ chipPop: false });
+            }, 550);
+            this.refreshComparisonState();
+          }
+        }
+      }
+    } else if (anim.mode === 'boom1') {
+      anim.elapsed += dt;
+      const pairCx = cx - Math.min(w * 0.14, 46);
+      const midMass = anim.result ? anim.result.midMass : pairTotal * 0.95;
+
+      for (let i = anim.ripples.length - 1; i >= 0; i--) {
+        const rp = anim.ripples[i];
+        rp.r += rp.speed * dt;
+        rp.alpha -= dt * 0.72;
+        if (rp.alpha <= 0) {
+          anim.ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = rp.alpha;
+        ctx.strokeStyle = rp.color;
+        ctx.lineWidth = rp.width;
+        ctx.beginPath();
+        ctx.arc(pairCx, cy, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (anim.flash > 0) {
+        const fg = ctx.createRadialGradient(pairCx, cy, 4, pairCx, cy, 125);
+        fg.addColorStop(0, `rgba(255, 248, 210, ${anim.flash.toFixed(2)})`);
+        fg.addColorStop(0.45, `rgba(92, 232, 255, ${(anim.flash * 0.45).toFixed(2)})`);
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(pairCx, cy, 125, 0, Math.PI * 2);
+        ctx.fill();
+        anim.flash = Math.max(0, anim.flash - dt * 1.8);
+      }
+
+      const bounce = Math.sin(anim.elapsed * 22) * Math.exp(-anim.elapsed * 3.5) * 4;
+      const cX = cx + Math.min(w * 0.3, 104) - anim.elapsed * 16;
+      this.drawCuteBlackHole(ctx, pairCx, cy, bhRadius(midMass) + bounce, '#c98bff', `合体1号 ${physics.cleanNumber(midMass)}☀️`, false, 'happy', cX, cy);
+      this.drawCuteBlackHole(ctx, cX, cy, bhRadius(anim.massC), '#52f0a8', `小绿 ${anim.massC}☀️`, true, 'excited', pairCx, cy);
+
+      if (anim.elapsed > 0.9) {
+        anim.mode = 'spin2';
+        anim.elapsed = 0;
+        anim.angle = Math.PI;
+        anim.ripples = [];
+        this.setData({
+          launchText: '🌀 第 2 步合并中...',
+          stageBoom: false,
+          stageRing: false,
+          stageTagText: '🌀 第 2 步旋进：合体1号与小绿加速靠近！'
+        });
+        sound.playMergerSound(this.data.soundOn);
+      }
+    } else if (anim.mode === 'spin2') {
+      anim.elapsed += dt;
+      const dur = 1.15;
+      const p = Math.min(1, anim.elapsed / dur);
+      const ease = p * p;
+      const sep = maxSep * (1 - 0.94 * ease);
+      anim.angle += dt * (2.2 + ease * 16.5);
+
+      const midMass = anim.result ? anim.result.midMass : pairTotal * 0.95;
+      const tot2 = midMass + anim.massC;
+      const r1 = sep * (anim.massC / tot2);
+      const r2 = sep * (midMass / tot2);
+      const x1 = cx + Math.cos(anim.angle) * r1;
+      const y1 = cy + Math.sin(anim.angle) * r1 * aspect;
+      const x2 = cx - Math.cos(anim.angle) * r2;
+      const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
+
+      ctx.strokeStyle = `rgba(201, 139, 255, ${(0.25 + p * 0.5).toFixed(2)})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, sep * 0.52, sep * 0.52 * aspect, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const mAbove = y1 < y2;
+      this.drawCuteBlackHole(ctx, x1, y1, bhRadius(midMass), '#c98bff', p < 0.5 ? `合体1号 ${physics.cleanNumber(midMass)}☀️` : '', mAbove, 'excited', x2, y2);
+      this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massC), '#52f0a8', p < 0.5 ? `小绿 ${anim.massC}☀️` : '', !mAbove, 'excited', x1, y1);
+
       if (p >= 1) {
         anim.mode = 'boom';
         anim.elapsed = 0;
-        this.triggerBoom(cx, cy, total);
+        this.triggerBoom(cx, cy, total * 1.25);
+        anim.popText = `💥 二次连环爆发！共损 ${anim.result.lossText}☀️`;
 
         if (!anim.recorded && anim.result) {
           anim.recorded = true;
           this.records.push(anim.result);
-          const key = `${anim.result.m1}+${anim.result.m2}`;
-          if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40' || key === '50+50') {
-            this.clearedKeys[key] = true;
-          }
           this.setData({
             latest: anim.result,
             chipPop: true,
             stageBoom: true,
             stageRing: false,
-            stageTagText: `💥 合并爆发！${anim.result.rank}`
+            stageTagText: `💥 二次连环爆发！${anim.result.rank}`
           });
           setTimeout(() => {
             this.setData({ chipPop: false });
@@ -1002,7 +1178,7 @@ Page({
         anim.popText = '✨ 恢复球形！也可点「喂恒星」继续喂它';
         this.setData({
           busy: false,
-          launchText: '💥 开始合并！',
+          launchText: this.data.bhCount === 3 ? '💥 连环合并！' : '💥 开始合并！',
           stageBoom: false,
           stageRing: false,
           stageTagText: '🎉 振铃结束！换组质量或喂恒星试试'
@@ -1016,7 +1192,7 @@ Page({
       fs.progress += dt / fs.dur;
       fs.spin += dt * 7;
 
-      const tgt = fs.target === 'A' ? posA : fs.target === 'B' ? posB : { x: cx, y: cy };
+      const tgt = fs.target === 'A' ? posA : fs.target === 'B' ? posB : fs.target === 'C' ? posC : { x: cx, y: cy };
       const p = Math.min(1, fs.progress);
       const ease = p * p;
       const midX = (fs.startX + tgt.x) * 0.5;
@@ -1073,6 +1249,15 @@ Page({
           this.setData({
             massB: nextB,
             stageTagText: `☀️ 小蓝吞掉恒星！质量增至 ${nextB} ☀️`
+          });
+        } else if (fs.target === 'C' && anim.mode === 'idle') {
+          const nextC = Math.min(300, this.data.massC + fs.mass);
+          anim.eatPulseC = 1;
+          anim.massC = nextC;
+          anim.floatTexts.push({ x: tgt.x, y: tgt.y - 22, text: `😋 小绿 +${fs.mass}☀️`, color: '#6ef7b8', life: 1 });
+          this.setData({
+            massC: nextC,
+            stageTagText: `☀️ 小绿吞掉恒星！质量增至 ${nextC} ☀️`
           });
         } else if (fs.target === 'merged' && anim.mode === 'done') {
           anim.mergedExtraMass += fs.mass;
@@ -1240,8 +1425,8 @@ Page({
           ctx.fillText(val.toFixed(2), x + barW / 2, y - 6);
 
           ctx.fillStyle = '#e5f0ff';
-          ctx.font = 'bold 10.5px sans-serif';
-          ctx.fillText(`${rec.m1}+${rec.m2}`, x + barW / 2, padT + plotH + 15);
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText(rec.comboText || `${rec.m1}+${rec.m2}`, x + barW / 2, padT + plotH + 15);
           ctx.fillStyle = '#8fa8d9';
           ctx.font = '9.5px sans-serif';
           ctx.fillText(`共${rec.total}☀️`, x + barW / 2, padT + plotH + 29);

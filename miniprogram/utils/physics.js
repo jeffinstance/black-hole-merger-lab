@@ -26,10 +26,30 @@ function toScientificParts(val, digits) {
   };
 }
 
-function computeMerger(m1, m2) {
-  const total = m1 + m2;
-  const loss = total * MASS_LOSS_RATIO;
-  const finalMass = total - loss;
+function computeMerger(m1, m2, m3) {
+  const isTriple = typeof m3 === 'number' && m3 > 0;
+  let total;
+  let loss;
+  let finalMass;
+  let loss1 = null;
+  let loss2 = null;
+  let midMass = null;
+
+  if (isTriple) {
+    const total1 = m1 + m2;
+    loss1 = total1 * MASS_LOSS_RATIO;
+    midMass = total1 - loss1;
+    const total2 = midMass + m3;
+    loss2 = total2 * MASS_LOSS_RATIO;
+    finalMass = total2 - loss2;
+    total = m1 + m2 + m3;
+    loss = loss1 + loss2;
+  } else {
+    total = m1 + m2;
+    loss = total * MASS_LOSS_RATIO;
+    finalMass = total - loss;
+  }
+
   const lossKg = loss * SOLAR_MASS_KG;
   const energyJ = lossKg * C2;
   const tntTons = energyJ / TNT_JOULES_PER_TON;
@@ -45,7 +65,17 @@ function computeMerger(m1, m2) {
   return {
     m1,
     m2,
+    m3: isTriple ? m3 : null,
+    isTriple,
+    comboText: isTriple ? `${m1}+${m2}+${m3}` : `${m1}+${m2}`,
+    comboDisplay: isTriple ? `🟠 ${m1} + 🔵 ${m2} + 🟢 ${m3}` : `🟠 ${m1} + 🔵 ${m2}`,
     total,
+    midMass,
+    midMassText: isTriple ? cleanNumber(midMass) : '',
+    loss1,
+    loss1Text: isTriple ? cleanNumber(loss1) : '',
+    loss2,
+    loss2Text: isTriple ? cleanNumber(loss2) : '',
     finalMass,
     finalMassText: cleanNumber(finalMass),
     loss,
