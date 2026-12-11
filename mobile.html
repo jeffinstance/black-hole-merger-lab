@@ -433,24 +433,28 @@
     }
 
     .level-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      background: rgba(8, 13, 36, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
     }
 
     .lvl-btn {
-      flex: 1 0 28%;
       appearance: none;
-      border: 1.5px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: #e6f1ff;
-      padding: 6px 4px;
-      border-radius: 10px;
-      font-size: 0.76rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cfe0ff;
+      padding: 5px 2px;
+      border-radius: 8px;
+      font-size: 0.72rem;
       font-weight: 800;
       cursor: pointer;
       user-select: none;
       white-space: nowrap;
+      text-align: center;
     }
 
     .lvl-btn.active {
@@ -460,7 +464,14 @@
     }
 
     .lvl-btn.cleared {
-      border-color: rgba(82, 240, 168, 0.65);
+      color: var(--green);
+      border-color: rgba(82, 240, 168, 0.45);
+    }
+
+    .lvl-btn.active.cleared {
+      color: #ffffff;
+      border-color: var(--green);
+      background: rgba(82, 240, 168, 0.24);
     }
 
     .lvl-btn:disabled {
@@ -987,11 +998,11 @@
           </div>
 
           <div class="level-row" role="group" aria-label="推荐挑战关卡">
-            <button class="lvl-btn active" type="button" data-a="10" data-b="10">🥉 10+10</button>
-            <button class="lvl-btn" type="button" data-a="20" data-b="20">🥈 20+20</button>
-            <button class="lvl-btn" type="button" data-a="30" data-b="30">🥇 30+30</button>
-            <button class="lvl-btn" type="button" data-a="40" data-b="40">👑 40+40</button>
-            <button class="lvl-btn" type="button" data-a="50" data-b="50">💎 50+50</button>
+            <button class="lvl-btn active" type="button" data-a="10" data-b="10">10+10</button>
+            <button class="lvl-btn" type="button" data-a="20" data-b="20">20+20</button>
+            <button class="lvl-btn" type="button" data-a="30" data-b="30">30+30</button>
+            <button class="lvl-btn" type="button" data-a="40" data-b="40">40+40</button>
+            <button class="lvl-btn" type="button" data-a="50" data-b="50">50+50</button>
           </div>
 
           <div class="mass-pair">
@@ -1491,10 +1502,8 @@
             : (a === state.massA && b === state.massB);
           btn.classList.toggle('active', active);
           btn.classList.toggle('cleared', state.clearedLevels.has(key));
-          const prefixMap = { '10+10': '🥉', '20+20': '🥈', '30+30': '🥇', '40+40': '👑', '50+50': '💎' };
-          const prefix = prefixMap[key] || '⭐';
-          const label = state.bhCount === 3 ? `${a}+${b}+${a}` : key;
-          btn.textContent = state.clearedLevels.has(key) ? `${prefix} ${label} ✅` : `${prefix} ${label}`;
+          const label = state.bhCount === 3 ? `${a}×3` : key;
+          btn.textContent = state.clearedLevels.has(key) ? `${label}✓` : label;
         });
 
         if (state.anim.mode === 'idle' || state.anim.mode === 'done') {

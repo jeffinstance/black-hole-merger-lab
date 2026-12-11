@@ -105,7 +105,7 @@
             data-b="{{item.b}}"
             bindtap="pickPreset"
           >
-            {{item.icon}} {{bhCount === 3 ? (item.a + '+' + item.b + '+' + item.a) : item.key}}{{item.cleared ? ' ✅' : ''}}
+            {{bhCount === 3 ? (item.a + '×3') : item.key}}{{item.cleared ? '✓' : ''}}
           </view>
         </view>
 

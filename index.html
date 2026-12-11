@@ -433,33 +433,49 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-top: 12px;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .missions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 3px;
+      background: rgba(8, 13, 36, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .missions-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--sub);
+      padding: 0 6px;
+      white-space: nowrap;
     }
 
     .mission-btn {
       appearance: none;
-      border: 1.5px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: #e8f2ff;
-      padding: 8px 12px;
-      border-radius: 14px;
-      font-size: 0.86rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cfe0ff;
+      padding: 5px 9px;
+      border-radius: 9px;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.15s ease;
+      white-space: nowrap;
+      transition: all 0.14s ease;
     }
 
     .mission-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      border-color: var(--cyan);
-      background: rgba(92, 232, 255, 0.16);
+      border-color: rgba(92, 232, 255, 0.45);
+      background: rgba(92, 232, 255, 0.14);
+      color: #ffffff;
     }
 
     .mission-btn.active {
@@ -469,7 +485,14 @@
     }
 
     .mission-btn.cleared {
-      border-color: rgba(82, 240, 168, 0.65);
+      color: var(--green);
+      border-color: rgba(82, 240, 168, 0.45);
+    }
+
+    .mission-btn.active.cleared {
+      color: #ffffff;
+      border-color: var(--green);
+      background: rgba(82, 240, 168, 0.24);
     }
 
     .go-wrap {
@@ -478,7 +501,7 @@
       gap: 8px;
       flex: 1;
       justify-content: flex-end;
-      min-width: 220px;
+      min-width: 240px;
     }
 
     .btn-go {
@@ -900,11 +923,12 @@
       <!-- Challenge Presets + Big Merge Button -->
       <div class="play-bar">
         <div class="missions" role="group" aria-label="推荐挑战关卡">
-          <button class="mission-btn active" type="button" data-a="10" data-b="10">🥉 第1关 10+10</button>
-          <button class="mission-btn" type="button" data-a="20" data-b="20">🥈 第2关 20+20</button>
-          <button class="mission-btn" type="button" data-a="30" data-b="30">🥇 第3关 30+30</button>
-          <button class="mission-btn" type="button" data-a="40" data-b="40">👑 第4关 40+40</button>
-          <button class="mission-btn" type="button" data-a="50" data-b="50">💎 第5关 50+50</button>
+          <span class="missions-label">🎯 关卡</span>
+          <button class="mission-btn active" type="button" data-a="10" data-b="10" title="第1关">10+10</button>
+          <button class="mission-btn" type="button" data-a="20" data-b="20" title="第2关">20+20</button>
+          <button class="mission-btn" type="button" data-a="30" data-b="30" title="第3关">30+30</button>
+          <button class="mission-btn" type="button" data-a="40" data-b="40" title="第4关">40+40</button>
+          <button class="mission-btn" type="button" data-a="50" data-b="50" title="第5关">50+50</button>
         </div>
         <div class="go-wrap">
           <button id="feedStarBtn" class="btn-star" type="button">☀️ 投喂恒星</button>
@@ -1364,15 +1388,8 @@
             : (a === state.massA && b === state.massB);
           btn.classList.toggle('active', active);
           btn.classList.toggle('cleared', state.clearedMissions.has(key));
-          const baseMap = {
-            '10+10': state.bhCount === 3 ? '🥉 10+10+10' : '🥉 第1关 10+10',
-            '20+20': state.bhCount === 3 ? '🥈 20+20+20' : '🥈 第2关 20+20',
-            '30+30': state.bhCount === 3 ? '🥇 30+30+30' : '🥇 第3关 30+30',
-            '40+40': state.bhCount === 3 ? '👑 40+40+40' : '👑 第4关 40+40',
-            '50+50': state.bhCount === 3 ? '💎 50+50+50' : '💎 第5关 50+50'
-          };
-          const base = baseMap[key] || key;
-          btn.textContent = state.clearedMissions.has(key) ? `${base} ✅` : base;
+          const base = state.bhCount === 3 ? `${a}×3` : key;
+          btn.textContent = state.clearedMissions.has(key) ? `${base} ✓` : base;
         });
 
         if (state.anim.mode === 'idle' || state.anim.mode === 'done') {
