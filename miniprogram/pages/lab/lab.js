@@ -54,12 +54,13 @@ Page({
     chipPop: false,
     stageBoom: false,
     stageTagText: '✨ 点下方按钮或画面开始合并',
-    trophyTitle: '⭐ 探究进度：0 / 3 颗星',
-    trophyDesc: '依次试试 10+10、20+20、30+30 三组，就能解锁“小小黑洞探险家”勋章！',
+    trophyTitle: '⭐ 探究进度：0 / 4 颗星',
+    trophyDesc: '依次试试 10+10、20+20、30+30、40+40 四组，就能解锁“小小黑洞探险家”勋章！',
     presets: [
       { key: '10+10', icon: '🥉', a: 10, b: 10, cleared: false },
       { key: '20+20', icon: '🥈', a: 20, b: 20, cleared: false },
-      { key: '30+30', icon: '🥇', a: 30, b: 30, cleared: false }
+      { key: '30+30', icon: '🥇', a: 30, b: 30, cleared: false },
+      { key: '40+40', icon: '👑', a: 40, b: 40, cleared: false }
     ],
     displayRecords: []
   },
@@ -306,13 +307,13 @@ Page({
       totals[this.records[i].total] = true;
     }
     const uniqueCount = Object.keys(totals).length;
-    const stars = Math.min(3, uniqueCount);
-    const progressPercent = Math.round((stars / 3) * 100);
+    const stars = Math.min(4, uniqueCount);
+    const progressPercent = Math.round((stars / 4) * 100);
 
-    let trophyTitle = `⭐ 探究进度：${stars} / 3 颗星`;
-    let trophyDesc = `还差 ${3 - stars} 组不同总质量的模拟！推荐测试 10+10、20+20、30+30。`;
+    let trophyTitle = `⭐ 探究进度：${stars} / 4 颗星`;
+    let trophyDesc = `还差 ${4 - stars} 组不同总质量的模拟！推荐测试 10+10、20+20、30+30、40+40。`;
 
-    if (uniqueCount >= 3) {
+    if (uniqueCount >= 4) {
       const sorted = this.records.slice().sort((a, b) => a.total - b.total);
       const low = sorted[0];
       const high = sorted[sorted.length - 1];
@@ -644,7 +645,7 @@ Page({
           anim.recorded = true;
           this.records.push(anim.result);
           const key = `${anim.result.m1}+${anim.result.m2}`;
-          if (key === '10+10' || key === '20+20' || key === '30+30') {
+          if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40') {
             this.clearedKeys[key] = true;
           }
           this.setData({

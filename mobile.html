@@ -428,8 +428,8 @@
 
     .level-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
     }
 
     .lvl-btn {
@@ -437,9 +437,9 @@
       border: 1.5px solid var(--border);
       background: rgba(255, 255, 255, 0.06);
       color: #e6f1ff;
-      padding: 7px 4px;
-      border-radius: 11px;
-      font-size: 0.77rem;
+      padding: 7px 2px;
+      border-radius: 10px;
+      font-size: 0.7rem;
       font-weight: 800;
       cursor: pointer;
       user-select: none;
@@ -854,7 +854,7 @@
         <div class="hud-title">黑洞合并实验室</div>
       </div>
       <div class="hud-actions">
-        <span id="starPill" class="star-pill">⭐ 0/3</span>
+        <span id="starPill" class="star-pill">⭐ 0/4</span>
         <button id="soundBtn" class="icon-btn" type="button" aria-label="切换音效" title="音效开关">🔊</button>
         <button id="infoBtn" class="icon-btn" type="button" aria-label="科学小卡片" title="科学小卡片">📖</button>
         <a class="icon-btn" href="index.html?desktop=1" aria-label="切换桌面版" title="切换桌面版">💻</a>
@@ -906,16 +906,17 @@
 
         <!-- Unlock Banner -->
         <button id="unlockToast" class="unlock-toast" type="button">
-          <span>🏆 集齐 3 颗探究星！点我看勋章与对比图</span>
+          <span>🏆 集齐 4 颗探究星！点我看勋章与对比图</span>
           <span>去看看 →</span>
         </button>
 
         <!-- Thumb-Friendly Control Deck -->
         <div class="deck">
           <div class="level-row" role="group" aria-label="推荐挑战关卡">
-            <button class="lvl-btn active" type="button" data-a="10" data-b="10">🥉 10+10</button>
-            <button class="lvl-btn" type="button" data-a="20" data-b="20">🥈 20+20</button>
-            <button class="lvl-btn" type="button" data-a="30" data-b="30">🥇 30+30</button>
+            <button class="lvl-btn active" type="button" data-a="10" data-b="10">🥉10+10</button>
+            <button class="lvl-btn" type="button" data-a="20" data-b="20">🥈20+20</button>
+            <button class="lvl-btn" type="button" data-a="30" data-b="30">🥇30+30</button>
+            <button class="lvl-btn" type="button" data-a="40" data-b="40">👑40+40</button>
           </div>
 
           <div class="mass-pair">
@@ -956,10 +957,10 @@
       <!-- Tab 2: Comparison & Trophy Screen -->
       <section id="viewCompare" class="view" aria-label="实验对比与结论">
         <div id="trophyCard" class="trophy-card locked">
-          <div id="trophyTitle" class="trophy-title">⭐ 探究进度：0 / 3 颗星</div>
+          <div id="trophyTitle" class="trophy-title">⭐ 探究进度：0 / 4 颗星</div>
           <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
           <p id="trophyDesc" class="trophy-desc">
-            依次试试 <strong>10+10</strong>、<strong>20+20</strong>、<strong>30+30</strong> 三关，就能解锁“小小黑洞探险家”勋章！
+            依次试试 <strong>10+10</strong>、<strong>20+20</strong>、<strong>30+30</strong>、<strong>40+40</strong> 四关，就能解锁“小小黑洞探险家”勋章！
           </p>
           <p class="trophy-caution">
             💡 科学提示：本实验假设质量损失固定为 5%，得出的规律是<strong>模型内的计算结果</strong>；真实宇宙还会受质量比、自旋等因素影响。
@@ -1007,7 +1008,7 @@
       <ul class="sheet-list">
         <li><strong>质能方程 E = mc<sup>2</sup>：</strong>黑洞合并时消失的质量会全部转化为强大的引力波能量。</li>
         <li><strong>为什么是 5%？</strong>这是便于小学生探究的简化模型假设。真实黑洞合并的能量损失比例不是固定 5%，还受<strong>质量比</strong>和<strong>自旋</strong>影响。</li>
-        <li><strong>控制变量小窍门：</strong>推荐玩 10+10、20+20、30+30 三关，保持质量比 1:1 不变，只改变总质量，规律最清晰！</li>
+        <li><strong>控制变量小窍门：</strong>推荐玩 10+10、20+20、30+30、40+40 四关，保持质量比 1:1 不变，只改变总质量，规律最清晰！</li>
         <li><strong>动画仅为示意：</strong>卡通表情、火花和波纹都是为了好玩好懂画出的科普示意，不代表真实引力波波形。</li>
         <li><strong>计算常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> kg；光速 c = 299,792,458 m/s；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
       </ul>
@@ -1220,10 +1221,10 @@
         const unique = new Set(state.records.map(r => r.total)).size;
         if (state.guess) {
           guessCard.classList.add('guessed');
-          const remain = Math.max(0, 3 - unique);
+          const remain = Math.max(0, 4 - unique);
           guessPrompt.innerHTML = remain > 0
             ? `🧑‍🚀 你猜：<strong>${guessShort[state.guess]}</strong>！再测 <strong>${remain}</strong> 组揭晓`
-            : `🧑‍🚀 你猜：<strong>${guessShort[state.guess]}</strong>！已集齐 3 颗探究星 🎉`;
+            : `🧑‍🚀 你猜：<strong>${guessShort[state.guess]}</strong>！已集齐 4 颗探究星 🎉`;
         } else {
           guessCard.classList.remove('guessed');
           guessPrompt.innerHTML = '🧑‍🚀 猜一猜：黑洞<strong>更重</strong>，合并能量会怎样？';
@@ -1275,8 +1276,9 @@
           const active = Number(btn.dataset.a) === state.massA && Number(btn.dataset.b) === state.massB;
           btn.classList.toggle('active', active);
           btn.classList.toggle('cleared', state.clearedLevels.has(key));
-          const prefix = key === '10+10' ? '🥉' : key === '20+20' ? '🥈' : '🥇';
-          btn.textContent = state.clearedLevels.has(key) ? `${prefix} ${key} ✅` : `${prefix} ${key}`;
+          const prefixMap = { '10+10': '🥉', '20+20': '🥈', '30+30': '🥇', '40+40': '👑' };
+          const prefix = prefixMap[key] || '⭐';
+          btn.textContent = state.clearedLevels.has(key) ? `${prefix}${key}✅` : `${prefix}${key}`;
         });
 
         if (state.anim.mode === 'idle' || state.anim.mode === 'done') {
@@ -1358,12 +1360,12 @@
 
       function renderCompare() {
         const unique = new Set(state.records.map(r => r.total)).size;
-        const stars = Math.min(3, unique);
-        starPill.textContent = `⭐ ${stars}/3`;
+        const stars = Math.min(4, unique);
+        starPill.textContent = `⭐ ${stars}/4`;
         navCount.textContent = String(state.records.length);
-        progressFill.style.width = `${(stars / 3) * 100}%`;
+        progressFill.style.width = `${(stars / 4) * 100}%`;
 
-        if (unique >= 3) {
+        if (unique >= 4) {
           unlockToast.classList.add('show');
           trophyCard.classList.remove('locked');
           const sorted = [...state.records].sort((a, b) => a.total - b.total);
@@ -1391,8 +1393,8 @@
         } else {
           unlockToast.classList.remove('show');
           trophyCard.classList.add('locked');
-          trophyTitle.textContent = `⭐ 探究进度：${stars} / 3 颗星`;
-          trophyDesc.innerHTML = `还差 <strong>${3 - stars} 组</strong>不同总质量的模拟！推荐测试 <strong>10+10</strong>、<strong>20+20</strong>、<strong>30+30</strong>。`;
+          trophyTitle.textContent = `⭐ 探究进度：${stars} / 4 颗星`;
+          trophyDesc.innerHTML = `还差 <strong>${4 - stars} 组</strong>不同总质量的模拟！推荐测试 <strong>10+10</strong>、<strong>20+20</strong>、<strong>30+30</strong>、<strong>40+40</strong>。`;
         }
 
         if (state.records.length === 0) {
@@ -1775,7 +1777,7 @@
                 anim.recorded = true;
                 state.records.push(anim.result);
                 const key = `${anim.result.m1}+${anim.result.m2}`;
-                if (key === '10+10' || key === '20+20' || key === '30+30') {
+                if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40') {
                   state.clearedLevels.add(key);
                 }
                 syncMassUI();
