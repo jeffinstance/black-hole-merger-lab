@@ -42,6 +42,57 @@ function playMergerSound(enabled) {
   } catch (e) {}
 }
 
+function playRingdownSound(enabled) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const freqs = [330, 495];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.96, now + 1.5);
+
+      const peak = idx === 0 ? 0.11 : 0.05;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 1.6);
+    });
+  } catch (e) {}
+}
+
+function playEatStarSound(enabled) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(680, now + 0.12);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.22);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.27);
+  } catch (e) {}
+}
+
 function playVictoryChime(enabled) {
   if (!enabled) return;
   const ctx = getAudioContext();
@@ -67,5 +118,7 @@ function playVictoryChime(enabled) {
 
 module.exports = {
   playMergerSound,
+  playRingdownSound,
+  playEatStarSound,
   playVictoryChime
 };

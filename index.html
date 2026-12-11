@@ -261,6 +261,12 @@
       color: #ffe89e;
     }
 
+    .stage-pill.ring {
+      background: rgba(58, 30, 108, 0.92);
+      border-color: #c98bff;
+      color: #f0d9ff;
+    }
+
     .stage-tiny-note {
       position: absolute;
       top: 12px;
@@ -441,6 +447,35 @@
 
     .btn-go:disabled {
       opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-star {
+      appearance: none;
+      border: 1.5px solid rgba(255, 212, 92, 0.68);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #fff3c4;
+      background: linear-gradient(135deg, rgba(255, 196, 61, 0.28), rgba(255, 118, 56, 0.3));
+      box-shadow: 0 5px 14px rgba(255, 184, 77, 0.22);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn-star:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, rgba(255, 208, 89, 0.42), rgba(255, 128, 56, 0.42));
+    }
+
+    .btn-star:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-star:disabled {
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
@@ -790,6 +825,7 @@
           <button class="mission-btn" type="button" data-a="50" data-b="50">💎 第5关 50+50</button>
         </div>
         <div class="go-wrap">
+          <button id="feedStarBtn" class="btn-star" type="button">☀️ 投喂恒星</button>
           <button id="mergeBtn" class="btn-go" type="button">💥 开始合并！</button>
           <button id="resetBtn" class="pill-btn" type="button">↺ 重置</button>
         </div>
@@ -872,6 +908,8 @@
         <li><strong>质能方程 E = mc<sup>2</sup>：</strong>黑洞合并时，消失的质量并不会凭空不见，而是全部变成了强大的引力波能量！</li>
         <li><strong>为什么是 5%？</strong>这是适合小学生探究的简化模型假设。真实黑洞合并的能量损失比例并不是固定 5%，还与<strong>质量比</strong>和<strong>自旋</strong>有关。</li>
         <li><strong>控制变量小窍门：</strong>推荐玩 10+10、20+20、30+30、40+40、50+50 五关，让两个黑洞质量保持相等（质量比 1:1 不变），只改变总质量，规律看得最清楚！</li>
+        <li><strong>☀️ 黑洞吞恒星：</strong>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞的质量变大！点击「投喂恒星」即可观察黑洞吃掉恒星增加 5 个太阳质量。</li>
+        <li><strong>🔔 振铃阶段（Ringdown）：</strong>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复成光滑的球形！</li>
         <li><strong>动画说明：</strong>可爱的黑洞眼睛、爆炸火花和波纹都是为了好玩好懂画出来的示意效果，不是真实引力波波形。</li>
         <li><strong>科学常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> 千克；光速 c = 299,792,458 米/秒；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
       </ul>
@@ -894,8 +932,9 @@
         records: [],
         clearedMissions: new Set(),
         trophyCelebrated: false,
+        feedToggle: 0,
         anim: {
-          mode: 'idle', // 'idle' | 'spin' | 'boom' | 'done'
+          mode: 'idle', // 'idle' | 'spin' | 'boom' | 'ringdown' | 'done'
           elapsed: 0,
           angle: 0.4,
           massA: 10,
@@ -907,6 +946,13 @@
           ripples: [],
           sparks: [],
           confetti: [],
+          feedingStars: [],
+          floatTexts: [],
+          eatPulseA: 0,
+          eatPulseB: 0,
+          eatPulseMerged: 0,
+          mergedExtraMass: 0,
+          ringWaveTimer: 0,
           popText: '',
           popAlpha: 0
         }
@@ -931,6 +977,7 @@
       const minusB = document.getElementById('minusB');
       const plusB = document.getElementById('plusB');
       const missionBtns = Array.from(document.querySelectorAll('.mission-btn'));
+      const feedStarBtn = document.getElementById('feedStarBtn');
       const mergeBtn = document.getElementById('mergeBtn');
       const resetBtn = document.getElementById('resetBtn');
       const stagePill = document.getElementById('stagePill');
@@ -1017,6 +1064,56 @@
         } catch (_) {}
       }
 
+      function playRingdownSound() {
+        if (!state.soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          [330, 495].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.96, now + 1.6);
+            const peak = idx === 0 ? 0.11 : 0.05;
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(peak, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 1.7);
+          });
+        } catch (_) {}
+      }
+
+      function playEatStarSound() {
+        if (!state.soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.22);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } catch (_) {}
+      }
+
       function playVictoryChime() {
         if (!state.soundOn) return;
         try {
@@ -1087,15 +1184,15 @@
 
       // Mass Controls
       function isBusy() {
-        return state.anim.mode === 'spin' || state.anim.mode === 'boom';
+        return state.anim.mode === 'spin' || state.anim.mode === 'boom' || state.anim.mode === 'ringdown';
       }
 
-      function setDisabled(disabled) {
-        [massASlider, massBSlider, minusA, plusA, minusB, plusB, mergeBtn].forEach(el => {
+      function setDisabled(disabled, label) {
+        [massASlider, massBSlider, minusA, plusA, minusB, plusB, mergeBtn, feedStarBtn].forEach(el => {
           el.disabled = disabled;
         });
         missionBtns.forEach(b => (b.disabled = disabled));
-        mergeBtn.textContent = disabled ? '🌀 加速旋转合并中...' : '💥 开始合并！';
+        mergeBtn.textContent = disabled ? (label || '🌀 旋进合并中...') : '💥 开始合并！';
       }
 
       function syncMassUI() {
@@ -1156,15 +1253,80 @@
         state.anim.massB = state.massB;
         state.anim.ripples = [];
         state.anim.sparks = [];
+        state.anim.feedingStars = [];
+        state.anim.floatTexts = [];
+        state.anim.eatPulseA = 0;
+        state.anim.eatPulseB = 0;
+        state.anim.eatPulseMerged = 0;
+        state.anim.mergedExtraMass = 0;
+        state.anim.ringWaveTimer = 0;
         state.anim.flash = 0;
         state.anim.shake = 0;
         state.anim.popAlpha = 0;
         setDisabled(false);
-        stagePill.classList.remove('boom');
+        stagePill.classList.remove('boom', 'ring');
         stagePill.textContent = '✨ 准备出发！点下方按钮让它们合并';
       }
 
       resetBtn.addEventListener('click', resetStage);
+
+      function spawnFeedingStar() {
+        if (isBusy()) return;
+        const rect = gameCanvas.getBoundingClientRect();
+        const w = Math.max(280, rect.width);
+        const h = Math.max(260, rect.height);
+
+        let target = 'merged';
+        if (state.anim.mode === 'idle') {
+          const canA = state.massA < 300;
+          const canB = state.massB < 300;
+          if (!canA && !canB) {
+            stagePill.classList.remove('boom', 'ring');
+            stagePill.textContent = '🌟 大橘和小蓝都吃饱啦（已达 300 ☀️ 上限）！';
+            return;
+          }
+          if (canA && canB) {
+            target = state.feedToggle % 2 === 0 ? 'A' : 'B';
+            state.feedToggle += 1;
+          } else {
+            target = canA ? 'A' : 'B';
+          }
+        } else if (state.anim.mode === 'done') {
+          const baseFm = state.anim.result ? state.anim.result.finalMass : (state.anim.massA + state.anim.massB) * 0.95;
+          if (baseFm + state.anim.mergedExtraMass >= 900) {
+            stagePill.classList.remove('boom', 'ring');
+            stagePill.textContent = '🌟 合体大黑洞已经超大啦！重置试试新组合吧';
+            return;
+          }
+          target = 'merged';
+        }
+
+        const fromLeft = target === 'A' ? true : target === 'B' ? false : (state.feedToggle++ % 2 === 0);
+        const startX = fromLeft ? 22 : w - 22;
+        const startY = 48 + Math.random() * Math.max(80, h - 105);
+
+        state.anim.feedingStars.push({
+          target,
+          mass: 5,
+          startX,
+          startY,
+          x: startX,
+          y: startY,
+          curve: (Math.random() > 0.5 ? 1 : -1) * (32 + Math.random() * 26),
+          progress: 0,
+          dur: 0.72,
+          spin: Math.random() * Math.PI * 2
+        });
+
+        stagePill.classList.remove('boom', 'ring');
+        stagePill.textContent = target === 'A'
+          ? '☀️ 一颗恒星飞向大橘！黑洞准备吞噬...'
+          : target === 'B'
+            ? '☀️ 一颗恒星飞向小蓝！黑洞准备吞噬...'
+            : '☀️ 一颗恒星飞向合体大黑洞！';
+      }
+
+      feedStarBtn.addEventListener('click', spawnFeedingStar);
 
       // Start Merge!
       mergeBtn.addEventListener('click', () => {
@@ -1178,12 +1340,18 @@
         state.anim.recorded = false;
         state.anim.ripples = [];
         state.anim.sparks = [];
+        state.anim.feedingStars = [];
+        state.anim.eatPulseA = 0;
+        state.anim.eatPulseB = 0;
+        state.anim.eatPulseMerged = 0;
+        state.anim.mergedExtraMass = 0;
+        state.anim.ringWaveTimer = 0;
         state.anim.flash = 0;
         state.anim.shake = 0;
 
-        setDisabled(true);
-        stagePill.classList.remove('boom');
-        stagePill.textContent = '🌀 越来越快！黑洞正在互相靠近...';
+        setDisabled(true, '🌀 旋进合并中...');
+        stagePill.classList.remove('boom', 'ring');
+        stagePill.textContent = '🌀 旋进阶段：黑洞越转越快、互相靠近...';
         playMergerSound(res.total);
       });
 
@@ -1395,7 +1563,16 @@
         return Math.min(58, 13 + Math.pow(mass, 0.36) * 5.2);
       }
 
-      function drawCuteBlackHole(x, y, r, glowColor, label, labelAbove, mood, lookX, lookY) {
+      function drawCuteBlackHole(x, y, r, glowColor, label, labelAbove, mood, lookX, lookY, wobble) {
+        ctx.save();
+        if (wobble) {
+          ctx.translate(x, y);
+          ctx.rotate(wobble.rot);
+          ctx.scale(wobble.sx, wobble.sy);
+          ctx.rotate(-wobble.rot);
+          ctx.translate(-x, -y);
+        }
+
         // Soft colorful nebula aura
         const aura = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 2.4);
         aura.addColorStop(0, glowColor + 'dd');
@@ -1439,7 +1616,27 @@
         const pupilShiftX = (dx / dist) * Math.min(2.2, r * 0.08);
         const pupilShiftY = (dy / dist) * Math.min(2.2, r * 0.08);
 
-        if (mood === 'happy') {
+        if (mood === 'ringdown') {
+          // Cute vibrating > < bell-ringing expression
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(2, r * 0.09);
+          ctx.lineCap = 'round';
+          const s = r * 0.14;
+          ctx.beginPath();
+          ctx.moveTo(x - eyeSep - s, eyeY - s * 0.7);
+          ctx.lineTo(x - eyeSep + s * 0.6, eyeY);
+          ctx.lineTo(x - eyeSep - s, eyeY + s * 0.7);
+          ctx.moveTo(x + eyeSep + s, eyeY - s * 0.7);
+          ctx.lineTo(x + eyeSep - s * 0.6, eyeY);
+          ctx.lineTo(x + eyeSep + s, eyeY + s * 0.7);
+          ctx.stroke();
+          // Wavy mouth
+          ctx.beginPath();
+          ctx.moveTo(x - r * 0.16, eyeY + r * 0.25);
+          ctx.quadraticCurveTo(x - r * 0.06, eyeY + r * 0.18, x, eyeY + r * 0.25);
+          ctx.quadraticCurveTo(x + r * 0.06, eyeY + r * 0.32, x + r * 0.16, eyeY + r * 0.25);
+          ctx.stroke();
+        } else if (mood === 'happy') {
           // Happy curved ^ ^ eyes
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = Math.max(2, r * 0.09);
@@ -1474,8 +1671,9 @@
             ctx.fill();
           }
         }
+        ctx.restore();
 
-        // Clean pill label
+        // Clean pill label (kept un-stretched)
         if (label) {
           ctx.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
           ctx.textAlign = 'center';
@@ -1486,6 +1684,120 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillText(label, x, ly);
         }
+      }
+
+      function drawFeedingStar(x, y, r, spin, stretch, stretchAngle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(stretchAngle);
+        ctx.scale(1 + stretch, Math.max(0.55, 1 - stretch * 0.45));
+        ctx.rotate(-stretchAngle);
+
+        const glow = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 2.5);
+        glow.addColorStop(0, 'rgba(255, 248, 175, 0.96)');
+        glow.addColorStop(0.45, 'rgba(255, 184, 58, 0.52)');
+        glow.addColorStop(1, 'rgba(255, 120, 40, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Solar rays
+        ctx.strokeStyle = 'rgba(255, 232, 120, 0.9)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 8; i++) {
+          const a = spin + (i * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * (r + 2), Math.sin(a) * (r + 2));
+          ctx.lineTo(Math.cos(a) * (r + 6), Math.sin(a) * (r + 6));
+          ctx.stroke();
+        }
+
+        // Bright star body
+        const core = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 1, 0, 0, r);
+        core.addColorStop(0, '#fffbe0');
+        core.addColorStop(0.55, '#ffd44d');
+        core.addColorStop(1, '#ff8d2c');
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute surprised eyes
+        ctx.fillStyle = '#5a2400';
+        ctx.beginPath();
+        ctx.arc(-r * 0.3, -r * 0.1, 1.8, 0, Math.PI * 2);
+        ctx.arc(r * 0.3, -r * 0.1, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, r * 0.25, 2.2, 0, Math.PI * 2);
+        ctx.strokeStyle = '#5a2400';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Tiny +5☀️ tag
+        ctx.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffe999';
+        ctx.fillText('恒星 +5☀️', x, y - r - 8);
+      }
+
+      function drawRingdownWave(w, h, progress, active) {
+        const bw = 164;
+        const bh = 46;
+        const bx = 12;
+        const by = h - bh - 10;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(11, 16, 46, 0.84)';
+        ctx.strokeStyle = active ? 'rgba(201, 139, 255, 0.82)' : 'rgba(145, 186, 255, 0.42)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 11);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = active ? '#ebd6ff' : '#a8c2f0';
+        ctx.font = 'bold 10.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(active ? '🔔 振铃衰减波形 (Ringdown)' : '🔔 振铃波形已平静', bx + 9, by + 14);
+
+        const x0 = bx + 10;
+        const y0 = by + 31;
+        const waveW = bw - 20;
+        const maxDraw = Math.max(0.05, Math.min(1, progress)) * waveW;
+
+        ctx.strokeStyle = 'rgba(145, 186, 255, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x0 + waveW, y0);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#6cf0ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let px = 0; px <= maxDraw; px += 1.5) {
+          const t = px / waveW;
+          const amp = 11 * Math.exp(-3.1 * t);
+          const wy = y0 - Math.sin(t * Math.PI * 10) * amp;
+          if (px === 0) ctx.moveTo(x0 + px, wy);
+          else ctx.lineTo(x0 + px, wy);
+        }
+        ctx.stroke();
+
+        if (active && progress < 1) {
+          const t = progress;
+          const dotX = x0 + maxDraw;
+          const dotY = y0 - Math.sin(t * Math.PI * 10) * 11 * Math.exp(-3.1 * t);
+          ctx.fillStyle = '#ffe066';
+          ctx.beginPath();
+          ctx.arc(dotX, dotY, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
       function triggerBoom(cx, cy, total) {
@@ -1628,6 +1940,13 @@
         const aspect = Math.min(0.58, ((h - 125) * 0.5) / Math.max(maxSep * 0.5, 1));
         const total = anim.massA + anim.massB;
 
+        if (anim.eatPulseA > 0) anim.eatPulseA = Math.max(0, anim.eatPulseA - dt * 2.2);
+        if (anim.eatPulseB > 0) anim.eatPulseB = Math.max(0, anim.eatPulseB - dt * 2.2);
+        if (anim.eatPulseMerged > 0) anim.eatPulseMerged = Math.max(0, anim.eatPulseMerged - dt * 2.2);
+
+        let posA = { x: cx - 70, y: cy };
+        let posB = { x: cx + 70, y: cy };
+
         if (anim.mode === 'idle') {
           anim.angle += dt * 0.72;
           const r1 = maxSep * (anim.massB / total);
@@ -1636,6 +1955,8 @@
           const y1 = cy + Math.sin(anim.angle) * r1 * aspect;
           const x2 = cx - Math.cos(anim.angle) * r2;
           const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
+          posA = { x: x1, y: y1 };
+          posB = { x: x2, y: y2 };
 
           ctx.strokeStyle = 'rgba(155, 198, 255, 0.18)';
           ctx.setLineDash([6, 7]);
@@ -1645,8 +1966,10 @@
           ctx.setLineDash([]);
 
           const aAbove = y1 < y2;
-          drawCuteBlackHole(x1, y1, bhRadius(anim.massA), '#ffb84d', `大橘 · ${anim.massA} ☀️`, aAbove, 'normal', x2, y2);
-          drawCuteBlackHole(x2, y2, bhRadius(anim.massB), '#5ce8ff', `小蓝 · ${anim.massB} ☀️`, !aAbove, 'normal', x1, y1);
+          const pulseA = anim.eatPulseA > 0 ? Math.sin(anim.eatPulseA * Math.PI) * 7 : 0;
+          const pulseB = anim.eatPulseB > 0 ? Math.sin(anim.eatPulseB * Math.PI) * 7 : 0;
+          drawCuteBlackHole(x1, y1, bhRadius(anim.massA) + pulseA, '#ffb84d', `大橘 · ${anim.massA} ☀️`, aAbove, anim.eatPulseA > 0.2 ? 'happy' : 'normal', x2, y2);
+          drawCuteBlackHole(x2, y2, bhRadius(anim.massB) + pulseB, '#5ce8ff', `小蓝 · ${anim.massB} ☀️`, !aAbove, anim.eatPulseB > 0.2 ? 'happy' : 'normal', x1, y1);
         } else if (anim.mode === 'spin') {
           anim.elapsed += dt;
           const dur = 1.3;
@@ -1677,8 +2000,9 @@
             anim.mode = 'boom';
             anim.elapsed = 0;
             triggerBoom(cx, cy, total);
+            stagePill.classList.remove('ring');
             stagePill.classList.add('boom');
-            stagePill.textContent = `💥 合并成功！${anim.result.rank}`;
+            stagePill.textContent = `💥 合并爆发！${anim.result.rank}`;
 
             if (!anim.recorded && anim.result) {
               anim.recorded = true;
@@ -1692,14 +2016,30 @@
               renderBoard();
             }
           }
-        } else if (anim.mode === 'boom' || anim.mode === 'done') {
+        } else if (anim.mode === 'boom' || anim.mode === 'ringdown' || anim.mode === 'done') {
           anim.elapsed += dt;
+
+          // Periodic decaying ringdown ripples
+          if (anim.mode === 'ringdown') {
+            anim.ringWaveTimer += dt;
+            if (anim.ringWaveTimer >= 0.28 && anim.elapsed < 1.55) {
+              anim.ringWaveTimer = 0;
+              const decay = Math.exp(-anim.elapsed * 1.45);
+              anim.ripples.push({
+                r: bhRadius((anim.result ? anim.result.finalMass : total * 0.95)) + 6,
+                speed: 135,
+                alpha: 0.72 * decay,
+                width: Math.max(1.2, 3.6 * decay),
+                color: anim.elapsed < 0.75 ? '#c98bff' : '#5ce8ff'
+              });
+            }
+          }
 
           // Ripples
           for (let i = anim.ripples.length - 1; i >= 0; i--) {
             const rp = anim.ripples[i];
             rp.r += rp.speed * dt;
-            rp.alpha -= dt * 0.62;
+            rp.alpha -= dt * 0.58;
             if (rp.alpha <= 0) {
               anim.ripples.splice(i, 1);
               continue;
@@ -1711,27 +2051,6 @@
             ctx.beginPath();
             ctx.arc(cx, cy, rp.r, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.restore();
-          }
-
-          // Sparks
-          for (let i = anim.sparks.length - 1; i >= 0; i--) {
-            const sp = anim.sparks[i];
-            sp.x += sp.vx * dt;
-            sp.y += sp.vy * dt;
-            sp.vx *= 0.96;
-            sp.vy *= 0.96;
-            sp.life -= dt * 0.92;
-            if (sp.life <= 0) {
-              anim.sparks.splice(i, 1);
-              continue;
-            }
-            ctx.save();
-            ctx.globalAlpha = sp.life;
-            ctx.fillStyle = sp.color;
-            ctx.beginPath();
-            ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
-            ctx.fill();
             ctx.restore();
           }
 
@@ -1748,46 +2067,194 @@
             anim.flash = Math.max(0, anim.flash - dt * 1.6);
           }
 
-          const fm = anim.result ? anim.result.finalMass : total * 0.95;
-          const bounce = anim.mode === 'done' ? 0 : Math.sin(anim.elapsed * 22) * Math.exp(-anim.elapsed * 3.8) * 5;
+          const baseFm = anim.result ? anim.result.finalMass : total * 0.95;
+          const displayFm = baseFm + anim.mergedExtraMass;
+          let wobble = null;
+          let mood = 'happy';
+          let extraR = 0;
+
+          if (anim.mode === 'boom') {
+            extraR = Math.sin(anim.elapsed * 24) * Math.exp(-anim.elapsed * 3.5) * 5;
+            mood = 'excited';
+          } else if (anim.mode === 'ringdown') {
+            const decay = Math.exp(-anim.elapsed * 1.65);
+            const osc = Math.sin(anim.elapsed * 21) * 0.24 * decay;
+            wobble = { sx: 1 + osc, sy: 1 - osc, rot: anim.elapsed * 2.1 };
+            mood = 'ringdown';
+          } else if (anim.eatPulseMerged > 0) {
+            extraR = Math.sin(anim.eatPulseMerged * Math.PI) * 8;
+          }
+
           drawCuteBlackHole(
             cx,
             cy,
-            bhRadius(fm) + bounce,
+            bhRadius(displayFm) + extraR,
             '#c98bff',
-            `合体大黑洞 · ${cleanNum(fm)} ☀️`,
+            `合体大黑洞 · ${cleanNum(displayFm)} ☀️`,
             false,
-            'happy',
+            mood,
             cx,
-            cy
+            cy,
+            wobble
           );
 
           // Floating comic badge
           if (anim.popAlpha > 0) {
             ctx.save();
             ctx.globalAlpha = Math.min(1, anim.popAlpha);
-            ctx.font = 'bold 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+            ctx.font = 'bold 13.5px "PingFang SC", "Microsoft YaHei", sans-serif';
             ctx.textAlign = 'center';
             const tw = ctx.measureText(anim.popText).width;
-            const py = cy - bhRadius(fm) - 24;
-            ctx.fillStyle = 'rgba(255, 208, 89, 0.2)';
-            ctx.strokeStyle = 'rgba(255, 208, 89, 0.75)';
+            const py = cy - bhRadius(displayFm) - 24;
+            ctx.fillStyle = anim.mode === 'ringdown' ? 'rgba(179, 128, 255, 0.24)' : 'rgba(255, 208, 89, 0.2)';
+            ctx.strokeStyle = anim.mode === 'ringdown' ? 'rgba(201, 139, 255, 0.85)' : 'rgba(255, 208, 89, 0.75)';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.roundRect(cx - tw / 2 - 12, py - 15, tw + 24, 24, 12);
             ctx.fill();
             ctx.stroke();
-            ctx.fillStyle = '#ffe999';
+            ctx.fillStyle = anim.mode === 'ringdown' ? '#f2dcff' : '#ffe999';
             ctx.fillText(anim.popText, cx, py + 1);
             ctx.restore();
           }
 
-          if (anim.mode === 'boom' && anim.elapsed > 1.35) {
-            anim.mode = 'done';
-            setDisabled(false);
-            stagePill.classList.remove('boom');
-            stagePill.textContent = '🎉 合并完成！换一组质量再玩一次吧';
+          // Ringdown mini waveform HUD
+          if (anim.mode === 'ringdown') {
+            drawRingdownWave(w, h, anim.elapsed / 1.85, true);
+          } else if (anim.mode === 'done') {
+            drawRingdownWave(w, h, 1, false);
           }
+
+          if (anim.mode === 'boom' && anim.elapsed > 0.85) {
+            anim.mode = 'ringdown';
+            anim.elapsed = 0;
+            anim.ringWaveTimer = 0.2;
+            anim.popText = '🔔 振铃阶段（Ringdown）：余波逐渐衰减！';
+            setDisabled(true, '🔔 振铃衰减中...');
+            stagePill.classList.remove('boom');
+            stagePill.classList.add('ring');
+            stagePill.textContent = '🔔 振铃阶段！新黑洞像大钟一样抖动并逐渐平静...';
+            playRingdownSound();
+          } else if (anim.mode === 'ringdown' && anim.elapsed > 1.85) {
+            anim.mode = 'done';
+            anim.popText = '✨ 新黑洞恢复球形！也可以点「投喂恒星」喂它哦';
+            setDisabled(false);
+            stagePill.classList.remove('boom', 'ring');
+            stagePill.textContent = '🎉 振铃结束！新黑洞平静下来了';
+          }
+        }
+
+        // Update & draw feeding stars (available in idle & done)
+        for (let i = anim.feedingStars.length - 1; i >= 0; i--) {
+          const fs = anim.feedingStars[i];
+          fs.progress += dt / fs.dur;
+          fs.spin += dt * 7;
+
+          const tgt = fs.target === 'A' ? posA : fs.target === 'B' ? posB : { x: cx, y: cy };
+          const p = Math.min(1, fs.progress);
+          const ease = p * p;
+          const midX = (fs.startX + tgt.x) * 0.5;
+          const midY = (fs.startY + tgt.y) * 0.5 + fs.curve;
+          const inv = 1 - ease;
+          const nx = inv * inv * fs.startX + 2 * inv * ease * midX + ease * ease * tgt.x;
+          const ny = inv * inv * fs.startY + 2 * inv * ease * midY + ease * ease * tgt.y;
+          fs.x = nx;
+          fs.y = ny;
+
+          // Tidal accretion trail sparks
+          if (Math.random() < 0.7) {
+            anim.sparks.push({
+              x: nx + (Math.random() - 0.5) * 6,
+              y: ny + (Math.random() - 0.5) * 6,
+              vx: (tgt.x - nx) * 1.4 + (Math.random() - 0.5) * 20,
+              vy: (tgt.y - ny) * 1.4 + (Math.random() - 0.5) * 20,
+              life: 0.45,
+              size: Math.random() * 2.4 + 1.2,
+              color: Math.random() > 0.4 ? '#ffe066' : '#ff9b3d'
+            });
+          }
+
+          if (p >= 1) {
+            anim.feedingStars.splice(i, 1);
+            playEatStarSound();
+            for (let k = 0; k < 14; k++) {
+              const a = (Math.PI * 2 * k) / 14;
+              const spd = 55 + Math.random() * 85;
+              anim.sparks.push({
+                x: tgt.x,
+                y: tgt.y,
+                vx: Math.cos(a) * spd,
+                vy: Math.sin(a) * spd,
+                life: 0.75,
+                size: Math.random() * 2.8 + 1.4,
+                color: k % 2 === 0 ? '#ffe066' : '#ff9b3d'
+              });
+            }
+
+            if (fs.target === 'A' && anim.mode === 'idle') {
+              state.massA = Math.min(300, state.massA + fs.mass);
+              anim.eatPulseA = 1;
+              syncMassUI();
+              anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 大橘 +${fs.mass}☀️`, color: '#ffd059', life: 1 });
+              stagePill.textContent = `☀️ 大橘吞掉恒星！质量增加到 ${state.massA} ☀️`;
+            } else if (fs.target === 'B' && anim.mode === 'idle') {
+              state.massB = Math.min(300, state.massB + fs.mass);
+              anim.eatPulseB = 1;
+              syncMassUI();
+              anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 小蓝 +${fs.mass}☀️`, color: '#8af1ff', life: 1 });
+              stagePill.textContent = `☀️ 小蓝吞掉恒星！质量增加到 ${state.massB} ☀️`;
+            } else if (fs.target === 'merged' && anim.mode === 'done') {
+              anim.mergedExtraMass += fs.mass;
+              anim.eatPulseMerged = 1;
+              const baseFm = anim.result ? anim.result.finalMass : total * 0.95;
+              anim.floatTexts.push({ x: cx, y: cy - 30, text: `😋 合体黑洞 +${fs.mass}☀️`, color: '#e5b8ff', life: 1 });
+              stagePill.textContent = `☀️ 合体大黑洞吞掉恒星！当前质量 ${cleanNum(baseFm + anim.mergedExtraMass)} ☀️`;
+            }
+          } else {
+            const stretch = p > 0.45 ? (p - 0.45) * 1.15 : 0;
+            const stretchAngle = Math.atan2(tgt.y - ny, tgt.x - nx);
+            const starR = Math.max(5, 11 * (1 - p * 0.35));
+            drawFeedingStar(nx, ny, starR, fs.spin, stretch, stretchAngle);
+          }
+        }
+
+        // Sparks (shared for merger explosion + star accretion!)
+        for (let i = anim.sparks.length - 1; i >= 0; i--) {
+          const sp = anim.sparks[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= 0.96;
+          sp.vy *= 0.96;
+          sp.life -= dt * 0.92;
+          if (sp.life <= 0) {
+            anim.sparks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Floating +5☀️ texts
+        for (let i = anim.floatTexts.length - 1; i >= 0; i--) {
+          const ft = anim.floatTexts[i];
+          ft.y -= dt * 36;
+          ft.life -= dt * 0.85;
+          if (ft.life <= 0) {
+            anim.floatTexts.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+          ctx.font = 'bold 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
         }
 
         // Confetti when trophy unlocked

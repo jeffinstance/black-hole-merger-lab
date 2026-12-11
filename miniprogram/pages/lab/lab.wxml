@@ -46,7 +46,7 @@
           id="stageCanvas"
           class="stage-canvas"
         ></canvas>
-        <view class="stage-tag {{stageBoom ? 'boom' : ''}}">{{stageTagText}}</view>
+        <view class="stage-tag {{stageBoom ? 'boom' : ''}} {{stageRing ? 'ring' : ''}}">{{stageTagText}}</view>
         <view class="stage-note">科普示意 · 损失固定 5%</view>
       </view>
 
@@ -157,8 +157,9 @@
         </view>
 
         <view class="launch-row">
+          <view class="btn-star {{busy ? 'disabled' : ''}}" bindtap="feedStar">☀️ 喂恒星</view>
           <view class="btn-launch {{busy ? 'disabled' : ''}}" bindtap="startMerge">
-            {{busy ? '🌀 合并爆发中...' : '💥 开始合并！'}}
+            {{launchText}}
           </view>
           <view class="btn-reset" bindtap="resetStage">↺</view>
         </view>
@@ -261,6 +262,12 @@
         </view>
         <view class="sheet-item">
           <text class="sheet-key">控制变量小窍门：</text>推荐测试 10+10、20+20、30+30、40+40、50+50 五组，保持质量比 1:1 不变，只改变总质量，规律最清晰！
+        </view>
+        <view class="sheet-item">
+          <text class="sheet-key">☀️ 黑洞吞恒星：</text>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞质量变大！点击「喂恒星」即可观察黑洞吞噬恒星增加 5 个太阳质量。
+        </view>
+        <view class="sheet-item">
+          <text class="sheet-key">🔔 振铃阶段（Ringdown）：</text>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复光滑球形！
         </view>
         <view class="sheet-item">
           <text class="sheet-key">动画仅为示意：</text>卡通表情、火花和波纹都是为了直观演示画出的科普示意，不代表真实引力波波形。
