@@ -6,7 +6,7 @@
       <text class="hud-subtitle">小小宇宙探究工具</text>
     </view>
     <view class="hud-right">
-      <view class="star-pill">⭐ {{stars}}/4</view>
+      <view class="star-pill">⭐ {{stars}}/5</view>
       <view class="icon-btn" bindtap="toggleSound">{{soundOn ? '🔊' : '🔇'}}</view>
       <view class="icon-btn" bindtap="openSheet">📖</view>
     </view>
@@ -22,11 +22,11 @@
             <block wx:if="{{!guess}}">
               🧑‍🚀 猜一猜：黑洞<text class="gold-bold">更重</text>，合并能量会怎样？
             </block>
-            <block wx:elif="{{stars < 4}}">
-              🧑‍🚀 你猜：<text class="gold-bold">{{guessLabel}}</text>！再测 <text class="gold-bold">{{4 - stars}}</text> 组揭晓
+            <block wx:elif="{{stars < 5}}">
+              🧑‍🚀 你猜：<text class="gold-bold">{{guessLabel}}</text>！再测 <text class="gold-bold">{{5 - stars}}</text> 组揭晓
             </block>
             <block wx:else>
-              🧑‍🚀 你猜：<text class="gold-bold">{{guessLabel}}</text>！已集齐 4 颗探究星 🎉
+              🧑‍🚀 你猜：<text class="gold-bold">{{guessLabel}}</text>！已集齐 5 颗探究星 🎉
             </block>
           </view>
           <view wx:if="{{guess}}" class="mini-link" bindtap="resetGuess">重猜</view>
@@ -79,9 +79,9 @@
         </view>
       </view>
 
-      <!-- 4-Star Unlock Jump Banner -->
-      <view wx:if="{{stars >= 4}}" class="unlock-toast" bindtap="switchToCompare">
-        <text>🏆 集齐 4 颗探究星！点我看勋章与对比图</text>
+      <!-- 5-Star Unlock Jump Banner -->
+      <view wx:if="{{stars >= 5}}" class="unlock-toast" bindtap="switchToCompare">
+        <text>🏆 集齐 5 颗探究星！点我看勋章与对比图</text>
         <text class="unlock-arrow">去看看 →</text>
       </view>
 
@@ -96,7 +96,7 @@
             data-b="{{item.b}}"
             bindtap="pickPreset"
           >
-            {{item.icon}}{{item.key}}{{item.cleared ? '✅' : ''}}
+            {{item.icon}} {{item.key}}{{item.cleared ? ' ✅' : ''}}
           </view>
         </view>
 
@@ -114,7 +114,7 @@
             <slider
               class="mass-slider"
               min="5"
-              max="100"
+              max="300"
               step="1"
               value="{{massA}}"
               disabled="{{busy}}"
@@ -141,7 +141,7 @@
             <slider
               class="mass-slider"
               min="5"
-              max="100"
+              max="300"
               step="1"
               value="{{massB}}"
               disabled="{{busy}}"
@@ -169,7 +169,7 @@
   <!-- Tab 2: Comparison & Trophy View -->
   <view wx:if="{{tab === 'compare'}}" class="view-compare">
     <view class="compare-inner">
-      <view class="trophy-card {{stars >= 4 ? '' : 'locked'}}">
+      <view class="trophy-card {{stars >= 5 ? '' : 'locked'}}">
         <view class="trophy-title">{{trophyTitle}}</view>
         <view class="progress-bar">
           <view class="progress-fill" style="width: {{progressPercent}}%;"></view>
@@ -260,7 +260,7 @@
           <text class="sheet-key">为什么是 5%？</text>这是便于青少年探究的简化模型假设。真实黑洞合并的能量损失比例不是固定 5%，还受质量比和自旋影响。
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">控制变量小窍门：</text>推荐测试 10+10、20+20、30+30、40+40 四组，保持质量比 1:1 不变，只改变总质量，规律最清晰！
+          <text class="sheet-key">控制变量小窍门：</text>推荐测试 10+10、20+20、30+30、40+40、50+50 五组，保持质量比 1:1 不变，只改变总质量，规律最清晰！
         </view>
         <view class="sheet-item">
           <text class="sheet-key">动画仅为示意：</text>卡通表情、火花和波纹都是为了直观演示画出的科普示意，不代表真实引力波波形。

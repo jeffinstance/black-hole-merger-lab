@@ -723,7 +723,7 @@
         </div>
       </div>
       <div class="top-actions">
-        <span id="starCounter" class="star-counter">⭐ 探究星：0 / 4</span>
+        <span id="starCounter" class="star-counter">⭐ 探究星：0 / 5</span>
         <button id="soundBtn" class="pill-btn" type="button" aria-pressed="true">🔊 音效开</button>
         <button id="infoBtn" class="pill-btn" type="button">📖 科学小卡片</button>
         <a class="pill-btn" href="mobile.html">📱 移动版</a>
@@ -762,7 +762,7 @@
           </div>
           <div class="slider-row">
             <button class="step-mini" type="button" id="minusA" aria-label="减少黑洞大橘质量">−</button>
-            <input id="massASlider" type="range" min="5" max="100" step="1" value="10" aria-label="黑洞大橘质量" />
+            <input id="massASlider" type="range" min="5" max="300" step="1" value="10" aria-label="黑洞大橘质量" />
             <button class="step-mini" type="button" id="plusA" aria-label="增加黑洞大橘质量">+</button>
           </div>
         </div>
@@ -774,7 +774,7 @@
           </div>
           <div class="slider-row">
             <button class="step-mini" type="button" id="minusB" aria-label="减少黑洞小蓝质量">−</button>
-            <input id="massBSlider" type="range" min="5" max="100" step="1" value="10" aria-label="黑洞小蓝质量" />
+            <input id="massBSlider" type="range" min="5" max="300" step="1" value="10" aria-label="黑洞小蓝质量" />
             <button class="step-mini" type="button" id="plusB" aria-label="增加黑洞小蓝质量">+</button>
           </div>
         </div>
@@ -787,6 +787,7 @@
           <button class="mission-btn" type="button" data-a="20" data-b="20">🥈 第2关 20+20</button>
           <button class="mission-btn" type="button" data-a="30" data-b="30">🥇 第3关 30+30</button>
           <button class="mission-btn" type="button" data-a="40" data-b="40">👑 第4关 40+40</button>
+          <button class="mission-btn" type="button" data-a="50" data-b="50">💎 第5关 50+50</button>
         </div>
         <div class="go-wrap">
           <button id="mergeBtn" class="btn-go" type="button">💥 开始合并！</button>
@@ -845,7 +846,7 @@
             </thead>
             <tbody id="logBody">
               <tr>
-                <td colspan="5" class="empty-msg">还没有记录哦～试着依次挑战 10+10、20+20、30+30、40+40 四关，集齐 4 颗探究星！</td>
+                <td colspan="5" class="empty-msg">还没有记录哦～试着依次挑战 10+10、20+20、30+30、40+40、50+50 五关，集齐 5 颗探究星！</td>
               </tr>
             </tbody>
           </table>
@@ -870,7 +871,7 @@
       <ul class="modal-list">
         <li><strong>质能方程 E = mc<sup>2</sup>：</strong>黑洞合并时，消失的质量并不会凭空不见，而是全部变成了强大的引力波能量！</li>
         <li><strong>为什么是 5%？</strong>这是适合小学生探究的简化模型假设。真实黑洞合并的能量损失比例并不是固定 5%，还与<strong>质量比</strong>和<strong>自旋</strong>有关。</li>
-        <li><strong>控制变量小窍门：</strong>推荐玩 10+10、20+20、30+30、40+40 四关，让两个黑洞质量保持相等（质量比 1:1 不变），只改变总质量，规律看得最清楚！</li>
+        <li><strong>控制变量小窍门：</strong>推荐玩 10+10、20+20、30+30、40+40、50+50 五关，让两个黑洞质量保持相等（质量比 1:1 不变），只改变总质量，规律看得最清楚！</li>
         <li><strong>动画说明：</strong>可爱的黑洞眼睛、爆炸火花和波纹都是为了好玩好懂画出来的示意效果，不是真实引力波波形。</li>
         <li><strong>科学常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> 千克；光速 c = 299,792,458 米/秒；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
       </ul>
@@ -1059,13 +1060,13 @@
 
       function updateGuideMessage() {
         const uniqueCount = new Set(state.records.map(r => r.total)).size;
-        if (uniqueCount >= 4) {
-          guideText.innerHTML = '太棒啦！你集齐了 <strong>4 颗探究星</strong>，快看下面的探险家勋章和发现吧！';
+        if (uniqueCount >= 5) {
+          guideText.innerHTML = '太棒啦！你集齐了 <strong>5 颗探究星</strong>，快看下面的探险家勋章和发现吧！';
         } else if (state.guess) {
-          const left = 4 - uniqueCount;
+          const left = 5 - uniqueCount;
           guideText.innerHTML = `你猜：<strong>${guessTextMap[state.guess]}</strong>！再完成 <strong>${left} 组</strong>不同质量的合并就能揭晓答案！`;
         } else if (uniqueCount > 0) {
-          guideText.innerHTML = `已经完成 ${uniqueCount} 组啦！也可以顺手点一下你的猜想，再试 ${4 - uniqueCount} 组不同质量～`;
+          guideText.innerHTML = `已经完成 ${uniqueCount} 组啦！也可以顺手点一下你的猜想，再试 ${5 - uniqueCount} 组不同质量～`;
         } else {
           guideText.innerHTML = '嗨！先猜一猜：如果两个黑洞<strong>更重</strong>，它们合并时爆发的能量会怎样？';
         }
@@ -1098,8 +1099,8 @@
       }
 
       function syncMassUI() {
-        state.massA = Math.max(5, Math.min(100, Math.round(state.massA)));
-        state.massB = Math.max(5, Math.min(100, Math.round(state.massB)));
+        state.massA = Math.max(5, Math.min(300, Math.round(state.massA)));
+        state.massB = Math.max(5, Math.min(300, Math.round(state.massB)));
         massASlider.value = state.massA;
         massBSlider.value = state.massB;
         massAText.textContent = state.massA;
@@ -1118,7 +1119,8 @@
             '10+10': '🥉 第1关 10+10',
             '20+20': '🥈 第2关 20+20',
             '30+30': '🥇 第3关 30+30',
-            '40+40': '👑 第4关 40+40'
+            '40+40': '👑 第4关 40+40',
+            '50+50': '💎 第5关 50+50'
           };
           const base = baseMap[key] || key;
           btn.textContent = state.clearedMissions.has(key) ? `${base} ✅` : base;
@@ -1213,13 +1215,13 @@
 
       function renderBoard() {
         const uniqueTotals = new Set(state.records.map(r => r.total)).size;
-        const starsEarned = Math.min(4, uniqueTotals);
-        starCounter.textContent = `⭐ 探究星：${starsEarned} / 4`;
+        const starsEarned = Math.min(5, uniqueTotals);
+        starCounter.textContent = `⭐ 探究星：${starsEarned} / 5`;
 
         if (state.records.length === 0) {
           logBody.innerHTML = `
             <tr>
-              <td colspan="5" class="empty-msg">还没有记录哦～试着依次挑战 10+10、20+20、30+30、40+40 四关，集齐 4 颗探究星！</td>
+              <td colspan="5" class="empty-msg">还没有记录哦～试着依次挑战 10+10、20+20、30+30、40+40、50+50 五关，集齐 5 颗探究星！</td>
             </tr>`;
         } else {
           logBody.innerHTML = state.records
@@ -1241,7 +1243,7 @@
 
       function updateTrophy() {
         const uniqueTotals = new Set(state.records.map(r => r.total)).size;
-        if (uniqueTotals < 4) {
+        if (uniqueTotals < 5) {
           trophyBanner.classList.remove('show');
           return;
         }
@@ -1305,7 +1307,7 @@
           chartCtx.fillText('点“开始合并”，柱子就会长出来哦！✨', w / 2, h / 2 - 4);
           chartCtx.fillStyle = '#6c84b8';
           chartCtx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
-          chartCtx.fillText('试试 10+10、20+20、30+30、40+40 比一比', w / 2, h / 2 + 18);
+          chartCtx.fillText('试试 10+10、20+20、30+30、40+40、50+50 比一比', w / 2, h / 2 + 18);
           return;
         }
 
@@ -1390,7 +1392,7 @@
       let shootingStar = { active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, cooldown: 2.5 };
 
       function bhRadius(mass) {
-        return 13 + Math.pow(mass, 0.36) * 5.2;
+        return Math.min(58, 13 + Math.pow(mass, 0.36) * 5.2);
       }
 
       function drawCuteBlackHole(x, y, r, glowColor, label, labelAbove, mood, lookX, lookY) {
@@ -1682,7 +1684,7 @@
               anim.recorded = true;
               state.records.push(anim.result);
               const key = `${anim.result.m1}+${anim.result.m2}`;
-              if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40') {
+              if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40' || key === '50+50') {
                 state.clearedMissions.add(key);
               }
               syncMassUI();

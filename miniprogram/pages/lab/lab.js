@@ -34,7 +34,7 @@ function drawRoundedRectPath(ctx, x, y, w, h, r) {
 }
 
 function bhRadius(mass) {
-  return 11 + Math.pow(mass, 0.35) * 4.4;
+  return Math.min(46, 11 + Math.pow(mass, 0.35) * 4.4);
 }
 
 Page({
@@ -54,13 +54,14 @@ Page({
     chipPop: false,
     stageBoom: false,
     stageTagText: '✨ 点下方按钮或画面开始合并',
-    trophyTitle: '⭐ 探究进度：0 / 4 颗星',
-    trophyDesc: '依次试试 10+10、20+20、30+30、40+40 四组，就能解锁“小小黑洞探险家”勋章！',
+    trophyTitle: '⭐ 探究进度：0 / 5 颗星',
+    trophyDesc: '依次试试 10+10、20+20、30+30、40+40、50+50 五组，就能解锁“小小黑洞探险家”勋章！',
     presets: [
       { key: '10+10', icon: '🥉', a: 10, b: 10, cleared: false },
       { key: '20+20', icon: '🥈', a: 20, b: 20, cleared: false },
       { key: '30+30', icon: '🥇', a: 30, b: 30, cleared: false },
-      { key: '40+40', icon: '👑', a: 40, b: 40, cleared: false }
+      { key: '40+40', icon: '👑', a: 40, b: 40, cleared: false },
+      { key: '50+50', icon: '💎', a: 50, b: 50, cleared: false }
     ],
     displayRecords: []
   },
@@ -227,8 +228,8 @@ Page({
   },
 
   updateMasses(a, b) {
-    const massA = Math.max(5, Math.min(100, Math.round(a)));
-    const massB = Math.max(5, Math.min(100, Math.round(b)));
+    const massA = Math.max(5, Math.min(300, Math.round(a)));
+    const massB = Math.max(5, Math.min(300, Math.round(b)));
     this.setData({ massA, massB });
 
     if (this.anim.mode === 'idle' || this.anim.mode === 'done') {
@@ -307,13 +308,13 @@ Page({
       totals[this.records[i].total] = true;
     }
     const uniqueCount = Object.keys(totals).length;
-    const stars = Math.min(4, uniqueCount);
-    const progressPercent = Math.round((stars / 4) * 100);
+    const stars = Math.min(5, uniqueCount);
+    const progressPercent = Math.round((stars / 5) * 100);
 
-    let trophyTitle = `⭐ 探究进度：${stars} / 4 颗星`;
-    let trophyDesc = `还差 ${4 - stars} 组不同总质量的模拟！推荐测试 10+10、20+20、30+30、40+40。`;
+    let trophyTitle = `⭐ 探究进度：${stars} / 5 颗星`;
+    let trophyDesc = `还差 ${5 - stars} 组不同总质量的模拟！推荐测试 10+10、20+20、30+30、40+40、50+50。`;
 
-    if (uniqueCount >= 4) {
+    if (uniqueCount >= 5) {
       const sorted = this.records.slice().sort((a, b) => a.total - b.total);
       const low = sorted[0];
       const high = sorted[sorted.length - 1];
@@ -645,7 +646,7 @@ Page({
           anim.recorded = true;
           this.records.push(anim.result);
           const key = `${anim.result.m1}+${anim.result.m2}`;
-          if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40') {
+          if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40' || key === '50+50') {
             this.clearedKeys[key] = true;
           }
           this.setData({
@@ -796,7 +797,7 @@ Page({
         const shown = this.records.slice(-5);
         const vals = shown.map(r => r.energyUnit47);
         const maxVal = Math.max.apply(null, vals.concat([1])) * 1.24;
-        const padL = 34;
+        const padL = 38;
         const padR = 10;
         const padT = 24;
         const padB = 38;
