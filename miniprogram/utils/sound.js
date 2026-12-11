@@ -93,6 +93,35 @@ function playEatStarSound(enabled) {
   } catch (e) {}
 }
 
+function playRecoilSound(enabled, hasKick) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = hasKick ? 'sawtooth' : 'sine';
+    if (hasKick) {
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.35);
+      osc.frequency.exponentialRampToValueAtTime(240, now + 0.95);
+    } else {
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(360, now + 0.35);
+    }
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(hasKick ? 0.08 : 0.06, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (hasKick ? 1.0 : 0.45));
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + (hasKick ? 1.05 : 0.48));
+  } catch (e) {}
+}
+
 function playVictoryChime(enabled) {
   if (!enabled) return;
   const ctx = getAudioContext();
@@ -119,6 +148,7 @@ function playVictoryChime(enabled) {
 module.exports = {
   playMergerSound,
   playRingdownSound,
+  playRecoilSound,
   playEatStarSound,
   playVictoryChime
 };

@@ -46,7 +46,7 @@
           id="stageCanvas"
           class="stage-canvas"
         ></canvas>
-        <view class="stage-tag {{stageBoom ? 'boom' : ''}} {{stageRing ? 'ring' : ''}}">{{stageTagText}}</view>
+        <view class="stage-tag {{stageBoom ? 'boom' : ''}} {{stageRing ? 'ring' : ''}} {{stageRecoil ? 'recoil' : ''}}">{{stageTagText}}</view>
         <view class="stage-note">科普示意 · 损失固定 5%</view>
       </view>
 
@@ -307,6 +307,9 @@
         </view>
         <view class="sheet-item">
           <text class="sheet-key">🔔 振铃阶段（Ringdown）：</text>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复光滑球形！
+        </view>
+        <view class="sheet-item">
+          <text class="sheet-key">🚀 反冲阶段（Recoil）：</text>当黑洞质量不对称时，引力波朝某一方向喷得更强，就像火箭一样把新黑洞朝反方向“踢飞”！质量相等时几乎留在原地。
         </view>
         <view class="sheet-item">
           <text class="sheet-key">动画仅为示意：</text>卡通表情、火花和波纹都是为了直观演示画出的科普示意，不代表真实引力波波形。

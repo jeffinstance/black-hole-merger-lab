@@ -189,6 +189,12 @@
   color: #f0d9ff;
 }
 
+.stage-tag.recoil {
+  background: rgba(14, 78, 64, 0.94);
+  border-color: #52f0a8;
+  color: #caffea;
+}
+
 .stage-note {
   position: absolute;
   bottom: 6px;

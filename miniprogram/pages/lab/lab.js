@@ -57,6 +57,7 @@ Page({
     chipPop: false,
     stageBoom: false,
     stageRing: false,
+    stageRecoil: false,
     stageTagText: '✨ 点下方按钮或画面开始合并',
     trophyTitle: '⭐ 探究进度：0 / 5 颗星',
     trophyDesc: '依次试试 10+10、20+20、30+30、40+40、50+50 五组，就能解锁“小小黑洞探险家”勋章！',
@@ -107,8 +108,11 @@ Page({
       recorded: false,
       shake: 0,
       flash: 0,
+      lensRing: 0,
       ripples: [],
       sparks: [],
+      trailA: [],
+      trailB: [],
       confetti: [],
       feedingStars: [],
       floatTexts: [],
@@ -118,6 +122,15 @@ Page({
       eatPulseMerged: 0,
       mergedExtraMass: 0,
       ringWaveTimer: 0,
+      recoilX: 0,
+      recoilY: 0,
+      recoilTargetX: 0,
+      recoilTargetY: 0,
+      recoilDir: 1,
+      recoilAsym: 0,
+      recoilSpeedKms: 0,
+      recoilArcs: [],
+      recoilTrail: [],
       popText: ''
     };
   },
@@ -289,6 +302,8 @@ Page({
     this.anim.massC = this.data.massC;
     this.anim.ripples = [];
     this.anim.sparks = [];
+    this.anim.trailA = [];
+    this.anim.trailB = [];
     this.anim.feedingStars = [];
     this.anim.floatTexts = [];
     this.anim.eatPulseA = 0;
@@ -297,6 +312,15 @@ Page({
     this.anim.eatPulseMerged = 0;
     this.anim.mergedExtraMass = 0;
     this.anim.ringWaveTimer = 0;
+    this.anim.lensRing = 0;
+    this.anim.recoilX = 0;
+    this.anim.recoilY = 0;
+    this.anim.recoilTargetX = 0;
+    this.anim.recoilTargetY = 0;
+    this.anim.recoilAsym = 0;
+    this.anim.recoilSpeedKms = 0;
+    this.anim.recoilArcs = [];
+    this.anim.recoilTrail = [];
     this.anim.flash = 0;
     this.anim.shake = 0;
     this.setData({
@@ -304,6 +328,7 @@ Page({
       launchText: isTriple ? '💥 连环合并！' : '💥 开始合并！',
       stageBoom: false,
       stageRing: false,
+      stageRecoil: false,
       stageTagText: isTriple
         ? '✨ 三黑洞就绪！大橘+小蓝先合体，再与小绿合并'
         : '✨ 点下方按钮或画面开始合并'
@@ -388,6 +413,8 @@ Page({
     this.anim.recorded = false;
     this.anim.ripples = [];
     this.anim.sparks = [];
+    this.anim.trailA = [];
+    this.anim.trailB = [];
     this.anim.feedingStars = [];
     this.anim.eatPulseA = 0;
     this.anim.eatPulseB = 0;
@@ -395,6 +422,15 @@ Page({
     this.anim.eatPulseMerged = 0;
     this.anim.mergedExtraMass = 0;
     this.anim.ringWaveTimer = 0;
+    this.anim.lensRing = 0;
+    this.anim.recoilX = 0;
+    this.anim.recoilY = 0;
+    this.anim.recoilTargetX = 0;
+    this.anim.recoilTargetY = 0;
+    this.anim.recoilAsym = 0;
+    this.anim.recoilSpeedKms = 0;
+    this.anim.recoilArcs = [];
+    this.anim.recoilTrail = [];
     this.anim.flash = 0;
     this.anim.shake = 0;
 
@@ -403,6 +439,7 @@ Page({
       launchText: isTriple ? '🌀 第 1 步合并中...' : '🌀 旋进合并中...',
       stageBoom: false,
       stageRing: false,
+      stageRecoil: false,
       stageTagText: isTriple
         ? '🌀 第 1 步旋进：大橘与小蓝先加速靠近...'
         : '🌀 旋进阶段：黑洞越转越快、互相靠近...'
@@ -537,6 +574,7 @@ Page({
     const power = Math.min(1, total / 120);
     this.anim.shake = 6 + power * 9;
     this.anim.flash = 0.72 + power * 0.24;
+    this.anim.lensRing = 1;
     this.anim.popText = '💥 5% 质量变身超级能量！';
 
     try {
@@ -637,7 +675,24 @@ Page({
     const px = (dx / dist) * Math.min(2, r * 0.08);
     const py = (dy / dist) * Math.min(2, r * 0.08);
 
-    if (mood === 'ringdown') {
+    if (mood === 'recoil') {
+      const eyeR = r * 0.21;
+      [-eyeSep, eyeSep].forEach(ox => {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x + ox, eyeY, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0c1330';
+        ctx.beginPath();
+        ctx.arc(x + ox + px * 1.4, eyeY + py * 1.4, eyeR * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.strokeStyle = '#52f0a8';
+      ctx.lineWidth = Math.max(1.8, r * 0.085);
+      ctx.beginPath();
+      ctx.arc(x, eyeY + r * 0.28, r * 0.14, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (mood === 'ringdown') {
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = Math.max(2, r * 0.09);
       ctx.lineCap = 'round';
@@ -748,56 +803,137 @@ Page({
     ctx.fillText('+5☀️', x, y - r - 6);
   },
 
-  drawRingdownWave(ctx, w, h, progress, active) {
-    const bw = 128;
-    const bh = 38;
+  drawOrbitTrail(ctx, pts, color) {
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 1; i < pts.length; i++) {
+      const frac = i / pts.length;
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = frac * 0.56;
+      ctx.lineWidth = 1.4 + frac * 4.2;
+      ctx.beginPath();
+      ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+      ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  },
+
+  drawTidalBridge(ctx, x1, y1, x2, y2, strength) {
+    if (strength <= 0) return;
+    ctx.save();
+    const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+    grad.addColorStop(0, `rgba(255, 198, 92, ${(strength * 0.82).toFixed(2)})`);
+    grad.addColorStop(0.5, `rgba(255, 250, 220, ${(strength * 0.95).toFixed(2)})`);
+    grad.addColorStop(1, `rgba(92, 232, 255, ${(strength * 0.82).toFixed(2)})`);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2 + strength * 5.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  drawMergerWave(ctx, w, h, mode, stageProgress) {
+    const bw = 148;
+    const bh = 42;
     const bx = 8;
     const by = h - bh - 8;
 
+    let waveFrac = 0;
+    let title = '🌀 旋进啁啾波';
+    let borderCol = 'rgba(92, 232, 255, 0.72)';
+    let titleCol = '#9eefff';
+    if (mode === 'spin' || mode === 'spin2') {
+      waveFrac = 0.04 + stageProgress * 0.46;
+    } else if (mode === 'boom' || mode === 'boom1') {
+      waveFrac = 0.5 + stageProgress * 0.14;
+      title = '💥 并合峰值波';
+      borderCol = 'rgba(255, 208, 89, 0.88)';
+      titleCol = '#ffe58f';
+    } else if (mode === 'ringdown') {
+      waveFrac = 0.64 + stageProgress * 0.36;
+      title = '🔔 振铃衰减波';
+      borderCol = 'rgba(201, 139, 255, 0.86)';
+      titleCol = '#ebd6ff';
+    } else if (mode === 'recoil') {
+      waveFrac = 1;
+      title = '🚀 引力波反冲';
+      borderCol = 'rgba(82, 240, 168, 0.86)';
+      titleCol = '#b8ffde';
+    } else {
+      waveFrac = 1;
+      title = '✨ 完整波形已记录';
+      borderCol = 'rgba(145, 186, 255, 0.42)';
+      titleCol = '#a8c2f0';
+    }
+
+    const gwAt = t => {
+      if (t < 0.52) {
+        const u = t / 0.52;
+        const amp = 1.5 + Math.pow(u, 2.2) * 8.5;
+        const phase = u * 9.5 + u * u * 16;
+        return Math.sin(phase) * amp;
+      }
+      if (t < 0.64) {
+        const u = (t - 0.52) / 0.12;
+        return Math.sin(25.5 + u * 8.2) * (10.2 - u * 1.1);
+      }
+      const u = (t - 0.64) / 0.36;
+      return Math.sin(33.7 + u * 18) * 9.1 * Math.exp(-3.5 * u);
+    };
+
     ctx.save();
     drawRoundedRectPath(ctx, bx, by, bw, bh, 9);
-    ctx.fillStyle = 'rgba(11, 16, 46, 0.84)';
+    ctx.fillStyle = 'rgba(11, 16, 46, 0.86)';
     ctx.fill();
-    ctx.strokeStyle = active ? 'rgba(201, 139, 255, 0.82)' : 'rgba(145, 186, 255, 0.42)';
+    ctx.strokeStyle = borderCol;
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    ctx.fillStyle = active ? '#ebd6ff' : '#a8c2f0';
+    ctx.fillStyle = titleCol;
     ctx.font = 'bold 9.5px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(active ? '🔔 振铃衰减波形' : '🔔 振铃已平静', bx + 7, by + 12);
+    ctx.fillText(title, bx + 7, by + 13);
 
     const x0 = bx + 8;
-    const y0 = by + 26;
+    const y0 = by + 28;
     const waveW = bw - 16;
-    const maxDraw = Math.max(0.05, Math.min(1, progress)) * waveW;
+    const maxDraw = Math.max(0.04, Math.min(1, waveFrac)) * waveW;
 
-    ctx.strokeStyle = 'rgba(145, 186, 255, 0.22)';
+    ctx.strokeStyle = 'rgba(145, 186, 255, 0.2)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x0, y0);
     ctx.lineTo(x0 + waveW, y0);
     ctx.stroke();
 
-    ctx.strokeStyle = '#6cf0ff';
+    const grad = ctx.createLinearGradient(x0, 0, x0 + waveW, 0);
+    grad.addColorStop(0, '#5ce8ff');
+    grad.addColorStop(0.55, '#ffd059');
+    grad.addColorStop(0.85, '#c98bff');
+    grad.addColorStop(1, '#52f0a8');
+    ctx.strokeStyle = grad;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     for (let px = 0; px <= maxDraw; px += 1.5) {
       const t = px / waveW;
-      const amp = 9 * Math.exp(-3.1 * t);
-      const wy = y0 - Math.sin(t * Math.PI * 10) * amp;
+      const wy = y0 - gwAt(t);
       if (px === 0) ctx.moveTo(x0 + px, wy);
       else ctx.lineTo(x0 + px, wy);
     }
     ctx.stroke();
 
-    if (active && progress < 1) {
-      const t = progress;
+    if (mode !== 'done' && mode !== 'recoil') {
+      const t = Math.min(1, waveFrac);
       const dotX = x0 + maxDraw;
-      const dotY = y0 - Math.sin(t * Math.PI * 10) * 9 * Math.exp(-3.1 * t);
+      const dotY = y0 - gwAt(t);
       ctx.fillStyle = '#ffe066';
       ctx.beginPath();
-      ctx.arc(dotX, dotY, 2.5, 0, Math.PI * 2);
+      ctx.arc(dotX, dotY, 2.6, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -916,11 +1052,22 @@ Page({
       const x2 = pairCx - Math.cos(anim.angle) * r2;
       const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
 
+      anim.trailA.push({ x: x1, y: y1 });
+      anim.trailB.push({ x: x2, y: y2 });
+      if (anim.trailA.length > 16) anim.trailA.shift();
+      if (anim.trailB.length > 16) anim.trailB.shift();
+
       ctx.strokeStyle = `rgba(92, 232, 255, ${(0.22 + p * 0.45).toFixed(2)})`;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.ellipse(pairCx, cy, sep * 0.52, sep * 0.52 * aspect, 0, 0, Math.PI * 2);
       ctx.stroke();
+
+      this.drawOrbitTrail(ctx, anim.trailA, '#ffb84d');
+      this.drawOrbitTrail(ctx, anim.trailB, '#5ce8ff');
+      if (p > 0.52) {
+        this.drawTidalBridge(ctx, x1, y1, x2, y2, (p - 0.52) / 0.48);
+      }
 
       const aAbove = y1 < y2;
       this.drawCuteBlackHole(ctx, x1, y1, bhRadius(anim.massA), '#ffb84d', p < 0.5 ? `大橘 ${anim.massA}☀️` : '', aAbove, 'excited', x2, y2);
@@ -931,6 +1078,7 @@ Page({
         const cY = cy + Math.sin(anim.elapsed * 3.5) * 10;
         this.drawCuteBlackHole(ctx, cX, cY, bhRadius(anim.massC), '#52f0a8', `小绿 ${anim.massC}☀️`, false, 'excited', pairCx, cy);
       }
+      this.drawMergerWave(ctx, w, h, 'spin', p);
 
       if (p >= 1) {
         if (anim.isTriple) {
@@ -1014,14 +1162,18 @@ Page({
         anim.elapsed = 0;
         anim.angle = Math.PI;
         anim.ripples = [];
+        anim.trailA = [];
+        anim.trailB = [];
         this.setData({
           launchText: '🌀 第 2 步合并中...',
           stageBoom: false,
           stageRing: false,
+          stageRecoil: false,
           stageTagText: '🌀 第 2 步旋进：合体1号与小绿加速靠近！'
         });
         sound.playMergerSound(this.data.soundOn);
       }
+      this.drawMergerWave(ctx, w, h, 'boom1', Math.min(1, anim.elapsed / 0.9));
     } else if (anim.mode === 'spin2') {
       anim.elapsed += dt;
       const dur = 1.15;
@@ -1039,15 +1191,27 @@ Page({
       const x2 = cx - Math.cos(anim.angle) * r2;
       const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
 
+      anim.trailA.push({ x: x1, y: y1 });
+      anim.trailB.push({ x: x2, y: y2 });
+      if (anim.trailA.length > 16) anim.trailA.shift();
+      if (anim.trailB.length > 16) anim.trailB.shift();
+
       ctx.strokeStyle = `rgba(201, 139, 255, ${(0.25 + p * 0.5).toFixed(2)})`;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.ellipse(cx, cy, sep * 0.52, sep * 0.52 * aspect, 0, 0, Math.PI * 2);
       ctx.stroke();
 
+      this.drawOrbitTrail(ctx, anim.trailA, '#c98bff');
+      this.drawOrbitTrail(ctx, anim.trailB, '#52f0a8');
+      if (p > 0.52) {
+        this.drawTidalBridge(ctx, x1, y1, x2, y2, (p - 0.52) / 0.48);
+      }
+
       const mAbove = y1 < y2;
       this.drawCuteBlackHole(ctx, x1, y1, bhRadius(midMass), '#c98bff', p < 0.5 ? `合体1号 ${physics.cleanNumber(midMass)}☀️` : '', mAbove, 'excited', x2, y2);
       this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massC), '#52f0a8', p < 0.5 ? `小绿 ${anim.massC}☀️` : '', !mAbove, 'excited', x1, y1);
+      this.drawMergerWave(ctx, w, h, 'spin2', p);
 
       if (p >= 1) {
         anim.mode = 'boom';
@@ -1063,6 +1227,7 @@ Page({
             chipPop: true,
             stageBoom: true,
             stageRing: false,
+            stageRecoil: false,
             stageTagText: `💥 二次连环爆发！${anim.result.rank}`
           });
           setTimeout(() => {
@@ -1071,7 +1236,7 @@ Page({
           this.refreshComparisonState();
         }
       }
-    } else if (anim.mode === 'boom' || anim.mode === 'ringdown' || anim.mode === 'done') {
+    } else if (anim.mode === 'boom' || anim.mode === 'ringdown' || anim.mode === 'recoil' || anim.mode === 'done') {
       anim.elapsed += dt;
 
       if (anim.mode === 'ringdown') {
@@ -1088,6 +1253,35 @@ Page({
           });
         }
       }
+
+      if (anim.mode === 'recoil') {
+        const p = Math.min(1, anim.elapsed / 1.45);
+        const ease = 1 - Math.pow(1 - p, 3);
+        if (anim.recoilAsym >= 0.05) {
+          anim.recoilX = anim.recoilTargetX * ease;
+          anim.recoilY = anim.recoilTargetY * ease;
+          anim.recoilTrail.push({ x: cx + anim.recoilX, y: cy + anim.recoilY });
+          if (anim.recoilTrail.length > 20) anim.recoilTrail.shift();
+
+          if (p < 0.7 && Math.random() < 0.55) {
+            anim.sparks.push({
+              x: cx + anim.recoilX - anim.recoilDir * 14,
+              y: cy + anim.recoilY + (Math.random() - 0.5) * 14,
+              vx: -anim.recoilDir * (80 + Math.random() * 80),
+              vy: (Math.random() - 0.5) * 38,
+              life: 0.55,
+              size: Math.random() * 2.2 + 1.2,
+              color: Math.random() > 0.5 ? '#52f0a8' : '#5ce8ff'
+            });
+          }
+        } else {
+          anim.recoilX = Math.sin(anim.elapsed * 16) * Math.exp(-anim.elapsed * 3.2) * 4;
+          anim.recoilY = 0;
+        }
+      }
+
+      const bhX = cx + anim.recoilX;
+      const bhY = cy + anim.recoilY;
 
       for (let i = anim.ripples.length - 1; i >= 0; i--) {
         const rp = anim.ripples[i];
@@ -1107,6 +1301,44 @@ Page({
         ctx.restore();
       }
 
+      for (let i = anim.recoilArcs.length - 1; i >= 0; i--) {
+        const arc = anim.recoilArcs[i];
+        arc.r += arc.speed * dt;
+        arc.alpha -= dt * 0.68;
+        if (arc.alpha <= 0) {
+          anim.recoilArcs.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, arc.alpha);
+        ctx.strokeStyle = arc.color;
+        ctx.lineWidth = arc.width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy, arc.r, arc.a0, arc.a1);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (anim.lensRing > 0) {
+        const lr = (1 - anim.lensRing) * 150 + 14;
+        ctx.save();
+        ctx.globalAlpha = anim.lensRing * 0.88;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.8 * anim.lensRing;
+        ctx.beginPath();
+        ctx.arc(cx, cy, lr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#5ce8ff';
+        ctx.lineWidth = 7.5 * anim.lensRing;
+        ctx.globalAlpha = anim.lensRing * 0.34;
+        ctx.beginPath();
+        ctx.arc(cx, cy, lr + 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        anim.lensRing = Math.max(0, anim.lensRing - dt * 1.45);
+      }
+
       if (anim.flash > 0) {
         const fg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 145);
         fg.addColorStop(0, `rgba(255, 248, 210, ${anim.flash.toFixed(2)})`);
@@ -1117,6 +1349,24 @@ Page({
         ctx.arc(cx, cy, 145, 0, Math.PI * 2);
         ctx.fill();
         anim.flash = Math.max(0, anim.flash - dt * 1.65);
+      }
+
+      if (anim.recoilTrail.length > 1) {
+        this.drawOrbitTrail(ctx, anim.recoilTrail, '#52f0a8');
+        if (Math.sqrt(anim.recoilX * anim.recoilX + anim.recoilY * anim.recoilY) > 14) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(145, 186, 255, 0.38)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(182, 208, 255, 0.72)';
+          ctx.font = 'bold 9.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('原合体点', cx, cy + 18);
+          ctx.restore();
+        }
       }
 
       const baseFm = anim.result ? anim.result.finalMass : total * 0.95;
@@ -1134,32 +1384,57 @@ Page({
         const osc = Math.sin(anim.elapsed * 21) * 0.24 * decay;
         wobble = { sx: 1 + osc, sy: 1 - osc, rot: anim.elapsed * 2.1 };
         mood = 'ringdown';
+
+        const qR = bhRadius(displayFm) * (1.82 + 0.42 * decay);
+        ctx.save();
+        ctx.translate(bhX, bhY);
+        ctx.rotate(anim.elapsed * 2.1);
+        ctx.strokeStyle = `rgba(201, 139, 255, ${(0.55 * decay).toFixed(2)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, qR * (1 + 0.28 * decay), qR * (1 - 0.2 * decay), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (anim.mode === 'recoil') {
+        mood = anim.recoilAsym >= 0.05 ? 'recoil' : 'happy';
       } else if (anim.eatPulseMerged > 0) {
         extraR = Math.sin(anim.eatPulseMerged * Math.PI) * 6;
       }
 
-      this.drawCuteBlackHole(ctx, cx, cy, bhRadius(displayFm) + extraR, '#c98bff', `合体大黑洞 ${fmText}☀️`, false, mood, cx, cy, wobble);
+      this.drawCuteBlackHole(
+        ctx,
+        bhX,
+        bhY,
+        bhRadius(displayFm) + extraR,
+        anim.mode === 'recoil' && anim.recoilAsym >= 0.05 ? '#52f0a8' : '#c98bff',
+        `合体大黑洞 ${fmText}☀️`,
+        false,
+        mood,
+        bhX + anim.recoilDir * 40,
+        bhY,
+        wobble
+      );
 
       if (anim.popText) {
         ctx.font = 'bold 11.5px sans-serif';
         ctx.textAlign = 'center';
         const tw = ctx.measureText(anim.popText).width;
-        const py = cy - bhRadius(displayFm) - 20;
-        drawRoundedRectPath(ctx, cx - tw / 2 - 10, py - 13, tw + 20, 22, 10);
-        ctx.fillStyle = anim.mode === 'ringdown' ? 'rgba(179, 128, 255, 0.25)' : 'rgba(255, 208, 89, 0.22)';
+        const px = Math.max(tw / 2 + 14, Math.min(w - tw / 2 - 14, bhX));
+        const py = bhY - bhRadius(displayFm) - 20;
+        const isRing = anim.mode === 'ringdown';
+        const isRec = anim.mode === 'recoil';
+        drawRoundedRectPath(ctx, px - tw / 2 - 10, py - 13, tw + 20, 22, 10);
+        ctx.fillStyle = isRec ? 'rgba(20, 128, 92, 0.28)' : isRing ? 'rgba(179, 128, 255, 0.25)' : 'rgba(255, 208, 89, 0.22)';
         ctx.fill();
-        ctx.strokeStyle = anim.mode === 'ringdown' ? 'rgba(201, 139, 255, 0.85)' : 'rgba(255, 208, 89, 0.78)';
+        ctx.strokeStyle = isRec ? 'rgba(82, 240, 168, 0.85)' : isRing ? 'rgba(201, 139, 255, 0.85)' : 'rgba(255, 208, 89, 0.78)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
-        ctx.fillStyle = anim.mode === 'ringdown' ? '#f2dcff' : '#ffe999';
-        ctx.fillText(anim.popText, cx, py + 2);
+        ctx.fillStyle = isRec ? '#c6ffe4' : isRing ? '#f2dcff' : '#ffe999';
+        ctx.fillText(anim.popText, px, py + 2);
       }
 
-      if (anim.mode === 'ringdown') {
-        this.drawRingdownWave(ctx, w, h, anim.elapsed / 1.85, true);
-      } else if (anim.mode === 'done') {
-        this.drawRingdownWave(ctx, w, h, 1, false);
-      }
+      const stageProg = anim.mode === 'boom' ? anim.elapsed / 0.85 : anim.mode === 'ringdown' ? anim.elapsed / 1.85 : 1;
+      this.drawMergerWave(ctx, w, h, anim.mode, stageProg);
 
       if (anim.mode === 'boom' && anim.elapsed > 0.85) {
         anim.mode = 'ringdown';
@@ -1170,18 +1445,79 @@ Page({
           launchText: '🔔 振铃衰减中...',
           stageBoom: false,
           stageRing: true,
+          stageRecoil: false,
           stageTagText: '🔔 振铃阶段！新黑洞抖动并逐渐平静...'
         });
         sound.playRingdownSound(this.data.soundOn);
       } else if (anim.mode === 'ringdown' && anim.elapsed > 1.85) {
+        anim.mode = 'recoil';
+        anim.elapsed = 0;
+        anim.recoilTrail = [{ x: cx, y: cy }];
+        const asym = anim.isTriple
+          ? Math.abs((anim.result ? anim.result.midMass : pairTotal * 0.95) - anim.massC) / Math.max(1, (anim.result ? anim.result.midMass : pairTotal * 0.95) + anim.massC)
+          : Math.abs(anim.massA - anim.massB) / Math.max(1, anim.massA + anim.massB);
+        const dir = anim.isTriple ? 1 : (anim.massA >= anim.massB ? 1 : -1);
+        anim.recoilAsym = asym;
+        anim.recoilDir = dir;
+
+        let tagText = '🚀 反冲阶段：质量相等，几乎无反冲！';
+        if (asym >= 0.05) {
+          const kickMag = Math.min(w * 0.26, 40 + asym * w * 0.24);
+          anim.recoilTargetX = dir * kickMag;
+          anim.recoilTargetY = -kickMag * 0.14;
+          anim.recoilSpeedKms = Math.round(180 + asym * 1650);
+          const jetAngle = dir > 0 ? Math.PI : 0;
+          for (let k = 0; k < 5; k++) {
+            anim.recoilArcs.push({
+              r: 18 + k * 12,
+              speed: 128 + k * 20,
+              alpha: 0.9 - k * 0.1,
+              width: 4 - k * 0.35,
+              a0: jetAngle - 0.65,
+              a1: jetAngle + 0.65,
+              color: k % 2 === 0 ? '#52f0a8' : '#ffd059'
+            });
+          }
+          anim.popText = `🚀 反冲踢飞！约 ${anim.recoilSpeedKms} km/s`;
+          tagText = '🚀 反冲阶段：质量不对称，引力波踢飞新黑洞！';
+        } else {
+          anim.recoilTargetX = 0;
+          anim.recoilTargetY = 0;
+          anim.recoilSpeedKms = 0;
+          for (let k = 0; k < 2; k++) {
+            const aCenter = k === 0 ? 0 : Math.PI;
+            anim.recoilArcs.push({
+              r: 20,
+              speed: 105,
+              alpha: 0.72,
+              width: 2.6,
+              a0: aCenter - 0.55,
+              a1: aCenter + 0.55,
+              color: '#5ce8ff'
+            });
+          }
+          anim.popText = '🚀 反冲阶段：质量对称，稳稳留在原地！';
+        }
+        this.setData({
+          launchText: '🚀 引力波反冲中...',
+          stageBoom: false,
+          stageRing: false,
+          stageRecoil: true,
+          stageTagText: tagText
+        });
+        sound.playRecoilSound(this.data.soundOn, asym >= 0.05);
+      } else if (anim.mode === 'recoil' && anim.elapsed > 1.45) {
         anim.mode = 'done';
-        anim.popText = '✨ 恢复球形！也可点「喂恒星」继续喂它';
+        anim.popText = anim.recoilAsym >= 0.05
+          ? `✨ 反冲稳定（~${anim.recoilSpeedKms} km/s）！可继续喂恒星`
+          : '✨ 四阶段完成！试试不等质量触发强力反冲';
         this.setData({
           busy: false,
           launchText: this.data.bhCount === 3 ? '💥 连环合并！' : '💥 开始合并！',
           stageBoom: false,
           stageRing: false,
-          stageTagText: '🎉 振铃结束！换组质量或喂恒星试试'
+          stageRecoil: false,
+          stageTagText: '🎉 旋进→并合→振铃→反冲 全部完成！'
         });
       }
     }
@@ -1192,7 +1528,7 @@ Page({
       fs.progress += dt / fs.dur;
       fs.spin += dt * 7;
 
-      const tgt = fs.target === 'A' ? posA : fs.target === 'B' ? posB : fs.target === 'C' ? posC : { x: cx, y: cy };
+      const tgt = fs.target === 'A' ? posA : fs.target === 'B' ? posB : fs.target === 'C' ? posC : { x: cx + anim.recoilX, y: cy + anim.recoilY };
       const p = Math.min(1, fs.progress);
       const ease = p * p;
       const midX = (fs.startX + tgt.x) * 0.5;
