@@ -54,7 +54,7 @@ Page({
     massBText: '10',
     massCText: '10',
     initTotalText: '20',
-    chartUnitExp: '47',
+    chartUnitExp: '20',
     busy: false,
     launchText: '💥 开始合并！',
     stars: 0,
@@ -521,7 +521,7 @@ Page({
     this.setData({
       latest: null,
       recordCount: 0,
-      chartUnitExp: '47',
+      chartUnitExp: this.data.massScale === 10000 ? '24' : '20',
       displayRecords: [],
       presets: this.data.presets.map(p => ({ ...p, cleared: false }))
     });
@@ -1772,6 +1772,10 @@ Page({
         ctx.clearRect(0, 0, w, h);
 
         if (this.records.length === 0) {
+          const emptyExp = this.data.massScale === 10000 ? '24' : '20';
+          if (emptyExp !== this.data.chartUnitExp) {
+            this.setData({ chartUnitExp: emptyExp });
+          }
           ctx.fillStyle = '#9bb5e6';
           ctx.font = 'bold 13px sans-serif';
           ctx.textAlign = 'center';
@@ -1780,13 +1784,13 @@ Page({
         }
 
         const shown = this.records.slice(-5);
-        const maxEnergy = Math.max.apply(null, shown.map(r => r.energyJ).concat([1e47]));
-        const chartExp = maxEnergy >= 1e50 ? Math.floor(Math.log10(maxEnergy)) - 1 : 47;
+        const maxEnergy = Math.max.apply(null, shown.map(r => r.energyRJ).concat([1e20]));
+        const chartExp = maxEnergy >= 1e23 ? Math.floor(Math.log10(maxEnergy)) - 1 : 20;
         const chartDiv = Math.pow(10, chartExp);
         if (String(chartExp) !== this.data.chartUnitExp) {
           this.setData({ chartUnitExp: String(chartExp) });
         }
-        const vals = shown.map(r => r.energyJ / chartDiv);
+        const vals = shown.map(r => r.energyRJ / chartDiv);
         const maxVal = Math.max.apply(null, vals.concat([1])) * 1.24;
         const padL = 38;
         const padR = 10;
@@ -1820,7 +1824,7 @@ Page({
         const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
 
         shown.forEach((rec, i) => {
-          const val = rec.energyJ / chartDiv;
+          const val = rec.energyRJ / chartDiv;
           const barH = Math.max(8, (val / maxVal) * plotH);
           const x = startX + i * (barW + gap);
           const y = padT + plotH - barH;

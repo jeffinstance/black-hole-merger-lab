@@ -65,7 +65,7 @@
             </block>
             <block wx:else>—</block>
           </view>
-          <view class="chip-unit">焦耳 (J)</view>
+          <view class="chip-unit">容焦 (RJ)</view>
         </view>
         <view class="chip {{chipPop ? 'pop' : ''}}">
           <view class="chip-label">💣 TNT 当量</view>
@@ -229,7 +229,7 @@
       <view class="panel">
         <view class="panel-head">
           <text class="panel-title">📊 释放能量对比柱状图</text>
-          <text class="panel-unit">× 10<text class="sup">{{chartUnitExp}}</text> 焦耳</text>
+          <text class="panel-unit">× 10<text class="sup">{{chartUnitExp}}</text> 容焦</text>
         </view>
         <canvas
           wx:if="{{!sheetOpen}}"
@@ -266,7 +266,7 @@
               </view>
               <view class="rec-col">
                 <text class="rec-lbl">释放能量</text>
-                <text class="rec-val">{{item.energyMantissa}}×10<text class="sup">{{item.energyExp}}</text> J</text>
+                <text class="rec-val">{{item.energyMantissa}}×10<text class="sup">{{item.energyExp}}</text> RJ</text>
               </view>
               <view class="rec-col">
                 <text class="rec-lbl">TNT 当量</text>
@@ -327,7 +327,7 @@
           <text class="sheet-key">动画仅为示意：</text>卡通表情、火花和波纹都是为了直观演示画出的科普示意，不代表真实引力波波形。
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">计算常数：</text>1 太阳质量 = 1.989×10³⁰ kg；光速 c = 299,792,458 m/s；1 吨 TNT = 4.184×10⁹ 焦耳。
+          <text class="sheet-key">计算常数：</text>1 太阳质量 = 1.989×10³⁰ kg；光速 c = 299,792,458 m/s；1 容焦 (RJ) = 10²⁷ 焦耳；1 吨 TNT = 4.184×10⁹ 焦耳。
         </view>
       </view>
     </view>
