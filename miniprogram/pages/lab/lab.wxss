@@ -547,13 +547,12 @@
 
 .real-events-row {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 4px;
-  flex-wrap: nowrap;
   background: rgba(8, 13, 36, 0.62);
   border: 1px solid rgba(145, 186, 255, 0.24);
   border-radius: 11px;
-  padding: 3px 5px;
+  padding: 5px 6px;
 }
 
 .real-events-tag {
@@ -561,19 +560,23 @@
   font-weight: 800;
   color: #9ed9ff;
   white-space: nowrap;
-  padding-right: 2px;
+}
+
+.real-events-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
 }
 
 .ev-btn {
-  flex: 1;
   min-width: 0;
   text-align: center;
-  padding: 5px 2px;
+  padding: 5px 3px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.05);
   color: #dce9ff;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;

@@ -49,6 +49,7 @@ Page({
     stageStep: 0,
     scaleUnit: '',
     minMass: 5,
+    maxMass: 300,
     soundOn: true,
     sheetOpen: false,
     guess: '',
@@ -310,10 +311,11 @@ Page({
 
     const scale = ev.scale;
     const minMass = scale > 1 ? 1 : 5;
+    const maxMass = physics.getMaxBaseMass(scale);
     const scaleUnit = scale === 1e8 ? '亿' : (scale === 10000 ? '万' : '');
-    const massA = ev.m1;
-    const massB = ev.m2;
-    const massC = Math.max(minMass, this.data.massC);
+    const massA = Math.max(minMass, Math.min(maxMass, ev.m1));
+    const massB = Math.max(minMass, Math.min(maxMass, ev.m2));
+    const massC = Math.max(minMass, Math.min(maxMass, this.data.massC));
     const texts = this.buildMassTexts(massA, massB, massC, 2, scale);
 
     const nextData = {
@@ -321,6 +323,7 @@ Page({
       massScale: scale,
       scaleUnit,
       minMass,
+      maxMass,
       massA,
       massB,
       massC,
@@ -391,16 +394,18 @@ Page({
     if (scale !== 1 && scale !== 10000 && scale !== 1e8) return;
     if (scale === this.data.massScale) return;
     const minMass = scale > 1 ? 1 : 5;
+    const maxMass = physics.getMaxBaseMass(scale);
     const scaleUnit = scale === 1e8 ? '亿' : (scale === 10000 ? '万' : '');
-    const massA = Math.max(minMass, this.data.massA);
-    const massB = Math.max(minMass, this.data.massB);
-    const massC = Math.max(minMass, this.data.massC);
+    const massA = Math.max(minMass, Math.min(maxMass, this.data.massA));
+    const massB = Math.max(minMass, Math.min(maxMass, this.data.massB));
+    const massC = Math.max(minMass, Math.min(maxMass, this.data.massC));
     const texts = this.buildMassTexts(massA, massB, massC, this.data.bhCount, scale);
 
     const nextData = {
       massScale: scale,
       scaleUnit,
       minMass,
+      maxMass,
       massA,
       massB,
       massC,
@@ -475,9 +480,10 @@ Page({
 
   updateMasses(a, b, c) {
     const minM = this.data.massScale > 1 ? 1 : 5;
-    const massA = Math.max(minM, Math.min(300, Math.round(a)));
-    const massB = Math.max(minM, Math.min(300, Math.round(b)));
-    const massC = Math.max(minM, Math.min(300, Math.round(typeof c === 'number' ? c : this.data.massC)));
+    const maxM = physics.getMaxBaseMass(this.data.massScale);
+    const massA = Math.max(minM, Math.min(maxM, Math.round(a)));
+    const massB = Math.max(minM, Math.min(maxM, Math.round(b)));
+    const massC = Math.max(minM, Math.min(maxM, Math.round(typeof c === 'number' ? c : this.data.massC)));
     const texts = this.buildMassTexts(massA, massB, massC, this.data.bhCount, this.data.massScale);
     this.setData({ massA, massB, massC, activeEventId: '', activeEventDesc: '', ...texts });
 
@@ -557,15 +563,16 @@ Page({
 
     let target = 'merged';
     if (this.anim.mode === 'idle') {
+      const maxM = physics.getMaxBaseMass(this.data.massScale);
       const candidates = [];
-      if (this.data.massA < 300) candidates.push('A');
-      if (this.data.massB < 300) candidates.push('B');
-      if (this.data.bhCount === 3 && this.data.massC < 300) candidates.push('C');
+      if (this.data.massA < maxM) candidates.push('A');
+      if (this.data.massB < maxM) candidates.push('B');
+      if (this.data.bhCount === 3 && this.data.massC < maxM) candidates.push('C');
       if (candidates.length === 0) {
         this.setData({
           stageBoom: false,
           stageRing: false,
-          stageTagText: `🌟 黑洞们都吃饱啦（上限 ${physics.formatMass(300 * this.data.massScale)} ☀️）`
+          stageTagText: `🌟 黑洞们都吃饱啦（上限 ${physics.formatMass(maxM * this.data.massScale)} ☀️）`
         });
         return;
       }
@@ -573,8 +580,9 @@ Page({
       this.feedToggle += 1;
     } else if (this.anim.mode === 'done') {
       const sc = this.anim.scale || 1;
+      const maxM = physics.getMaxBaseMass(sc);
       const baseFm = this.anim.result ? this.anim.result.finalMass : (this.anim.massA + this.anim.massB) * sc * 0.95;
-      if ((baseFm + this.anim.mergedExtraMass) / sc >= 1200) {
+      if ((baseFm + this.anim.mergedExtraMass) / sc >= maxM * 4) {
         this.setData({
           stageBoom: false,
           stageRing: false,
@@ -630,7 +638,13 @@ Page({
     const activeEv = (physics.REAL_EVENTS || []).find(item => item.id === this.data.activeEventId);
     const eq = physics.computeCosmicEquivalents(res.energyFoe, res.energyJ);
 
+    const recDur = physics.clampRecoilDuration(this.data.recoilDuration);
+    const recDistKm = physics.computeRecoilDistanceKm(rec.speedKms, recDur);
+    const distFull = physics.formatDistanceKm(recDistKm);
+    const distCompact = physics.formatDistanceKm(recDistKm, { compact: true });
     res.recoilSpeedKms = rec.speedKms;
+    res.recoilDuration = recDur;
+    res.recoilDistanceKm = recDistKm;
     res.isSuperkick = rec.isSuperkick;
     res.hasKick = rec.hasKick;
     res.highSpin = this.data.highSpin;
@@ -639,10 +653,13 @@ Page({
     res.recoilDisplay = rec.isSuperkick
       ? `⚡ ${rec.speedKms} km/s`
       : `${rec.speedKms} km/s`;
+    res.recoilRecordText = rec.speedKms > 0
+      ? `${res.recoilDisplay} (${recDur}秒·${distCompact})`
+      : res.recoilDisplay;
     res.recoilTag = rec.isSuperkick
-      ? '超级反冲 · 逃出星系'
+      ? `超级反冲 · ${recDur}秒 · 飞出 ${distFull}`
       : rec.hasKick
-        ? '普通不对称反冲'
+        ? `${recDur}秒 · 飞出 ${distFull}`
         : '质量对称 · 无反冲';
     res.cosmicSummary = eq.summaryText;
 
@@ -650,7 +667,8 @@ Page({
     this.anim.isTriple = isTriple;
     this.anim.scale = sc;
     this.anim.highSpin = this.data.highSpin;
-    this.anim.recoilDuration = physics.clampRecoilDuration(this.data.recoilDuration);
+    this.anim.recoilDuration = recDur;
+    this.anim.recoilDistanceKm = recDistKm;
     this.anim.recoilArcTimer = 0;
     this.anim.elapsed = 0;
     this.anim.massA = this.data.massA;
@@ -1724,18 +1742,47 @@ Page({
         } else {
           this.drawOrbitTrail(ctx, anim.recoilTrail, '#52f0a8');
         }
-        if (Math.sqrt(anim.recoilX * anim.recoilX + anim.recoilY * anim.recoilY) > 14) {
+        if (anim.recoilHasKick && Math.sqrt(anim.recoilX * anim.recoilX + anim.recoilY * anim.recoilY) > 12) {
           ctx.save();
-          ctx.strokeStyle = 'rgba(145, 186, 255, 0.38)';
+          ctx.strokeStyle = 'rgba(145, 186, 255, 0.45)';
           ctx.setLineDash([3, 3]);
           ctx.beginPath();
           ctx.arc(cx, cy, 8, 0, Math.PI * 2);
           ctx.stroke();
+
+          // Dashed line from origin to merged BH
+          ctx.strokeStyle = anim.recoilSuper ? 'rgba(255, 208, 89, 0.82)' : 'rgba(126, 247, 191, 0.78)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(bhX, bhY);
+          ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = 'rgba(182, 208, 255, 0.72)';
+
+          ctx.fillStyle = 'rgba(182, 208, 255, 0.78)';
           ctx.font = 'bold 9.5px sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('原合体点', cx, cy + 18);
+
+          // Midpoint distance pill (use drawRoundedRectPath for WeChat Canvas 2D compatibility)
+          const curRecDur = physics.clampRecoilDuration(anim.recoilDuration);
+          const curDistKm = anim.mode === 'recoil'
+            ? Math.round((anim.recoilSpeedKms || 0) * Math.min(curRecDur, anim.elapsed))
+            : (anim.recoilDistanceKm || physics.computeRecoilDistanceKm(anim.recoilSpeedKms, curRecDur));
+          const distLbl = `${anim.recoilSuper ? '⚡' : '🚀'} ${physics.formatDistanceKm(curDistKm, { compact: true })}`;
+          const midX = (cx + bhX) * 0.5;
+          const midY = (cy + bhY) * 0.5 + 20;
+          ctx.font = 'bold 10px sans-serif';
+          const tw = ctx.measureText(distLbl).width;
+          drawRoundedRectPath(ctx, midX - tw / 2 - 7, midY - 10, tw + 14, 18, 9);
+          ctx.fillStyle = 'rgba(8, 13, 36, 0.82)';
+          ctx.fill();
+          ctx.strokeStyle = anim.recoilSuper ? 'rgba(255, 208, 89, 0.8)' : 'rgba(82, 240, 168, 0.75)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.fillStyle = anim.recoilSuper ? '#ffe896' : '#b8ffde';
+          ctx.fillText(distLbl, midX, midY + 3);
           ctx.restore();
         }
       }
@@ -1835,6 +1882,9 @@ Page({
       } else if (anim.mode === 'ringdown' && anim.elapsed > 1.85) {
         anim.mode = 'recoil';
         anim.elapsed = 0;
+        const recDurStart = physics.clampRecoilDuration(this.data.recoilDuration);
+        anim.recoilDuration = recDurStart;
+        const visScale = physics.getRecoilVisualScale(recDurStart);
         anim.recoilArcTimer = 0;
         anim.recoilTrail = [{ x: cx, y: cy }];
         const midBaseR = anim.result ? anim.result.midMass / sc : pairTotal * 0.95;
@@ -1847,6 +1897,7 @@ Page({
         anim.recoilSuper = rec.isSuperkick;
         anim.recoilDir = dir;
         anim.recoilSpeedKms = rec.speedKms;
+        anim.recoilDistanceKm = physics.computeRecoilDistanceKm(rec.speedKms, recDurStart);
 
         const mergedR = bhRadius(displayBaseFm);
         const maxSafeX = Math.max(24, w * 0.5 - mergedR - 20);
@@ -1854,7 +1905,8 @@ Page({
 
         if (rec.isSuperkick) {
           const speedFrac = Math.min(1, Math.max(0, (rec.speedKms - 2000) / 3000));
-          const kickMag = Math.min(maxSafeX, maxSafeX * (0.72 + 0.26 * speedFrac));
+          const baseKickMag = Math.min(maxSafeX, maxSafeX * (0.76 + 0.24 * speedFrac));
+          const kickMag = Math.min(maxSafeX, baseKickMag * visScale);
           anim.recoilTargetX = dir * kickMag;
           anim.recoilTargetY = -Math.min(maxSafeY, kickMag * 0.18);
           anim.shake = 9;
@@ -1872,9 +1924,10 @@ Page({
               color: jetColors[k % jetColors.length]
             });
           }
-          this.setPopText(`⚡ 超级反冲！约 ${anim.recoilSpeedKms} km/s`);
+          this.setPopText(`⚡ 超级反冲！${anim.recoilSpeedKms} km/s · ${recDurStart}秒飞出 ${physics.formatDistanceKm(anim.recoilDistanceKm, { compact: true })}`);
         } else if (rec.hasKick) {
-          const kickMag = Math.min(maxSafeX * 0.74, 40 + rec.asym * w * 0.24);
+          const baseKickMag = Math.min(maxSafeX * 0.92, 44 + rec.asym * w * 0.28);
+          const kickMag = Math.min(maxSafeX, baseKickMag * visScale);
           anim.recoilTargetX = dir * kickMag;
           anim.recoilTargetY = -Math.min(maxSafeY, kickMag * 0.14);
           const jetAngle = dir > 0 ? Math.PI : 0;
@@ -1889,7 +1942,7 @@ Page({
               color: k % 2 === 0 ? '#52f0a8' : '#ffd059'
             });
           }
-          this.setPopText(`🚀 反冲踢飞！约 ${anim.recoilSpeedKms} km/s`);
+          this.setPopText(`🚀 反冲踢飞！${anim.recoilSpeedKms} km/s · ${recDurStart}秒飞出 ${physics.formatDistanceKm(anim.recoilDistanceKm, { compact: true })}`);
         } else {
           anim.recoilTargetX = 0;
           anim.recoilTargetY = 0;
@@ -1986,8 +2039,9 @@ Page({
           });
         }
 
+        const maxM = physics.getMaxBaseMass(this.data.massScale);
         if (fs.target === 'A' && anim.mode === 'idle') {
-          const nextA = Math.min(300, this.data.massA + fs.mass);
+          const nextA = Math.min(maxM, this.data.massA + fs.mass);
           const texts = this.buildMassTexts(nextA, this.data.massB, this.data.massC, this.data.bhCount, this.data.massScale);
           anim.eatPulseA = 1;
           anim.massA = nextA;
@@ -1998,7 +2052,7 @@ Page({
             stageTagText: `☀️ 大橘吞掉恒星！质量增至 ${fmt(nextA * sc)} ☀️`
           });
         } else if (fs.target === 'B' && anim.mode === 'idle') {
-          const nextB = Math.min(300, this.data.massB + fs.mass);
+          const nextB = Math.min(maxM, this.data.massB + fs.mass);
           const texts = this.buildMassTexts(this.data.massA, nextB, this.data.massC, this.data.bhCount, this.data.massScale);
           anim.eatPulseB = 1;
           anim.massB = nextB;
@@ -2009,7 +2063,7 @@ Page({
             stageTagText: `☀️ 小蓝吞掉恒星！质量增至 ${fmt(nextB * sc)} ☀️`
           });
         } else if (fs.target === 'C' && anim.mode === 'idle') {
-          const nextC = Math.min(300, this.data.massC + fs.mass);
+          const nextC = Math.min(maxM, this.data.massC + fs.mass);
           const texts = this.buildMassTexts(this.data.massA, this.data.massB, nextC, this.data.bhCount, this.data.massScale);
           anim.eatPulseC = 1;
           anim.massC = nextC;

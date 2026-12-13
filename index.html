@@ -1454,7 +1454,11 @@
         RECOIL_DURATION_MAX,
         RECOIL_DURATION_DEFAULT,
         clampRecoilDuration,
+        computeRecoilDistanceKm,
+        formatDistanceKm,
+        getRecoilVisualScale,
         REAL_EVENTS,
+        getMaxBaseMass,
         formatMass,
         formatRatio,
         formatCompactSci,
@@ -1529,6 +1533,7 @@
           recoilSuper: false,
           recoilSpeedKms: 0,
           recoilDuration: RECOIL_DURATION_DEFAULT,
+          recoilDistanceKm: 0,
           recoilArcTimer: 0,
           recoilDir: 1,
           recoilArcs: [],
@@ -1942,8 +1947,10 @@
         scale10kBtn.classList.toggle('active', ev.scale === 10000);
         scale100mBtn.classList.toggle('active', ev.scale === 1e8);
         const minVal = ev.scale > 1 ? 1 : 5;
+        const maxVal = getMaxBaseMass(ev.scale);
         [massASlider, massBSlider, massCSlider].forEach(sl => {
           sl.min = String(minVal);
+          sl.max = String(maxVal);
         });
 
         state.massA = ev.m1;
@@ -2015,8 +2022,10 @@
         scale10kBtn.classList.toggle('active', scale === 10000);
         scale100mBtn.classList.toggle('active', scale === 1e8);
         const minVal = scale > 1 ? 1 : 5;
+        const maxVal = getMaxBaseMass(scale);
         [massASlider, massBSlider, massCSlider].forEach(sl => {
           sl.min = String(minVal);
+          sl.max = String(maxVal);
         });
         syncMassUI();
         if (state.records.length === 0) {
@@ -2048,9 +2057,14 @@
 
       function syncMassUI() {
         const minVal = state.massScale > 1 ? 1 : 5;
-        state.massA = Math.max(minVal, Math.min(300, Math.round(state.massA)));
-        state.massB = Math.max(minVal, Math.min(300, Math.round(state.massB)));
-        state.massC = Math.max(minVal, Math.min(300, Math.round(state.massC)));
+        const maxVal = getMaxBaseMass(state.massScale);
+        [massASlider, massBSlider, massCSlider].forEach(sl => {
+          sl.min = String(minVal);
+          sl.max = String(maxVal);
+        });
+        state.massA = Math.max(minVal, Math.min(maxVal, Math.round(state.massA)));
+        state.massB = Math.max(minVal, Math.min(maxVal, Math.round(state.massB)));
+        state.massC = Math.max(minVal, Math.min(maxVal, Math.round(state.massC)));
         massASlider.value = state.massA;
         massBSlider.value = state.massB;
         massCSlider.value = state.massC;
@@ -2155,20 +2169,21 @@
 
         let target = 'merged';
         const curScale = state.anim.mode === 'done' ? state.anim.scale : state.massScale;
+        const maxVal = getMaxBaseMass(curScale);
         if (state.anim.mode === 'idle') {
           const candidates = [];
-          if (state.massA < 300) candidates.push('A');
-          if (state.massB < 300) candidates.push('B');
-          if (state.bhCount === 3 && state.massC < 300) candidates.push('C');
+          if (state.massA < maxVal) candidates.push('A');
+          if (state.massB < maxVal) candidates.push('B');
+          if (state.bhCount === 3 && state.massC < maxVal) candidates.push('C');
           if (candidates.length === 0) {
-            setPopText(`🌟 黑洞已达 ${formatMass(300 * curScale)} ☀️ 上限！`);
+            setPopText(`🌟 黑洞已达 ${formatMass(maxVal * curScale)} ☀️ 上限！`);
             return;
           }
           target = candidates[state.feedToggle % candidates.length];
           state.feedToggle += 1;
         } else if (state.anim.mode === 'done') {
           const baseFm = state.anim.result ? state.anim.result.finalMass : (state.anim.massA + state.anim.massB) * curScale * 0.95;
-          if (baseFm + state.anim.mergedExtraMass >= 1200 * curScale) {
+          if (baseFm + state.anim.mergedExtraMass >= maxVal * 4 * curScale) {
             setPopText('🌟 合体黑洞已超大！调滑块试试新组合');
             return;
           }
@@ -2206,7 +2221,10 @@
         const recoilM1 = isTriple ? (res.midMass / sc) : state.massA;
         const recoilM2 = isTriple ? state.massC : state.massB;
         const recoilInfo = computeRecoil(recoilM1, recoilM2, state.highSpin);
+        const recDur = clampRecoilDuration(state.recoilDuration);
         res.recoilSpeedKms = recoilInfo.speedKms;
+        res.recoilDuration = recDur;
+        res.recoilDistanceKm = computeRecoilDistanceKm(recoilInfo.speedKms, recDur);
         res.isSuperkick = recoilInfo.isSuperkick;
         res.hasKick = recoilInfo.hasKick;
         res.highSpin = state.highSpin;
@@ -2243,7 +2261,8 @@
         state.anim.recoilHasKick = false;
         state.anim.recoilSuper = false;
         state.anim.recoilSpeedKms = recoilInfo.speedKms;
-        state.anim.recoilDuration = clampRecoilDuration(state.recoilDuration);
+        state.anim.recoilDuration = recDur;
+        state.anim.recoilDistanceKm = res.recoilDistanceKm;
         state.anim.recoilArcTimer = 0;
         state.anim.recoilArcs = [];
         state.anim.recoilTrail = [];
@@ -2264,13 +2283,18 @@
         valTnt.innerHTML = `${toScientificHTML(res.tntTons, 2)} <span style="font-size:0.72em;">吨</span>`;
 
         const spd = typeof res.recoilSpeedKms === 'number' ? res.recoilSpeedKms : 0;
+        const recDur = clampRecoilDuration(res.recoilDuration);
+        const recDist = typeof res.recoilDistanceKm === 'number'
+          ? res.recoilDistanceKm
+          : computeRecoilDistanceKm(spd, recDur);
+        const distText = formatDistanceKm(recDist);
         valRecoil.innerHTML = res.isSuperkick
           ? `⚡ ${spd} <span style="font-size:0.7em;">km/s</span>`
           : `${spd} <span style="font-size:0.7em;">km/s</span>`;
         subRecoil.textContent = res.isSuperkick
-          ? '超级反冲 · 超越银河系逃逸速度！'
+          ? `超级反冲 · ${recDur}秒 · 飞出 ${distText}`
           : spd > 0
-            ? '普通反冲 · 质量不对称踢飞'
+            ? `普通反冲 · ${recDur}秒 · 飞出 ${distText}`
             : '质量对称 · 稳稳留在原地';
 
         [cardLoss, cardEnergy, cardTnt, cardRecoil].forEach(c => {
@@ -2313,10 +2337,15 @@
           logBody.innerHTML = state.records
             .map((r, i) => {
               const spd = typeof r.recoilSpeedKms === 'number' ? r.recoilSpeedKms : 0;
+              const recDur = clampRecoilDuration(r.recoilDuration);
+              const recDist = typeof r.recoilDistanceKm === 'number'
+                ? r.recoilDistanceKm
+                : computeRecoilDistanceKm(spd, recDur);
+              const distSub = spd > 0 ? `<div style="font-size:0.72rem;color:#9eb5e6;margin-top:2px;">${recDur}秒 · ${formatDistanceKm(recDist, { compact: true })}</div>` : '';
               const recoilHtml = r.isSuperkick
-                ? `<span class="recoil-super">⚡ ${spd} km/s</span>`
+                ? `<span class="recoil-super">⚡ ${spd} km/s</span>${distSub}`
                 : spd > 0
-                  ? `<span class="recoil-normal">${spd} km/s</span>`
+                  ? `<span class="recoil-normal">${spd} km/s</span>${distSub}`
                   : `0 km/s`;
               const evTag = r.eventLabel ? `<span class="event-tag">🔭 ${r.eventLabel}</span>` : '';
               return `
@@ -3517,7 +3546,8 @@
               anim.recoilY = anim.recoilTargetY * ease;
               if (dt > 0) {
                 anim.recoilTrail.push({ x: cx + anim.recoilX, y: cy + anim.recoilY });
-                if (anim.recoilTrail.length > (anim.recoilSuper ? 36 : 26)) anim.recoilTrail.shift();
+                const maxTrail = Math.min(96, Math.round((anim.recoilSuper ? 36 : 26) * Math.max(1, recDur / 2)));
+                if (anim.recoilTrail.length > maxTrail) anim.recoilTrail.shift();
 
                 // Periodic jet arcs so longer recoil durations stay visually vibrant
                 anim.recoilArcTimer += dt;
@@ -3639,7 +3669,7 @@
             anim.flash = Math.max(0, anim.flash - dt * 1.6);
           }
 
-          // Recoil rocket wake trail
+          // Recoil rocket wake trail + dashed distance ruler
           if (anim.recoilTrail.length > 1) {
             if (anim.recoilSuper) {
               drawOrbitTrail(anim.recoilTrail, '#ff79c6');
@@ -3647,19 +3677,50 @@
             } else {
               drawOrbitTrail(anim.recoilTrail, '#52f0a8');
             }
-            // Origin ghost marker showing how far it was kicked
-            if (Math.hypot(anim.recoilX, anim.recoilY) > 16) {
+            // Origin ghost marker + dashed line & real-time/final recoil distance label
+            const dispPx = Math.hypot(anim.recoilX, anim.recoilY);
+            if (anim.recoilHasKick && dispPx > 12) {
               ctx.save();
-              ctx.strokeStyle = 'rgba(145, 186, 255, 0.38)';
+              ctx.strokeStyle = 'rgba(145, 186, 255, 0.45)';
               ctx.setLineDash([4, 4]);
               ctx.beginPath();
               ctx.arc(cx, cy, 10, 0, Math.PI * 2);
               ctx.stroke();
+
+              // Dashed line from origin to current BH center
+              ctx.strokeStyle = anim.recoilSuper ? 'rgba(255, 208, 89, 0.82)' : 'rgba(126, 247, 191, 0.78)';
+              ctx.lineWidth = 1.8;
+              ctx.setLineDash([5, 4]);
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(bhX, bhY);
+              ctx.stroke();
               ctx.setLineDash([]);
-              ctx.fillStyle = 'rgba(182, 208, 255, 0.72)';
+
+              ctx.fillStyle = 'rgba(182, 208, 255, 0.78)';
               ctx.font = 'bold 10px "PingFang SC", "Microsoft YaHei", sans-serif';
               ctx.textAlign = 'center';
               ctx.fillText('原合体点', cx, cy + 22);
+
+              // Distance annotation pill at midpoint
+              const curRecDur = clampRecoilDuration(anim.recoilDuration);
+              const curDistKm = anim.mode === 'recoil'
+                ? Math.round((anim.recoilSpeedKms || 0) * Math.min(curRecDur, anim.elapsed))
+                : (anim.recoilDistanceKm || computeRecoilDistanceKm(anim.recoilSpeedKms, curRecDur));
+              const distLbl = `${anim.recoilSuper ? '⚡' : '🚀'} ${formatDistanceKm(curDistKm, { compact: true })}`;
+              const midX = (cx + bhX) * 0.5;
+              const midY = (cy + bhY) * 0.5 + 22;
+              ctx.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+              const tw = ctx.measureText(distLbl).width;
+              ctx.fillStyle = 'rgba(8, 13, 36, 0.82)';
+              ctx.strokeStyle = anim.recoilSuper ? 'rgba(255, 208, 89, 0.8)' : 'rgba(82, 240, 168, 0.75)';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.roundRect(midX - tw / 2 - 8, midY - 11, tw + 16, 20, 10);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = anim.recoilSuper ? '#ffe896' : '#b8ffde';
+              ctx.fillText(distLbl, midX, midY + 3);
               ctx.restore();
             }
           }
@@ -3753,7 +3814,9 @@
           } else if (anim.mode === 'ringdown' && anim.elapsed > 1.85) {
             anim.mode = 'recoil';
             anim.elapsed = 0;
-            anim.recoilDuration = clampRecoilDuration(state.recoilDuration);
+            const recDurStart = clampRecoilDuration(state.recoilDuration);
+            anim.recoilDuration = recDurStart;
+            const visScale = getRecoilVisualScale(recDurStart);
             anim.recoilArcTimer = 0;
             anim.recoilTrail = [{ x: cx, y: cy }];
             const midBaseRec = anim.result ? anim.result.midMass / sc : pairTotal * 0.95;
@@ -3766,6 +3829,7 @@
             anim.recoilSuper = rec.isSuperkick;
             anim.recoilDir = dir;
             anim.recoilSpeedKms = rec.speedKms;
+            anim.recoilDistanceKm = computeRecoilDistanceKm(rec.speedKms, recDurStart);
 
             const mergedR = bhRadius(displayBaseFm);
             const maxSafeX = Math.max(36, w * 0.5 - mergedR - 24);
@@ -3773,7 +3837,8 @@
 
             if (rec.isSuperkick) {
               const speedFrac = Math.min(1, Math.max(0, (rec.speedKms - 2000) / 3000));
-              const kickMag = Math.min(maxSafeX, maxSafeX * (0.72 + 0.26 * speedFrac));
+              const baseKickMag = Math.min(maxSafeX, maxSafeX * (0.76 + 0.24 * speedFrac));
+              const kickMag = Math.min(maxSafeX, baseKickMag * visScale);
               anim.recoilTargetX = dir * kickMag;
               anim.recoilTargetY = -Math.min(maxSafeY, kickMag * 0.18);
               anim.shake = 10;
@@ -3791,9 +3856,10 @@
                   color: jetColors[k % jetColors.length]
                 });
               }
-              setPopText(`⚡ 超级反冲！约 ${anim.recoilSpeedKms} km/s（冲出星系！）`);
+              setPopText(`⚡ 超级反冲！${anim.recoilSpeedKms} km/s · ${recDurStart}秒飞出 ${formatDistanceKm(anim.recoilDistanceKm, { compact: true })}`);
             } else if (rec.hasKick) {
-              const kickMag = Math.min(maxSafeX * 0.74, 48 + rec.asym * w * 0.24);
+              const baseKickMag = Math.min(maxSafeX * 0.92, 52 + rec.asym * w * 0.34);
+              const kickMag = Math.min(maxSafeX, baseKickMag * visScale);
               anim.recoilTargetX = dir * kickMag;
               anim.recoilTargetY = -Math.min(maxSafeY, kickMag * 0.14);
               const jetAngle = dir > 0 ? Math.PI : 0;
@@ -3808,7 +3874,7 @@
                   color: k % 2 === 0 ? '#52f0a8' : '#ffd059'
                 });
               }
-              setPopText(`🚀 反冲踢飞！约 ${anim.recoilSpeedKms} km/s`);
+              setPopText(`🚀 反冲踢飞！${anim.recoilSpeedKms} km/s · ${recDurStart}秒飞出 ${formatDistanceKm(anim.recoilDistanceKm, { compact: true })}`);
             } else {
               anim.recoilTargetX = 0;
               anim.recoilTargetY = 0;
@@ -3888,18 +3954,19 @@
             }
 
             const addText = formatMass(fs.actualMass || fs.mass * sc);
+            const maxVal = getMaxBaseMass(state.massScale);
             if (fs.target === 'A' && anim.mode === 'idle') {
-              state.massA = Math.min(300, state.massA + fs.mass);
+              state.massA = Math.min(maxVal, state.massA + fs.mass);
               anim.eatPulseA = 1;
               syncMassUI();
               anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 大橘 +${addText}☀️`, color: '#ffd059', life: 1 });
             } else if (fs.target === 'B' && anim.mode === 'idle') {
-              state.massB = Math.min(300, state.massB + fs.mass);
+              state.massB = Math.min(maxVal, state.massB + fs.mass);
               anim.eatPulseB = 1;
               syncMassUI();
               anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 小蓝 +${addText}☀️`, color: '#8af1ff', life: 1 });
             } else if (fs.target === 'C' && anim.mode === 'idle') {
-              state.massC = Math.min(300, state.massC + fs.mass);
+              state.massC = Math.min(maxVal, state.massC + fs.mass);
               anim.eatPulseC = 1;
               syncMassUI();
               anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 小绿 +${addText}☀️`, color: '#6ef7b8', life: 1 });

@@ -171,16 +171,22 @@ test('精简冗余元素防回归（无 #modeHint、无常驻重置按钮、猜�
     assert.ok(content.includes('getLogChartScale'), `${label} 应接入对数刻度图`);
     assert.ok(content.includes('buildRecordsCSV'), `${label} 应接入 CSV 导出`);
     assert.ok(content.includes('clampRecoilDuration'), `${label} 应接入 1–10 秒反冲时长`);
+    assert.ok(content.includes('getMaxBaseMass'), `${label} 应接入 getMaxBaseMass 动态上限`);
   }
+
+  assert.ok(mobile.includes('data-event="TON618"'), 'mobile.html 应包含 TON 618 按钮');
+  assert.ok(mobile.includes('data-event="PhoenixA"'), 'mobile.html 应包含凤凰座 A 按钮');
 
   assert.strictEqual(mpWxml.includes('btn-reset'), false, 'lab.wxml 不应保留常驻 .btn-reset');
   assert.strictEqual(mpWxss.includes('.btn-reset'), false, 'lab.wxss 不应保留 .btn-reset 样式');
+  assert.ok(mpWxml.includes('max="{{maxMass}}"'), 'lab.wxml 滑块应绑定动态上限 maxMass');
   assert.ok(mpWxml.includes('guess-card'), '小程序顶部猜想栏应常驻保留');
   assert.ok(desktop.includes('guess-row'), '桌面版顶部猜想栏应常驻保留');
   assert.ok(mobile.includes('guess-card'), '移动版顶部猜想栏应常驻保留');
 
   const mpJs = readText('miniprogram/pages/lab/lab.js');
   assert.ok(mpJs.includes('REAL_EVENTS'), '小程序应接入 REAL_EVENTS');
+  assert.ok(mpJs.includes('getMaxBaseMass'), '小程序应接入 getMaxBaseMass');
   assert.ok(mpJs.includes('getLogChartScale'), '小程序应接入 getLogChartScale');
   assert.ok(mpJs.includes('buildRecordsCSV'), '小程序应接入 buildRecordsCSV');
   assert.ok(mpJs.includes('clampRecoilDuration'), '小程序应接入 clampRecoilDuration');
@@ -374,16 +380,21 @@ test('图表空态与动态指数（getEmptyChartExp / getChartScale）', () => 
   assert.deepStrictEqual(physics.getChartScale([yi], 1e8), { exp: 10, divisor: 1e10 });
 });
 
-test('REAL_EVENTS：4 个真实天文事件 presets 与滑块区间校验', () => {
+test('getMaxBaseMass 与 REAL_EVENTS：6 个真实天文事件 presets 与滑块区间校验', () => {
+  assert.strictEqual(physics.getMaxBaseMass(1), 300);
+  assert.strictEqual(physics.getMaxBaseMass(10000), 300);
+  assert.strictEqual(physics.getMaxBaseMass(1e8), 600);
+
   assert.ok(Array.isArray(physics.REAL_EVENTS), 'REAL_EVENTS 应为数组');
-  assert.strictEqual(physics.REAL_EVENTS.length, 4, '应包含 4 个真实案例');
+  assert.strictEqual(physics.REAL_EVENTS.length, 6, '应包含 6 个真实案例');
   const names = physics.REAL_EVENTS.map(e => e.name);
-  assert.deepStrictEqual(names, ['GW150914', 'GW190521', '人马座 A*', 'M87*']);
+  assert.deepStrictEqual(names, ['GW150914', 'GW190521', '人马座 A*', 'M87*', 'TON 618', '凤凰座 A']);
 
   for (const ev of physics.REAL_EVENTS) {
     const minM = ev.scale > 1 ? 1 : 5;
-    assert.ok(ev.m1 >= minM && ev.m1 <= 300, `${ev.name} m1 应在滑块范围内`);
-    assert.ok(ev.m2 >= minM && ev.m2 <= 300, `${ev.name} m2 应在滑块范围内`);
+    const maxM = physics.getMaxBaseMass(ev.scale);
+    assert.ok(ev.m1 >= minM && ev.m1 <= maxM, `${ev.name} m1 应在滑块范围内 [${minM}, ${maxM}]`);
+    assert.ok(ev.m2 >= minM && ev.m2 <= maxM, `${ev.name} m2 应在滑块范围内 [${minM}, ${maxM}]`);
     assert.ok(typeof ev.desc === 'string' && ev.desc.length > 0, `${ev.name} 应含科普简介`);
   }
 
@@ -394,6 +405,20 @@ test('REAL_EVENTS：4 个真实天文事件 presets 与滑块区间校验', () =
   const m87 = physics.REAL_EVENTS.find(e => e.name === 'M87*');
   const m87Res = physics.computeMerger(m87.m1 * m87.scale, m87.m2 * m87.scale);
   assert.strictEqual(m87Res.finalMassText, '64.6亿');
+
+  const ton618 = physics.REAL_EVENTS.find(e => e.id === 'TON618');
+  assert.strictEqual(ton618.m1, 350);
+  assert.strictEqual(ton618.m2, 345);
+  assert.strictEqual(ton618.scale, 1e8);
+  const tonRes = physics.computeMerger(ton618.m1 * ton618.scale, ton618.m2 * ton618.scale);
+  assert.strictEqual(tonRes.finalMassText, '660.25亿');
+
+  const phoenixA = physics.REAL_EVENTS.find(e => e.id === 'PhoenixA');
+  assert.strictEqual(phoenixA.m1, 530);
+  assert.strictEqual(phoenixA.m2, 525);
+  assert.strictEqual(phoenixA.scale, 1e8);
+  const phxRes = physics.computeMerger(phoenixA.m1 * phoenixA.scale, phoenixA.m2 * phoenixA.scale);
+  assert.strictEqual(phxRes.finalMassText, '1002.25亿');
 });
 
 test('RECOIL_DURATION_* 与 clampRecoilDuration（严格限定 1–10 秒）', () => {
@@ -411,6 +436,38 @@ test('RECOIL_DURATION_* 与 clampRecoilDuration（严格限定 1–10 秒）', (
   assert.strictEqual(physics.clampRecoilDuration(undefined), 2);
   assert.strictEqual(physics.clampRecoilDuration(null), 2);
   assert.strictEqual(physics.clampRecoilDuration('7'), 7);
+});
+
+test('computeRecoilDistanceKm / formatDistanceKm / getRecoilVisualScale（时间越长路程越远）', () => {
+  assert.strictEqual(physics.computeRecoilDistanceKm(0, 5), 0);
+  assert.strictEqual(physics.computeRecoilDistanceKm(-10, 5), 0);
+  assert.strictEqual(physics.computeRecoilDistanceKm(4950, 1), 4950);
+  assert.strictEqual(physics.computeRecoilDistanceKm(4950, 2), 9900);
+  assert.strictEqual(physics.computeRecoilDistanceKm(4950, 10), 49500);
+  assert.strictEqual(physics.computeRecoilDistanceKm(4950, 99), 49500);
+  assert.strictEqual(physics.computeRecoilDistanceKm(4950, 0), 4950);
+
+  assert.strictEqual(physics.formatDistanceKm(0), '0 千米');
+  assert.strictEqual(physics.formatDistanceKm(4950), '4950 千米');
+  assert.strictEqual(physics.formatDistanceKm(49500), '4.95万 千米');
+  assert.strictEqual(physics.formatDistanceKm(49500, { compact: true }), '4.95万 km');
+  assert.strictEqual(physics.formatDistanceKm(1.2e8), '1.2亿 千米');
+
+  assert.ok(Math.abs(physics.getRecoilVisualScale(1) - 0.25) < 1e-9);
+  assert.ok(Math.abs(physics.getRecoilVisualScale(10) - 1.0) < 1e-9);
+  assert.strictEqual(physics.getRecoilVisualScale(0), physics.getRecoilVisualScale(1));
+  assert.strictEqual(physics.getRecoilVisualScale(99), physics.getRecoilVisualScale(10));
+
+  for (let sec = 2; sec <= 10; sec++) {
+    assert.ok(
+      physics.getRecoilVisualScale(sec) > physics.getRecoilVisualScale(sec - 1),
+      `getRecoilVisualScale(${sec}) 应严格大于 getRecoilVisualScale(${sec - 1})`
+    );
+    assert.ok(
+      physics.computeRecoilDistanceKm(1000, sec) > physics.computeRecoilDistanceKm(1000, sec - 1),
+      `computeRecoilDistanceKm(1000, ${sec}) 应严格大于 (${sec - 1})`
+    );
+  }
 });
 
 test('getMassScaleTier / getMassScaleTierLabel 与 getLogChartScale', () => {
@@ -463,6 +520,8 @@ test('buildRecordsCSV：带 UTF-8 BOM、反冲速度与超新星换算列', () =
 
   const r2 = physics.computeMerger(10, 10);
   r2.recoilSpeedKms = 4950;
+  r2.recoilDuration = 10;
+  r2.recoilDistanceKm = 49500;
   r2.isSuperkick = true;
   r2.massScale = 1;
   r2.eventLabel = '';
@@ -470,9 +529,12 @@ test('buildRecordsCSV：带 UTF-8 BOM、反冲速度与超新星换算列', () =
   const csvBom = physics.buildRecordsCSV([r1, r2]);
   assert.strictEqual(csvBom.charCodeAt(0), 0xFEFF, '默认应包含 UTF-8 BOM');
   assert.ok(csvBom.includes('反冲速度'), 'CSV 表头应包含反冲速度列');
+  assert.ok(csvBom.includes('反冲时长(秒)'), 'CSV 表头应包含反冲时长列');
+  assert.ok(csvBom.includes('反冲路程(千米)'), 'CSV 表头应包含反冲路程列');
   assert.ok(csvBom.includes('超新星'), 'CSV 表头应包含超新星换算列');
   assert.ok(csvBom.includes('GW150914'), 'CSV 应保留真实案例标签');
   assert.ok(csvBom.includes('4950'), 'CSV 应包含反冲速度数值');
+  assert.ok(csvBom.includes('49500'), 'CSV 应包含反冲路程数值');
 
   const csvNoBom = physics.buildRecordsCSV([r1], { bom: false });
   assert.notStrictEqual(csvNoBom.charCodeAt(0), 0xFEFF, 'bom: false 时不应含 BOM');

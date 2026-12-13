@@ -26,6 +26,26 @@
     return Math.max(RECOIL_DURATION_MIN, Math.min(RECOIL_DURATION_MAX, n));
   }
 
+  function computeRecoilDistanceKm(speedKms, durationSec) {
+    const v = Number(speedKms);
+    if (!Number.isFinite(v) || v <= 0) return 0;
+    return Math.round(v * clampRecoilDuration(durationSec));
+  }
+
+  function formatDistanceKm(km, options) {
+    const unit = options && options.compact ? 'km' : '千米';
+    const val = Number(km);
+    if (!Number.isFinite(val) || val <= 0) return `0 ${unit}`;
+    if (val >= 1e8) return `${cleanNumber(val / 1e8)}亿 ${unit}`;
+    if (val >= 1e4) return `${cleanNumber(val / 1e4)}万 ${unit}`;
+    return `${cleanNumber(val)} ${unit}`;
+  }
+
+  function getRecoilVisualScale(durationSec) {
+    const d = clampRecoilDuration(durationSec);
+    return 0.25 + 0.75 * ((d - RECOIL_DURATION_MIN) / (RECOIL_DURATION_MAX - RECOIL_DURATION_MIN));
+  }
+
   const SUPERSCRIPT_MAP = {
     '0': '⁰',
     '1': '¹',
@@ -72,8 +92,28 @@
       m2: 33,
       scale: 1e8,
       desc: '35亿 + 33亿 ☀️ 合体后剩 64.6亿 ☀️，接近人类首张黑洞照片 M87*（约 65 亿 ☀️）！'
+    },
+    {
+      id: 'TON618',
+      name: 'TON 618',
+      m1: 350,
+      m2: 345,
+      scale: 1e8,
+      desc: '350亿 + 345亿 ☀️ 合体后剩 660.25亿 ☀️，接近猎犬座类星体中心巨兽 TON 618（约 660 亿 ☀️）！'
+    },
+    {
+      id: 'PhoenixA',
+      name: '凤凰座 A',
+      m1: 530,
+      m2: 525,
+      scale: 1e8,
+      desc: '530亿 + 525亿 ☀️ 合体后剩 1002.25亿 ☀️，接近凤凰座星系团中心黑洞凤凰座 A（约 1000 亿 ☀️），是目前已知最重的黑洞之一！'
     }
   ];
+
+  function getMaxBaseMass(massScale) {
+    return Number(massScale) >= 1e8 ? 600 : 300;
+  }
 
   function toSuperscript(num) {
     return String(num)
@@ -271,6 +311,8 @@
       '释放能量(foe)',
       'TNT当量(吨)',
       '反冲速度(km/s)',
+      '反冲时长(秒)',
+      '反冲路程(千米)',
       '反冲类型',
       '超新星换算',
       '太阳一生换算'
@@ -286,6 +328,10 @@
       const tSci = toScientificParts(r.tntTons, 2);
       const eq = computeCosmicEquivalents(r.energyFoe, r.energyJ);
       const recoilKms = typeof r.recoilSpeedKms === 'number' ? r.recoilSpeedKms : 0;
+      const recoilDur = clampRecoilDuration(r.recoilDuration);
+      const recoilDistKm = typeof r.recoilDistanceKm === 'number'
+        ? r.recoilDistanceKm
+        : computeRecoilDistanceKm(recoilKms, recoilDur);
       const recoilType = r.isSuperkick
         ? '超级反冲(高速自旋)'
         : recoilKms > 0
@@ -302,6 +348,8 @@
         eSci.exp ? `${eSci.mantissa}×10^${eSci.exp}` : eSci.mantissa,
         tSci.exp ? `${tSci.mantissa}×10^${tSci.exp}` : tSci.mantissa,
         recoilKms,
+        recoilDur,
+        recoilDistKm,
         recoilType,
         eq.supernovaeText,
         eq.solarLifetimesText
@@ -424,7 +472,11 @@
     RECOIL_DURATION_MAX,
     RECOIL_DURATION_DEFAULT,
     clampRecoilDuration,
+    computeRecoilDistanceKm,
+    formatDistanceKm,
+    getRecoilVisualScale,
     REAL_EVENTS,
+    getMaxBaseMass,
     toSuperscript,
     cleanNumber,
     formatMass,

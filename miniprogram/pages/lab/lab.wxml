@@ -170,14 +170,16 @@
 
         <view class="real-events-row">
           <text class="real-events-tag">🔭 真实案例</text>
-          <view
-            wx:for="{{realEvents}}"
-            wx:key="id"
-            class="ev-btn {{activeEventId === item.id ? 'active' : ''}} {{busy ? 'disabled' : ''}}"
-            data-id="{{item.id}}"
-            bindtap="pickRealEvent"
-          >
-            {{item.name}}
+          <view class="real-events-grid">
+            <view
+              wx:for="{{realEvents}}"
+              wx:key="id"
+              class="ev-btn {{activeEventId === item.id ? 'active' : ''}} {{busy ? 'disabled' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="pickRealEvent"
+            >
+              {{item.name}}
+            </view>
           </view>
         </view>
 
@@ -199,7 +201,7 @@
             <slider
               class="mass-slider"
               min="{{minMass}}"
-              max="300"
+              max="{{maxMass}}"
               step="1"
               value="{{massA}}"
               disabled="{{busy}}"
@@ -226,7 +228,7 @@
             <slider
               class="mass-slider"
               min="{{minMass}}"
-              max="300"
+              max="{{maxMass}}"
               step="1"
               value="{{massB}}"
               disabled="{{busy}}"
@@ -254,7 +256,7 @@
           <slider
             class="mass-slider"
             min="{{minMass}}"
-            max="300"
+            max="{{maxMass}}"
             step="1"
             value="{{massC}}"
             disabled="{{busy}}"
@@ -372,7 +374,7 @@
               </view>
               <view class="rec-col">
                 <text class="rec-lbl">反冲速度</text>
-                <text class="rec-val {{item.isSuperkick ? 'val-superkick' : ''}}">{{item.recoilDisplay}}</text>
+                <text class="rec-val {{item.isSuperkick ? 'val-superkick' : ''}}">{{item.recoilRecordText || item.recoilDisplay}}</text>
               </view>
             </view>
           </view>
