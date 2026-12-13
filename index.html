@@ -963,7 +963,7 @@
         <div class="stat-card" id="cardEnergy">
           <div class="stat-label">⚡ 释放总能量（E = mc<sup>2</sup>）</div>
           <div class="stat-val cyan" id="valEnergy">—</div>
-          <div class="stat-sub">单位：容焦 (RJ，1 RJ = 10<sup>27</sup> J)</div>
+          <div class="stat-sub">单位：foe（1 foe = 10<sup>44</sup> J）</div>
         </div>
         <div class="stat-card" id="cardTnt">
           <div class="stat-label">💣 相当于 TNT 炸药</div>
@@ -986,7 +986,7 @@
         <div class="chart-panel">
           <div class="chart-caption">
             <span>柱子越高，能量越强！</span>
-            <span id="chartUnit">× 10<sup>20</sup> 容焦</span>
+            <span id="chartUnit">× 10<sup>3</sup> foe</span>
           </div>
           <canvas id="chartCanvas" aria-label="释放能量对比柱状图"></canvas>
         </div>
@@ -998,7 +998,7 @@
                 <th>次数</th>
                 <th>黑洞组合</th>
                 <th>损失质量</th>
-                <th>释放能量 (容焦)</th>
+                <th>释放能量 (foe)</th>
                 <th>TNT 当量 (吨)</th>
               </tr>
             </thead>
@@ -1036,7 +1036,7 @@
         <li><strong>🚀 反冲阶段（Recoil / Kick）：</strong>当合并的两个黑洞质量不相等（或三黑洞连环合并）时，引力波会朝一侧辐射得更强，像火箭喷气一样把新黑洞朝反方向“踢飞”！质量相等时引力波均匀散开，几乎留在原地。</li>
         <li><strong>🌌 万级模式（×1万 太阳质量）：</strong>切换到万级后，黑洞质量自动扩大 1 万倍（如 10 万 ☀️，接近星系中心大质量黑洞），释放能量也暴增 1 万倍，而舞台上黑洞的视觉大小保持不变，方便清晰观察对比！</li>
         <li><strong>动画说明：</strong>可爱的黑洞眼睛、爆炸火花和波纹都是为了好玩好懂画出来的示意效果，不是真实引力波波形。</li>
-        <li><strong>科学常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> 千克；光速 c = 299,792,458 米/秒；1 容焦 (RJ) = 10<sup>27</sup> 焦耳；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
+        <li><strong>科学常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> 千克；光速 c = 299,792,458 米/秒；1 foe = 10<sup>44</sup> 焦耳（10<sup>51</sup> 尔格，约一次超新星爆发能量）；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
       </ul>
     </div>
   </div>
@@ -1046,7 +1046,7 @@
       const SOLAR_MASS_KG = 1.989e30;
       const C = 299792458;
       const C2 = C * C;
-      const RONNAJOULE_J = 1e27;
+      const FOE_J = 1e44;
       const TNT_J = 4.184e9;
       const LOSS_RATIO = 0.05;
 
@@ -1202,7 +1202,7 @@
         }
         const lossKg = loss * SOLAR_MASS_KG;
         const energyJ = lossKg * C2;
-        const energyRJ = energyJ / RONNAJOULE_J;
+        const energyFoe = energyJ / FOE_J;
         const tntTons = energyJ / TNT_J;
         let rank = '✨ 宇宙烟花级';
         if (total >= 10000) rank = '🌌 宇宙巨兽级';
@@ -1223,7 +1223,7 @@
           loss,
           lossKg,
           energyJ,
-          energyRJ,
+          energyFoe,
           tntTons,
           rank
         };
@@ -1682,7 +1682,7 @@
         subLoss.textContent = res.isTriple
           ? `第1步损 ${formatMass(res.loss1)} + 第2步损 ${formatMass(res.loss2)} → 终剩 ${formatMass(res.finalMass)} ☀️`
           : `总质量 ${formatMass(res.total)} → 合并后剩 ${formatMass(res.finalMass)} 个太阳`;
-        valEnergy.innerHTML = `${sciHTML(res.energyRJ, 2)} <span style="font-size:0.72em;">容焦</span>`;
+        valEnergy.innerHTML = `${sciHTML(res.energyFoe, 2)} <span style="font-size:0.72em;">foe</span>`;
         valTnt.innerHTML = `${sciHTML(res.tntTons, 2)} <span style="font-size:0.72em;">吨</span>`;
 
         [cardLoss, cardEnergy, cardTnt].forEach(c => {
@@ -1725,7 +1725,7 @@
                 <td>#${i + 1}</td>
                 <td><strong>${r.isTriple ? `${formatMass(r.m1)} + ${formatMass(r.m2)} + ${formatMass(r.m3)}` : `${formatMass(r.m1)} + ${formatMass(r.m2)}`}</strong> ☀️</td>
                 <td>${formatMass(r.loss)} ☀️</td>
-                <td>${sciHTML(r.energyRJ, 2)}</td>
+                <td>${sciHTML(r.energyFoe, 2)}</td>
                 <td>${sciHTML(r.tntTons, 2)}</td>
               </tr>`)
             .join('');
@@ -1797,7 +1797,7 @@
         chartCtx.clearRect(0, 0, w, h);
 
         if (state.records.length === 0) {
-          chartUnit.innerHTML = state.massScale === 10000 ? '× 10<sup>24</sup> 容焦' : '× 10<sup>20</sup> 容焦';
+          chartUnit.innerHTML = state.massScale === 10000 ? '× 10<sup>7</sup> foe' : '× 10<sup>3</sup> foe';
           chartCtx.fillStyle = '#9bb5e6';
           chartCtx.font = 'bold 13px "PingFang SC", "Microsoft YaHei", sans-serif';
           chartCtx.textAlign = 'center';
@@ -1809,12 +1809,12 @@
         }
 
         const shown = state.records.slice(-6);
-        const maxEnergy = Math.max(...shown.map(r => r.energyRJ), 1e20);
-        const chartExp = maxEnergy >= 1e23 ? Math.floor(Math.log10(maxEnergy)) - 1 : 20;
+        const maxEnergy = Math.max(...shown.map(r => r.energyFoe), 1e3);
+        const chartExp = maxEnergy >= 1e6 ? Math.floor(Math.log10(maxEnergy)) - 1 : 3;
         const chartDiv = Math.pow(10, chartExp);
-        chartUnit.innerHTML = `× 10<sup>${chartExp}</sup> 容焦`;
+        chartUnit.innerHTML = `× 10<sup>${chartExp}</sup> foe`;
 
-        const vals = shown.map(r => r.energyRJ / chartDiv);
+        const vals = shown.map(r => r.energyFoe / chartDiv);
         const maxVal = Math.max(...vals, 1) * 1.22;
 
         const padL = 38, padR = 12, padT = 26, padB = 38;
@@ -1847,7 +1847,7 @@
         const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
 
         shown.forEach((rec, i) => {
-          const val = rec.energyRJ / chartDiv;
+          const val = rec.energyFoe / chartDiv;
           const barH = Math.max(8, (val / maxVal) * plotH);
           const x = startX + i * (barW + gap);
           const y = padT + plotH - barH;

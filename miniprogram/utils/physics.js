@@ -1,7 +1,7 @@
 const SOLAR_MASS_KG = 1.989e30;
 const SPEED_OF_LIGHT = 299792458;
 const C2 = SPEED_OF_LIGHT * SPEED_OF_LIGHT;
-const RONNAJOULE_J = 1e27;
+const FOE_J = 1e44;
 const TNT_JOULES_PER_TON = 4.184e9;
 const MASS_LOSS_RATIO = 0.05;
 
@@ -58,7 +58,7 @@ function computeMerger(m1, m2, m3) {
 
   const lossKg = loss * SOLAR_MASS_KG;
   const energyJ = lossKg * C2;
-  const energyRJ = energyJ / RONNAJOULE_J;
+  const energyFoe = energyJ / FOE_J;
   const tntTons = energyJ / TNT_JOULES_PER_TON;
 
   let rank = '✨ 宇宙烟花级';
@@ -67,7 +67,7 @@ function computeMerger(m1, m2, m3) {
   else if (total >= 60) rank = '🔥 超新星风暴级';
   else if (total >= 40) rank = '⚡ 超级爆发级';
 
-  const energySci = toScientificParts(energyRJ, 2);
+  const energySci = toScientificParts(energyFoe, 2);
   const tntSci = toScientificParts(tntTons, 2);
 
   return {
@@ -91,10 +91,10 @@ function computeMerger(m1, m2, m3) {
     lossText: formatMass(loss),
     lossKg,
     energyJ,
-    energyRJ,
+    energyFoe,
     energyMantissa: energySci.mantissa,
     energyExp: energySci.exp,
-    energyUnit20: energyRJ / 1e20,
+    energyUnit3: energyFoe / 1e3,
     tntTons,
     tntMantissa: tntSci.mantissa,
     tntExp: tntSci.exp,
@@ -105,7 +105,7 @@ function computeMerger(m1, m2, m3) {
 module.exports = {
   SOLAR_MASS_KG,
   SPEED_OF_LIGHT,
-  RONNAJOULE_J,
+  FOE_J,
   TNT_JOULES_PER_TON,
   MASS_LOSS_RATIO,
   cleanNumber,
