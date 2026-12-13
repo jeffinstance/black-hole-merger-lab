@@ -351,6 +351,11 @@
   color: #061028;
 }
 
+.mode-btn.scale-btn.active {
+  background: linear-gradient(135deg, #ffd059, #c98bff);
+  color: #160c28;
+}
+
 .mass-pair {
   display: flex;
   gap: 8px;

@@ -323,6 +323,12 @@
       box-shadow: 0 3px 10px rgba(92, 232, 255, 0.35);
     }
 
+    .mode-btn.scale-btn.active {
+      background: linear-gradient(135deg, #ffd059, #c98bff);
+      color: #160c28;
+      box-shadow: 0 3px 10px rgba(201, 139, 255, 0.4);
+    }
+
     .mode-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
@@ -878,11 +884,15 @@
         <div class="stage-tiny-note">动画为科普示意 · 损失比例固定 5%</div>
       </div>
 
-      <!-- Black Hole Count Mode Switch -->
+      <!-- Black Hole Count & Mass Scale Mode Switch -->
       <div class="mode-switch-row">
         <div class="mode-switch" role="group" aria-label="黑洞数量模式">
           <button id="mode2Btn" class="mode-btn active" type="button">🟠🔵 2 个黑洞</button>
           <button id="mode3Btn" class="mode-btn" type="button">🟠🔵🟢 3 个黑洞（连环合并）</button>
+        </div>
+        <div class="mode-switch" role="group" aria-label="质量量级模式">
+          <button id="scale1Btn" class="mode-btn scale-btn active" type="button">☀️ 常规 (5–300)</button>
+          <button id="scale10kBtn" class="mode-btn scale-btn" type="button">🌌 万级 (×1万)</button>
         </div>
         <span id="modeHint" class="mode-hint">经典双黑洞探究模式</span>
       </div>
@@ -976,7 +986,7 @@
         <div class="chart-panel">
           <div class="chart-caption">
             <span>柱子越高，能量越强！</span>
-            <span>× 10<sup>47</sup> 焦耳</span>
+            <span id="chartUnit">× 10<sup>47</sup> 焦耳</span>
           </div>
           <canvas id="chartCanvas" aria-label="释放能量对比柱状图"></canvas>
         </div>
@@ -1024,6 +1034,7 @@
         <li><strong>☀️ 黑洞吞恒星：</strong>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞的质量变大！点击「投喂恒星」即可观察黑洞吃掉恒星增加 5 个太阳质量。</li>
         <li><strong>🔔 振铃阶段（Ringdown）：</strong>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复成光滑的球形！</li>
         <li><strong>🚀 反冲阶段（Recoil / Kick）：</strong>当合并的两个黑洞质量不相等（或三黑洞连环合并）时，引力波会朝一侧辐射得更强，像火箭喷气一样把新黑洞朝反方向“踢飞”！质量相等时引力波均匀散开，几乎留在原地。</li>
+        <li><strong>🌌 万级模式（×1万 太阳质量）：</strong>切换到万级后，黑洞质量自动扩大 1 万倍（如 10 万 ☀️，接近星系中心大质量黑洞），释放能量也暴增 1 万倍，而舞台上黑洞的视觉大小保持不变，方便清晰观察对比！</li>
         <li><strong>动画说明：</strong>可爱的黑洞眼睛、爆炸火花和波纹都是为了好玩好懂画出来的示意效果，不是真实引力波波形。</li>
         <li><strong>科学常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> 千克；光速 c = 299,792,458 米/秒；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
       </ul>
@@ -1040,6 +1051,7 @@
 
       const state = {
         bhCount: 2, // 2 | 3
+        massScale: 1, // 1 | 10000
         guess: null, // 'larger' | 'smaller' | 'same'
         massA: 10,
         massB: 10,
@@ -1052,6 +1064,7 @@
         anim: {
           mode: 'idle', // 'idle' | 'spin' | 'boom1' | 'spin2' | 'boom' | 'ringdown' | 'recoil' | 'done'
           isTriple: false,
+          scale: 1,
           elapsed: 0,
           angle: 0.4,
           angleC: 0.2,
@@ -1102,9 +1115,12 @@
 
       const mode2Btn = document.getElementById('mode2Btn');
       const mode3Btn = document.getElementById('mode3Btn');
+      const scale1Btn = document.getElementById('scale1Btn');
+      const scale10kBtn = document.getElementById('scale10kBtn');
       const modeHint = document.getElementById('modeHint');
       const controlsGrid = document.getElementById('controlsGrid');
       const bhControlC = document.getElementById('bhControlC');
+      const chartUnit = document.getElementById('chartUnit');
 
       const massASlider = document.getElementById('massASlider');
       const massBSlider = document.getElementById('massBSlider');
@@ -1149,6 +1165,11 @@
         return Number.isInteger(n) ? String(n) : Number(n.toFixed(2)).toString();
       }
 
+      function formatMass(m) {
+        if (m >= 10000) return `${cleanNum(m / 10000)}万`;
+        return cleanNum(m);
+      }
+
       function sciHTML(val, digits = 2) {
         if (!Number.isFinite(val) || val === 0) return '0';
         const exp = Math.floor(Math.log10(Math.abs(val)));
@@ -1182,7 +1203,8 @@
         const energyJ = lossKg * C2;
         const tntTons = energyJ / TNT_J;
         let rank = '✨ 宇宙烟花级';
-        if (total >= 120) rank = '👑 超级星系震撼级';
+        if (total >= 10000) rank = '🌌 宇宙巨兽级';
+        else if (total >= 120) rank = '👑 超级星系震撼级';
         else if (total >= 60) rank = '🔥 超新星风暴级';
         else if (total >= 40) rank = '⚡ 超级能量爆发级';
         return {
@@ -1190,7 +1212,7 @@
           m2,
           m3: isTriple ? m3 : null,
           isTriple,
-          comboText: isTriple ? `${m1}+${m2}+${m3}` : `${m1}+${m2}`,
+          comboText: isTriple ? `${formatMass(m1)}+${formatMass(m2)}+${formatMass(m3)}` : `${formatMass(m1)}+${formatMass(m2)}`,
           total,
           midMass,
           loss1,
@@ -1389,11 +1411,23 @@
       }
 
       function setDisabled(disabled, label) {
-        [massASlider, massBSlider, massCSlider, minusA, plusA, minusB, plusB, minusC, plusC, mergeBtn, feedStarBtn, mode2Btn, mode3Btn].forEach(el => {
+        [massASlider, massBSlider, massCSlider, minusA, plusA, minusB, plusB, minusC, plusC, mergeBtn, feedStarBtn, mode2Btn, mode3Btn, scale1Btn, scale10kBtn].forEach(el => {
           el.disabled = disabled;
         });
         missionBtns.forEach(b => (b.disabled = disabled));
         mergeBtn.textContent = disabled ? (label || '🌀 旋进合并中...') : (state.bhCount === 3 ? '💥 开始连环合并！' : '💥 开始合并！');
+      }
+
+      function updateModeHint() {
+        if (state.massScale === 10000) {
+          modeHint.textContent = state.bhCount === 3
+            ? '万级三黑洞：质量 ×1万，黑洞视觉大小不变'
+            : '万级模式：质量 ×1万，黑洞视觉大小保持不变';
+        } else {
+          modeHint.textContent = state.bhCount === 3
+            ? '连环合并：大橘+小蓝先合体，再与小绿二次合并！'
+            : '经典双黑洞探究模式';
+        }
       }
 
       function setMode(count) {
@@ -1403,30 +1437,53 @@
         mode3Btn.classList.toggle('active', count === 3);
         controlsGrid.classList.toggle('triple', count === 3);
         bhControlC.classList.toggle('hidden', count !== 3);
-        modeHint.textContent = count === 3 ? '连环合并：大橘+小蓝先合体，再与小绿二次合并！' : '经典双黑洞探究模式';
+        updateModeHint();
         syncMassUI();
         resetStage();
       }
 
+      function setScale(scale) {
+        if (isBusy() || state.massScale === scale) return;
+        state.massScale = scale;
+        scale1Btn.classList.toggle('active', scale === 1);
+        scale10kBtn.classList.toggle('active', scale === 10000);
+        const minVal = scale === 10000 ? 1 : 5;
+        [massASlider, massBSlider, massCSlider].forEach(sl => {
+          sl.min = String(minVal);
+        });
+        updateModeHint();
+        syncMassUI();
+        if (state.anim.mode === 'idle') {
+          stagePill.classList.remove('boom', 'ring', 'recoil');
+          stagePill.textContent = scale === 10000
+            ? '🌌 已切换到万级（×1万☀️）！质量放大一万倍，黑洞大小保持不变'
+            : '☀️ 已切回常规量级（5–300 ☀️）！黑洞大小保持不变';
+        }
+      }
+
       mode2Btn.addEventListener('click', () => setMode(2));
       mode3Btn.addEventListener('click', () => setMode(3));
+      scale1Btn.addEventListener('click', () => setScale(1));
+      scale10kBtn.addEventListener('click', () => setScale(10000));
 
       function syncMassUI() {
-        state.massA = Math.max(5, Math.min(300, Math.round(state.massA)));
-        state.massB = Math.max(5, Math.min(300, Math.round(state.massB)));
-        state.massC = Math.max(5, Math.min(300, Math.round(state.massC)));
+        const minVal = state.massScale === 10000 ? 1 : 5;
+        state.massA = Math.max(minVal, Math.min(300, Math.round(state.massA)));
+        state.massB = Math.max(minVal, Math.min(300, Math.round(state.massB)));
+        state.massC = Math.max(minVal, Math.min(300, Math.round(state.massC)));
         massASlider.value = state.massA;
         massBSlider.value = state.massB;
         massCSlider.value = state.massC;
-        massAText.textContent = state.massA;
-        massBText.textContent = state.massB;
-        massCText.textContent = state.massC;
+        massAText.textContent = formatMass(state.massA * state.massScale);
+        massBText.textContent = formatMass(state.massB * state.massScale);
+        massCText.textContent = formatMass(state.massC * state.massScale);
 
-        const initTotal = state.bhCount === 3 ? state.massA + state.massB + state.massC : state.massA + state.massB;
+        const initTotal = (state.bhCount === 3 ? state.massA + state.massB + state.massC : state.massA + state.massB) * state.massScale;
         if (state.records.length === 0) {
-          subLoss.textContent = `合并前总质量：${initTotal} 个太阳`;
+          subLoss.textContent = `合并前总质量：${formatMass(initTotal)} 个太阳`;
         }
 
+        const unitTag = state.massScale === 10000 ? '万' : '';
         missionBtns.forEach(btn => {
           const a = Number(btn.dataset.a);
           const b = Number(btn.dataset.b);
@@ -1436,12 +1493,13 @@
             : (a === state.massA && b === state.massB);
           btn.classList.toggle('active', active);
           btn.classList.toggle('cleared', state.clearedMissions.has(key));
-          const base = state.bhCount === 3 ? `${a}×3` : key;
+          const base = state.bhCount === 3 ? `${a}${unitTag}×3` : `${a}${unitTag}+${b}${unitTag}`;
           btn.textContent = state.clearedMissions.has(key) ? `${base} ✓` : base;
         });
 
         if (state.anim.mode === 'idle' || state.anim.mode === 'done') {
           state.anim.isTriple = state.bhCount === 3;
+          state.anim.scale = state.massScale;
           state.anim.massA = state.massA;
           state.anim.massB = state.massB;
           state.anim.massC = state.massC;
@@ -1472,6 +1530,7 @@
       function resetStage() {
         state.anim.mode = 'idle';
         state.anim.isTriple = state.bhCount === 3;
+        state.anim.scale = state.massScale;
         state.anim.elapsed = 0;
         state.anim.massA = state.massA;
         state.anim.massB = state.massB;
@@ -1516,22 +1575,23 @@
         const h = Math.max(260, rect.height);
 
         let target = 'merged';
+        const curScale = state.anim.mode === 'done' ? state.anim.scale : state.massScale;
         if (state.anim.mode === 'idle') {
           const candidates = [];
           if (state.massA < 300) candidates.push('A');
           if (state.massB < 300) candidates.push('B');
           if (state.bhCount === 3 && state.massC < 300) candidates.push('C');
           if (candidates.length === 0) {
-            stagePill.classList.remove('boom', 'ring');
-            stagePill.textContent = '🌟 黑洞们都吃饱啦（已达 300 ☀️ 上限）！';
+            stagePill.classList.remove('boom', 'ring', 'recoil');
+            stagePill.textContent = `🌟 黑洞们都吃饱啦（已达 ${formatMass(300 * curScale)} ☀️ 上限）！`;
             return;
           }
           target = candidates[state.feedToggle % candidates.length];
           state.feedToggle += 1;
         } else if (state.anim.mode === 'done') {
-          const baseFm = state.anim.result ? state.anim.result.finalMass : (state.anim.massA + state.anim.massB) * 0.95;
-          if (baseFm + state.anim.mergedExtraMass >= 1200) {
-            stagePill.classList.remove('boom', 'ring');
+          const baseFm = state.anim.result ? state.anim.result.finalMass : (state.anim.massA + state.anim.massB) * curScale * 0.95;
+          if (baseFm + state.anim.mergedExtraMass >= 1200 * curScale) {
+            stagePill.classList.remove('boom', 'ring', 'recoil');
             stagePill.textContent = '🌟 合体大黑洞已经超大啦！重置试试新组合吧';
             return;
           }
@@ -1545,6 +1605,7 @@
         state.anim.feedingStars.push({
           target,
           mass: 5,
+          actualMass: 5 * curScale,
           startX,
           startY,
           x: startX,
@@ -1555,7 +1616,7 @@
           spin: Math.random() * Math.PI * 2
         });
 
-        stagePill.classList.remove('boom', 'ring');
+        stagePill.classList.remove('boom', 'ring', 'recoil');
         stagePill.textContent = target === 'A'
           ? '☀️ 一颗恒星飞向大橘！黑洞准备吞噬...'
           : target === 'B'
@@ -1571,9 +1632,11 @@
       mergeBtn.addEventListener('click', () => {
         if (isBusy()) return;
         const isTriple = state.bhCount === 3;
-        const res = compute(state.massA, state.massB, isTriple ? state.massC : null);
+        const sc = state.massScale;
+        const res = compute(state.massA * sc, state.massB * sc, isTriple ? state.massC * sc : null);
         state.anim.mode = 'spin';
         state.anim.isTriple = isTriple;
+        state.anim.scale = sc;
         state.anim.elapsed = 0;
         state.anim.massA = state.massA;
         state.anim.massB = state.massB;
@@ -1608,14 +1671,14 @@
         stagePill.textContent = isTriple
           ? '🌀 第 1 步旋进：大橘与小蓝先加速靠近，小绿在旁观望...'
           : '🌀 旋进阶段：黑洞越转越快、互相靠近...';
-        playMergerSound(isTriple ? state.massA + state.massB : res.total);
+        playMergerSound(isTriple ? state.massA + state.massB : state.massA + state.massB);
       });
 
       function showResult(res) {
-        valLoss.innerHTML = `${cleanNum(res.loss)} <span style="font-size:0.75em;">个太阳</span>`;
+        valLoss.innerHTML = `${formatMass(res.loss)} <span style="font-size:0.75em;">个太阳</span>`;
         subLoss.textContent = res.isTriple
-          ? `第1步损 ${cleanNum(res.loss1)} + 第2步损 ${cleanNum(res.loss2)} → 终剩 ${cleanNum(res.finalMass)} ☀️`
-          : `总质量 ${res.total} → 合并后剩 ${cleanNum(res.finalMass)} 个太阳`;
+          ? `第1步损 ${formatMass(res.loss1)} + 第2步损 ${formatMass(res.loss2)} → 终剩 ${formatMass(res.finalMass)} ☀️`
+          : `总质量 ${formatMass(res.total)} → 合并后剩 ${formatMass(res.finalMass)} 个太阳`;
         valEnergy.innerHTML = `${sciHTML(res.energyJ, 2)} <span style="font-size:0.72em;">焦耳</span>`;
         valTnt.innerHTML = `${sciHTML(res.tntTons, 2)} <span style="font-size:0.72em;">吨</span>`;
 
@@ -1657,8 +1720,8 @@
             .map((r, i) => `
               <tr class="${i === state.records.length - 1 ? 'latest' : ''}">
                 <td>#${i + 1}</td>
-                <td><strong>${r.isTriple ? `${r.m1} + ${r.m2} + ${r.m3}` : `${r.m1} + ${r.m2}`}</strong> ☀️</td>
-                <td>${cleanNum(r.loss)} ☀️</td>
+                <td><strong>${r.isTriple ? `${formatMass(r.m1)} + ${formatMass(r.m2)} + ${formatMass(r.m3)}` : `${formatMass(r.m1)} + ${formatMass(r.m2)}`}</strong> ☀️</td>
+                <td>${formatMass(r.loss)} ☀️</td>
                 <td>${sciHTML(r.energyJ, 2)}</td>
                 <td>${sciHTML(r.tntTons, 2)}</td>
               </tr>`)
@@ -1698,7 +1761,7 @@
         }
 
         trophyText.innerHTML =
-          `看对比图就明白：总质量从 <strong>${low.total} 个太阳</strong>增加到 <strong>${high.total} 个太阳</strong>，损失的质量和释放的能量一起扩大到 <strong>${ratio} 倍</strong>！` +
+          `看对比图就明白：总质量从 <strong>${formatMass(low.total)} 个太阳</strong>增加到 <strong>${formatMass(high.total)} 个太阳</strong>，损失的质量和释放的能量一起扩大到 <strong>${ratio} 倍</strong>！` +
           `在固定损失 5% 的模型里，黑洞越重，根据 E = mc<sup>2</sup> 爆发的能量就越大！`;
       }
 
@@ -1707,8 +1770,8 @@
         state.clearedMissions.clear();
         state.trophyCelebrated = false;
         valLoss.textContent = '等待合并';
-        const initTotal = state.bhCount === 3 ? state.massA + state.massB + state.massC : state.massA + state.massB;
-        subLoss.textContent = `合并前总质量：${initTotal} 个太阳`;
+        const initTotal = (state.bhCount === 3 ? state.massA + state.massB + state.massC : state.massA + state.massB) * state.massScale;
+        subLoss.textContent = `合并前总质量：${formatMass(initTotal)} 个太阳`;
         valEnergy.textContent = '—';
         valTnt.textContent = '—';
         funCompare.classList.remove('show');
@@ -1731,6 +1794,7 @@
         chartCtx.clearRect(0, 0, w, h);
 
         if (state.records.length === 0) {
+          chartUnit.innerHTML = state.massScale === 10000 ? '× 10<sup>51</sup> 焦耳' : '× 10<sup>47</sup> 焦耳';
           chartCtx.fillStyle = '#9bb5e6';
           chartCtx.font = 'bold 13px "PingFang SC", "Microsoft YaHei", sans-serif';
           chartCtx.textAlign = 'center';
@@ -1742,7 +1806,12 @@
         }
 
         const shown = state.records.slice(-6);
-        const vals = shown.map(r => r.energyJ / 1e47);
+        const maxEnergy = Math.max(...shown.map(r => r.energyJ), 1e47);
+        const chartExp = maxEnergy >= 1e50 ? Math.floor(Math.log10(maxEnergy)) - 1 : 47;
+        const chartDiv = Math.pow(10, chartExp);
+        chartUnit.innerHTML = `× 10<sup>${chartExp}</sup> 焦耳`;
+
+        const vals = shown.map(r => r.energyJ / chartDiv);
         const maxVal = Math.max(...vals, 1) * 1.22;
 
         const padL = 38, padR = 12, padT = 26, padB = 38;
@@ -1775,7 +1844,7 @@
         const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
 
         shown.forEach((rec, i) => {
-          const val = rec.energyJ / 1e47;
+          const val = rec.energyJ / chartDiv;
           const barH = Math.max(8, (val / maxVal) * plotH);
           const x = startX + i * (barW + gap);
           const y = padT + plotH - barH;
@@ -1799,14 +1868,14 @@
           chartCtx.fillStyle = '#fff5cf';
           chartCtx.font = 'bold 12px system-ui, sans-serif';
           chartCtx.textAlign = 'center';
-          chartCtx.fillText(val.toFixed(2), x + barW / 2, y - 6);
+          chartCtx.fillText(val >= 0.01 ? val.toFixed(2) : '<0.01', x + barW / 2, y - 6);
 
           chartCtx.fillStyle = '#e5f0ff';
           chartCtx.font = 'bold 10.5px "PingFang SC", "Microsoft YaHei", sans-serif';
-          chartCtx.fillText(rec.comboText || `${rec.m1}+${rec.m2}`, x + barW / 2, padT + plotH + 16);
+          chartCtx.fillText(rec.comboText || `${formatMass(rec.m1)}+${formatMass(rec.m2)}`, x + barW / 2, padT + plotH + 16);
           chartCtx.fillStyle = '#8fa8d9';
           chartCtx.font = '10px system-ui, sans-serif';
-          chartCtx.fillText(`共${rec.total}☀️`, x + barW / 2, padT + plotH + 30);
+          chartCtx.fillText(`共${formatMass(rec.total)}☀️`, x + barW / 2, padT + plotH + 30);
         });
       }
 
@@ -1966,7 +2035,7 @@
         }
       }
 
-      function drawFeedingStar(x, y, r, spin, stretch, stretchAngle) {
+      function drawFeedingStar(x, y, r, spin, stretch, stretchAngle, massLabel) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(stretchAngle);
@@ -2017,11 +2086,11 @@
 
         ctx.restore();
 
-        // Tiny +5☀️ tag
+        // Tiny +5☀️ / +5万☀️ tag
         ctx.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffe999';
-        ctx.fillText('恒星 +5☀️', x, y - r - 8);
+        ctx.fillText(`恒星 +${massLabel || '5'}☀️`, x, y - r - 8);
       }
 
       function drawOrbitTrail(pts, color) {
@@ -2300,6 +2369,7 @@
 
         const maxSep = Math.min(w * 0.52, 230);
         const aspect = Math.min(0.58, ((h - 125) * 0.5) / Math.max(maxSep * 0.5, 1));
+        const sc = anim.scale || 1;
         const pairTotal = anim.massA + anim.massB;
         const total = anim.isTriple ? pairTotal + anim.massC : pairTotal;
 
@@ -2347,10 +2417,10 @@
           const pulseA = anim.eatPulseA > 0 ? Math.sin(anim.eatPulseA * Math.PI) * 7 : 0;
           const pulseB = anim.eatPulseB > 0 ? Math.sin(anim.eatPulseB * Math.PI) * 7 : 0;
           const pulseC = anim.eatPulseC > 0 ? Math.sin(anim.eatPulseC * Math.PI) * 7 : 0;
-          drawCuteBlackHole(x1, y1, bhRadius(anim.massA) + pulseA, '#ffb84d', `大橘 · ${anim.massA} ☀️`, aAbove, anim.eatPulseA > 0.2 ? 'happy' : 'normal', x2, y2);
-          drawCuteBlackHole(x2, y2, bhRadius(anim.massB) + pulseB, '#5ce8ff', `小蓝 · ${anim.massB} ☀️`, !aAbove, anim.eatPulseB > 0.2 ? 'happy' : 'normal', x1, y1);
+          drawCuteBlackHole(x1, y1, bhRadius(anim.massA) + pulseA, '#ffb84d', `大橘 · ${formatMass(anim.massA * sc)} ☀️`, aAbove, anim.eatPulseA > 0.2 ? 'happy' : 'normal', x2, y2);
+          drawCuteBlackHole(x2, y2, bhRadius(anim.massB) + pulseB, '#5ce8ff', `小蓝 · ${formatMass(anim.massB * sc)} ☀️`, !aAbove, anim.eatPulseB > 0.2 ? 'happy' : 'normal', x1, y1);
           if (anim.isTriple) {
-            drawCuteBlackHole(posC.x, posC.y, bhRadius(anim.massC) + pulseC, '#52f0a8', `小绿 · ${anim.massC} ☀️`, posC.y < cy, anim.eatPulseC > 0.2 ? 'happy' : 'normal', pairCx, cy);
+            drawCuteBlackHole(posC.x, posC.y, bhRadius(anim.massC) + pulseC, '#52f0a8', `小绿 · ${formatMass(anim.massC * sc)} ☀️`, posC.y < cy, anim.eatPulseC > 0.2 ? 'happy' : 'normal', pairCx, cy);
           }
         } else if (anim.mode === 'spin') {
           anim.elapsed += dt;
@@ -2388,13 +2458,13 @@
           }
 
           const aAbove = y1 < y2;
-          drawCuteBlackHole(x1, y1, bhRadius(anim.massA), '#ffb84d', p < 0.55 ? `大橘 · ${anim.massA} ☀️` : '', aAbove, 'excited', x2, y2);
-          drawCuteBlackHole(x2, y2, bhRadius(anim.massB), '#5ce8ff', p < 0.55 ? `小蓝 · ${anim.massB} ☀️` : '', !aAbove, 'excited', x1, y1);
+          drawCuteBlackHole(x1, y1, bhRadius(anim.massA), '#ffb84d', p < 0.55 ? `大橘 · ${formatMass(anim.massA * sc)} ☀️` : '', aAbove, 'excited', x2, y2);
+          drawCuteBlackHole(x2, y2, bhRadius(anim.massB), '#5ce8ff', p < 0.55 ? `小蓝 · ${formatMass(anim.massB * sc)} ☀️` : '', !aAbove, 'excited', x1, y1);
 
           if (anim.isTriple) {
             const cX = cx + Math.min(w * 0.28, 150);
             const cY = cy + Math.sin(anim.elapsed * 3.5) * 14;
-            drawCuteBlackHole(cX, cY, bhRadius(anim.massC), '#52f0a8', `小绿 · ${anim.massC} ☀️`, false, 'excited', pairCx, cy);
+            drawCuteBlackHole(cX, cY, bhRadius(anim.massC), '#52f0a8', `小绿 · ${formatMass(anim.massC * sc)} ☀️`, false, 'excited', pairCx, cy);
           }
           drawMergerWave(w, h, 'spin', p);
 
@@ -2403,7 +2473,7 @@
               anim.mode = 'boom1';
               anim.elapsed = 0;
               triggerBoom(pairCx, cy, pairTotal);
-              anim.popText = `💥 第 1 次合并！损失 ${cleanNum(anim.result.loss1)} ☀️`;
+              anim.popText = `💥 第 1 次合并！损失 ${formatMass(anim.result.loss1)} ☀️`;
               stagePill.classList.remove('ring');
               stagePill.classList.add('boom');
               stagePill.textContent = `💥 第 1 次合并成功！合体1号准备迎战小绿...`;
@@ -2418,7 +2488,7 @@
               if (!anim.recorded && anim.result) {
                 anim.recorded = true;
                 state.records.push(anim.result);
-                const key = `${anim.result.m1}+${anim.result.m2}`;
+                const key = `${anim.massA}+${anim.massB}`;
                 if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40' || key === '50+50') {
                   state.clearedMissions.add(key);
                 }
@@ -2431,7 +2501,8 @@
         } else if (anim.mode === 'boom1') {
           anim.elapsed += dt;
           const pairCx = cx - Math.min(w * 0.12, 62);
-          const midMass = anim.result ? anim.result.midMass : pairTotal * 0.95;
+          const midMass = anim.result ? anim.result.midMass : pairTotal * sc * 0.95;
+          const midBase = midMass / sc;
 
           for (let i = anim.ripples.length - 1; i >= 0; i--) {
             const rp = anim.ripples[i];
@@ -2465,14 +2536,14 @@
 
           const bounce = Math.sin(anim.elapsed * 22) * Math.exp(-anim.elapsed * 3.5) * 4;
           const cX = cx + Math.min(w * 0.28, 150) - anim.elapsed * 22;
-          drawCuteBlackHole(pairCx, cy, bhRadius(midMass) + bounce, '#c98bff', `合体1号 · ${cleanNum(midMass)} ☀️`, false, 'happy', cX, cy);
-          drawCuteBlackHole(cX, cy, bhRadius(anim.massC), '#52f0a8', `小绿 · ${anim.massC} ☀️`, true, 'excited', pairCx, cy);
+          drawCuteBlackHole(pairCx, cy, bhRadius(midBase) + bounce, '#c98bff', `合体1号 · ${formatMass(midMass)} ☀️`, false, 'happy', cX, cy);
+          drawCuteBlackHole(cX, cy, bhRadius(anim.massC), '#52f0a8', `小绿 · ${formatMass(anim.massC * sc)} ☀️`, true, 'excited', pairCx, cy);
 
           if (anim.popText) {
             ctx.font = 'bold 13px "PingFang SC", "Microsoft YaHei", sans-serif';
             ctx.textAlign = 'center';
             const tw = ctx.measureText(anim.popText).width;
-            const py = cy - bhRadius(midMass) - 22;
+            const py = cy - bhRadius(midBase) - 22;
             ctx.fillStyle = 'rgba(255, 208, 89, 0.22)';
             ctx.strokeStyle = 'rgba(255, 208, 89, 0.78)';
             ctx.lineWidth = 1.4;
@@ -2505,10 +2576,11 @@
           const sep = maxSep * (1 - 0.94 * ease);
           anim.angle += dt * (2.2 + ease * 16.5);
 
-          const midMass = anim.result ? anim.result.midMass : pairTotal * 0.95;
-          const tot2 = midMass + anim.massC;
+          const midMass = anim.result ? anim.result.midMass : pairTotal * sc * 0.95;
+          const midBase = midMass / sc;
+          const tot2 = midBase + anim.massC;
           const r1 = sep * (anim.massC / tot2);
-          const r2 = sep * (midMass / tot2);
+          const r2 = sep * (midBase / tot2);
           const x1 = cx + Math.cos(anim.angle) * r1;
           const y1 = cy + Math.sin(anim.angle) * r1 * aspect;
           const x2 = cx - Math.cos(anim.angle) * r2;
@@ -2532,15 +2604,15 @@
           }
 
           const mAbove = y1 < y2;
-          drawCuteBlackHole(x1, y1, bhRadius(midMass), '#c98bff', p < 0.55 ? `合体1号 · ${cleanNum(midMass)} ☀️` : '', mAbove, 'excited', x2, y2);
-          drawCuteBlackHole(x2, y2, bhRadius(anim.massC), '#52f0a8', p < 0.55 ? `小绿 · ${anim.massC} ☀️` : '', !mAbove, 'excited', x1, y1);
+          drawCuteBlackHole(x1, y1, bhRadius(midBase), '#c98bff', p < 0.55 ? `合体1号 · ${formatMass(midMass)} ☀️` : '', mAbove, 'excited', x2, y2);
+          drawCuteBlackHole(x2, y2, bhRadius(anim.massC), '#52f0a8', p < 0.55 ? `小绿 · ${formatMass(anim.massC * sc)} ☀️` : '', !mAbove, 'excited', x1, y1);
           drawMergerWave(w, h, 'spin2', p);
 
           if (p >= 1) {
             anim.mode = 'boom';
             anim.elapsed = 0;
             triggerBoom(cx, cy, total * 1.25);
-            anim.popText = `💥 二次连环爆发！共损 ${cleanNum(anim.result.loss)} ☀️`;
+            anim.popText = `💥 二次连环爆发！共损 ${formatMass(anim.result.loss)} ☀️`;
             stagePill.classList.remove('ring', 'recoil');
             stagePill.classList.add('boom');
             stagePill.textContent = `💥 二次连环合并爆发！${anim.result.rank}`;
@@ -2562,8 +2634,9 @@
             if (anim.ringWaveTimer >= 0.28 && anim.elapsed < 1.55) {
               anim.ringWaveTimer = 0;
               const decay = Math.exp(-anim.elapsed * 1.45);
+              const fmBase = anim.result ? anim.result.finalMass / sc : total * 0.95;
               anim.ripples.push({
-                r: bhRadius((anim.result ? anim.result.finalMass : total * 0.95)) + 6,
+                r: bhRadius(fmBase) + 6,
                 speed: 135,
                 alpha: 0.72 * decay,
                 width: Math.max(1.2, 3.6 * decay),
@@ -2695,8 +2768,9 @@
             }
           }
 
-          const baseFm = anim.result ? anim.result.finalMass : total * 0.95;
+          const baseFm = anim.result ? anim.result.finalMass : total * sc * 0.95;
           const displayFm = baseFm + anim.mergedExtraMass;
+          const displayBaseFm = displayFm / sc;
           let wobble = null;
           let mood = 'happy';
           let extraR = 0;
@@ -2711,7 +2785,7 @@
             mood = 'ringdown';
 
             // Rotating quadrupole aura lobes
-            const qR = bhRadius(displayFm) * (1.85 + 0.45 * decay);
+            const qR = bhRadius(displayBaseFm) * (1.85 + 0.45 * decay);
             ctx.save();
             ctx.translate(bhX, bhY);
             ctx.rotate(anim.elapsed * 2.1);
@@ -2730,9 +2804,9 @@
           drawCuteBlackHole(
             bhX,
             bhY,
-            bhRadius(displayFm) + extraR,
+            bhRadius(displayBaseFm) + extraR,
             anim.mode === 'recoil' && anim.recoilAsym >= 0.05 ? '#52f0a8' : '#c98bff',
-            `合体大黑洞 · ${cleanNum(displayFm)} ☀️`,
+            `合体大黑洞 · ${formatMass(displayFm)} ☀️`,
             false,
             mood,
             bhX + anim.recoilDir * 40,
@@ -2748,7 +2822,7 @@
             ctx.textAlign = 'center';
             const tw = ctx.measureText(anim.popText).width;
             const px = Math.max(tw / 2 + 18, Math.min(w - tw / 2 - 18, bhX));
-            const py = bhY - bhRadius(displayFm) - 24;
+            const py = bhY - bhRadius(displayBaseFm) - 24;
             const isRing = anim.mode === 'ringdown';
             const isRec = anim.mode === 'recoil';
             ctx.fillStyle = isRec ? 'rgba(20, 128, 92, 0.28)' : isRing ? 'rgba(179, 128, 255, 0.24)' : 'rgba(255, 208, 89, 0.2)';
@@ -2781,8 +2855,9 @@
             anim.mode = 'recoil';
             anim.elapsed = 0;
             anim.recoilTrail = [{ x: cx, y: cy }];
+            const midBaseRec = anim.result ? anim.result.midMass / sc : pairTotal * 0.95;
             const asym = anim.isTriple
-              ? Math.abs((anim.result ? anim.result.midMass : pairTotal * 0.95) - anim.massC) / Math.max(1, (anim.result ? anim.result.midMass : pairTotal * 0.95) + anim.massC)
+              ? Math.abs(midBaseRec - anim.massC) / Math.max(1, midBaseRec + anim.massC)
               : Math.abs(anim.massA - anim.massB) / Math.max(1, anim.massA + anim.massB);
             const dir = anim.isTriple ? 1 : (anim.massA >= anim.massB ? 1 : -1);
             anim.recoilAsym = asym;
@@ -2888,36 +2963,37 @@
               });
             }
 
+            const addText = formatMass(fs.actualMass || fs.mass * sc);
             if (fs.target === 'A' && anim.mode === 'idle') {
               state.massA = Math.min(300, state.massA + fs.mass);
               anim.eatPulseA = 1;
               syncMassUI();
-              anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 大橘 +${fs.mass}☀️`, color: '#ffd059', life: 1 });
-              stagePill.textContent = `☀️ 大橘吞掉恒星！质量增加到 ${state.massA} ☀️`;
+              anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 大橘 +${addText}☀️`, color: '#ffd059', life: 1 });
+              stagePill.textContent = `☀️ 大橘吞掉恒星！质量增加到 ${formatMass(state.massA * state.massScale)} ☀️`;
             } else if (fs.target === 'B' && anim.mode === 'idle') {
               state.massB = Math.min(300, state.massB + fs.mass);
               anim.eatPulseB = 1;
               syncMassUI();
-              anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 小蓝 +${fs.mass}☀️`, color: '#8af1ff', life: 1 });
-              stagePill.textContent = `☀️ 小蓝吞掉恒星！质量增加到 ${state.massB} ☀️`;
+              anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 小蓝 +${addText}☀️`, color: '#8af1ff', life: 1 });
+              stagePill.textContent = `☀️ 小蓝吞掉恒星！质量增加到 ${formatMass(state.massB * state.massScale)} ☀️`;
             } else if (fs.target === 'C' && anim.mode === 'idle') {
               state.massC = Math.min(300, state.massC + fs.mass);
               anim.eatPulseC = 1;
               syncMassUI();
-              anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 小绿 +${fs.mass}☀️`, color: '#6ef7b8', life: 1 });
-              stagePill.textContent = `☀️ 小绿吞掉恒星！质量增加到 ${state.massC} ☀️`;
+              anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 小绿 +${addText}☀️`, color: '#6ef7b8', life: 1 });
+              stagePill.textContent = `☀️ 小绿吞掉恒星！质量增加到 ${formatMass(state.massC * state.massScale)} ☀️`;
             } else if (fs.target === 'merged' && anim.mode === 'done') {
-              anim.mergedExtraMass += fs.mass;
+              anim.mergedExtraMass += (fs.actualMass || fs.mass * sc);
               anim.eatPulseMerged = 1;
-              const baseFm = anim.result ? anim.result.finalMass : total * 0.95;
-              anim.floatTexts.push({ x: cx, y: cy - 30, text: `😋 合体黑洞 +${fs.mass}☀️`, color: '#e5b8ff', life: 1 });
-              stagePill.textContent = `☀️ 合体大黑洞吞掉恒星！当前质量 ${cleanNum(baseFm + anim.mergedExtraMass)} ☀️`;
+              const baseFm = anim.result ? anim.result.finalMass : total * sc * 0.95;
+              anim.floatTexts.push({ x: tgt.x, y: tgt.y - 30, text: `😋 合体黑洞 +${addText}☀️`, color: '#e5b8ff', life: 1 });
+              stagePill.textContent = `☀️ 合体大黑洞吞掉恒星！当前质量 ${formatMass(baseFm + anim.mergedExtraMass)} ☀️`;
             }
           } else {
             const stretch = p > 0.45 ? (p - 0.45) * 1.15 : 0;
             const stretchAngle = Math.atan2(tgt.y - ny, tgt.x - nx);
             const starR = Math.max(5, 11 * (1 - p * 0.35));
-            drawFeedingStar(nx, ny, starR, fs.spin, stretch, stretchAngle);
+            drawFeedingStar(nx, ny, starR, fs.spin, stretch, stretchAngle, formatMass(fs.actualMass || fs.mass * sc));
           }
         }
 

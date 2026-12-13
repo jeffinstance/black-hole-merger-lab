@@ -8,6 +8,11 @@ function cleanNumber(n) {
   return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
 }
 
+function formatMass(m) {
+  if (m >= 10000) return `${cleanNumber(m / 10000)}万`;
+  return cleanNumber(m);
+}
+
 function toScientificParts(val, digits) {
   const precision = typeof digits === 'number' ? digits : 2;
   if (!Number.isFinite(val) || val === 0) {
@@ -55,7 +60,8 @@ function computeMerger(m1, m2, m3) {
   const tntTons = energyJ / TNT_JOULES_PER_TON;
 
   let rank = '✨ 宇宙烟花级';
-  if (total >= 120) rank = '👑 星系震撼级';
+  if (total >= 10000) rank = '🌌 宇宙巨兽级';
+  else if (total >= 120) rank = '👑 星系震撼级';
   else if (total >= 60) rank = '🔥 超新星风暴级';
   else if (total >= 40) rank = '⚡ 超级爆发级';
 
@@ -67,19 +73,20 @@ function computeMerger(m1, m2, m3) {
     m2,
     m3: isTriple ? m3 : null,
     isTriple,
-    comboText: isTriple ? `${m1}+${m2}+${m3}` : `${m1}+${m2}`,
-    comboDisplay: isTriple ? `🟠 ${m1} + 🔵 ${m2} + 🟢 ${m3}` : `🟠 ${m1} + 🔵 ${m2}`,
+    comboText: isTriple ? `${formatMass(m1)}+${formatMass(m2)}+${formatMass(m3)}` : `${formatMass(m1)}+${formatMass(m2)}`,
+    comboDisplay: isTriple ? `🟠 ${formatMass(m1)} + 🔵 ${formatMass(m2)} + 🟢 ${formatMass(m3)}` : `🟠 ${formatMass(m1)} + 🔵 ${formatMass(m2)}`,
     total,
+    totalText: formatMass(total),
     midMass,
-    midMassText: isTriple ? cleanNumber(midMass) : '',
+    midMassText: isTriple ? formatMass(midMass) : '',
     loss1,
-    loss1Text: isTriple ? cleanNumber(loss1) : '',
+    loss1Text: isTriple ? formatMass(loss1) : '',
     loss2,
-    loss2Text: isTriple ? cleanNumber(loss2) : '',
+    loss2Text: isTriple ? formatMass(loss2) : '',
     finalMass,
-    finalMassText: cleanNumber(finalMass),
+    finalMassText: formatMass(finalMass),
     loss,
-    lossText: cleanNumber(loss),
+    lossText: formatMass(loss),
     lossKg,
     energyJ,
     energyMantissa: energySci.mantissa,
@@ -98,6 +105,7 @@ module.exports = {
   TNT_JOULES_PER_TON,
   MASS_LOSS_RATIO,
   cleanNumber,
+  formatMass,
   toScientificParts,
   computeMerger
 };
