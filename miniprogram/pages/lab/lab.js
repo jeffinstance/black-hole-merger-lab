@@ -37,11 +37,24 @@ function bhRadius(mass) {
   return Math.min(46, 11 + Math.pow(mass, 0.35) * 4.4);
 }
 
+function getEmptyChartExp(scale) {
+  if (scale === 1e8) return '11';
+  if (scale === 10000) return '7';
+  return '3';
+}
+
+function formatRatio(r) {
+  if (r >= 1e8) return `${physics.cleanNumber(r / 1e8)}亿`;
+  if (r >= 10000) return `${physics.cleanNumber(r / 10000)}万`;
+  return r.toFixed(2);
+}
+
 Page({
   data: {
     tab: 'lab',
     bhCount: 2,
     massScale: 1,
+    scaleUnit: '',
     minMass: 5,
     soundOn: true,
     sheetOpen: false,
@@ -264,16 +277,18 @@ Page({
   switchScale(e) {
     if (this.data.busy) return;
     const scale = Number(e.currentTarget.dataset.scale);
-    if (scale !== 1 && scale !== 10000) return;
+    if (scale !== 1 && scale !== 10000 && scale !== 1e8) return;
     if (scale === this.data.massScale) return;
-    const minMass = scale === 10000 ? 1 : 5;
+    const minMass = scale > 1 ? 1 : 5;
+    const scaleUnit = scale === 1e8 ? '亿' : (scale === 10000 ? '万' : '');
     const massA = Math.max(minMass, this.data.massA);
     const massB = Math.max(minMass, this.data.massB);
     const massC = Math.max(minMass, this.data.massC);
     const texts = this.buildMassTexts(massA, massB, massC, this.data.bhCount, scale);
 
-    this.setData({
+    const nextData = {
       massScale: scale,
+      scaleUnit,
       minMass,
       massA,
       massB,
@@ -282,10 +297,16 @@ Page({
       stageBoom: false,
       stageRing: false,
       stageRecoil: false,
-      stageTagText: scale === 10000
-        ? '🌌 已切至万级：质量×1万，黑洞大小不变！'
-        : '☀️ 已切回常规级：质量 5–300 ☀️'
-    });
+      stageTagText: scale === 1e8
+        ? '🪐 已切至亿级：质量×1亿，黑洞大小不变！'
+        : scale === 10000
+          ? '🌌 已切至万级：质量×1万，黑洞大小不变！'
+          : '☀️ 已切回常规级：质量 5–300 ☀️'
+    };
+    if (this.records.length === 0) {
+      nextData.chartUnitExp = getEmptyChartExp(scale);
+    }
+    this.setData(nextData);
 
     if (this.anim.mode === 'idle') {
       this.anim.scale = scale;
@@ -326,7 +347,7 @@ Page({
   },
 
   updateMasses(a, b, c) {
-    const minM = this.data.massScale === 10000 ? 1 : 5;
+    const minM = this.data.massScale > 1 ? 1 : 5;
     const massA = Math.max(minM, Math.min(300, Math.round(a)));
     const massB = Math.max(minM, Math.min(300, Math.round(b)));
     const massC = Math.max(minM, Math.min(300, Math.round(typeof c === 'number' ? c : this.data.massC)));
@@ -521,7 +542,7 @@ Page({
     this.setData({
       latest: null,
       recordCount: 0,
-      chartUnitExp: this.data.massScale === 10000 ? '7' : '3',
+      chartUnitExp: getEmptyChartExp(this.data.massScale),
       displayRecords: [],
       presets: this.data.presets.map(p => ({ ...p, cleared: false }))
     });
@@ -548,7 +569,7 @@ Page({
       const sorted = this.records.slice().sort((a, b) => a.total - b.total);
       const low = sorted[0];
       const high = sorted[sorted.length - 1];
-      const ratio = (high.energyJ / low.energyJ).toFixed(2);
+      const ratio = formatRatio(high.energyJ / low.energyJ);
 
       if (this.data.guess === 'larger') {
         trophyTitle = '🏆 猜对啦！“小小黑洞探险家”勋章';
@@ -823,7 +844,7 @@ Page({
     }
   },
 
-  drawFeedingStar(ctx, x, y, r, spin, stretch, stretchAngle) {
+  drawFeedingStar(ctx, x, y, r, spin, stretch, stretchAngle, massLabel) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(stretchAngle);
@@ -868,7 +889,7 @@ Page({
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe999';
-    ctx.fillText('+5☀️', x, y - r - 6);
+    ctx.fillText(`+${massLabel || '5'}☀️`, x, y - r - 6);
   },
 
   drawOrbitTrail(ctx, pts, color) {
@@ -1688,7 +1709,7 @@ Page({
         const stretch = p > 0.45 ? (p - 0.45) * 1.15 : 0;
         const stretchAngle = Math.atan2(tgt.y - ny, tgt.x - nx);
         const starR = Math.max(4.5, 9.5 * (1 - p * 0.35));
-        this.drawFeedingStar(ctx, nx, ny, starR, fs.spin, stretch, stretchAngle);
+        this.drawFeedingStar(ctx, nx, ny, starR, fs.spin, stretch, stretchAngle, fmt(fs.mass * sc));
       }
     }
 
@@ -1772,7 +1793,7 @@ Page({
         ctx.clearRect(0, 0, w, h);
 
         if (this.records.length === 0) {
-          const emptyExp = this.data.massScale === 10000 ? '7' : '3';
+          const emptyExp = getEmptyChartExp(this.data.massScale);
           if (emptyExp !== this.data.chartUnitExp) {
             this.setData({ chartUnitExp: emptyExp });
           }

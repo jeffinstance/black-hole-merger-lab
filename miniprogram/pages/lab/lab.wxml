@@ -96,12 +96,15 @@
           </view>
         </view>
 
-        <view class="mode-row">
+        <view class="mode-row scale-row">
           <view class="mode-btn scale-btn {{massScale === 1 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="1" bindtap="switchScale">
-            ☀️ 常规 (5–300)
+            ☀️ 常规
           </view>
           <view class="mode-btn scale-btn {{massScale === 10000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="10000" bindtap="switchScale">
-            🌌 万级 (×1万·大小不变)
+            🌌 万级 ×1万
+          </view>
+          <view class="mode-btn scale-btn {{massScale === 100000000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="100000000" bindtap="switchScale">
+            🪐 亿级 ×1亿
           </view>
         </view>
 
@@ -114,7 +117,7 @@
             data-b="{{item.b}}"
             bindtap="pickPreset"
           >
-            {{massScale === 10000 ? (bhCount === 3 ? (item.a + '万×3') : (item.a + '万×2')) : (bhCount === 3 ? (item.a + '×3') : item.key)}}{{item.cleared ? '✓' : ''}}
+            {{scaleUnit ? (bhCount === 3 ? (item.a + scaleUnit + '×3') : (item.a + scaleUnit + '×2')) : (bhCount === 3 ? (item.a + '×3') : item.key)}}{{item.cleared ? '✓' : ''}}
           </view>
         </view>
 
@@ -321,7 +324,7 @@
           <text class="sheet-key">🚀 反冲阶段（Recoil）：</text>当黑洞质量不对称时，引力波朝某一方向喷得更强，就像火箭一样把新黑洞朝反方向“踢飞”！质量相等时几乎留在原地。
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">🌌 万级模式（×1万）：</text>切换到万级后，黑洞质量自动乘以 1 万倍（如 10 万 ☀️），释放能量暴增 1 万倍，而画布上黑洞的视觉大小保持不变！
+          <text class="sheet-key">🌌 万级 / 🪐 亿级模式（×1万 / ×1亿）：</text>切换到万级或亿级后，黑洞质量自动乘以 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），释放能量同步暴增 1 万倍或 1 亿倍，而画布上黑洞的视觉大小保持不变！
         </view>
         <view class="sheet-item">
           <text class="sheet-key">动画仅为示意：</text>卡通表情、火花和波纹都是为了直观演示画出的科普示意，不代表真实引力波波形。

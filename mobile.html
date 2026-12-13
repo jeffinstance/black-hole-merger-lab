@@ -494,8 +494,13 @@
       padding: 3px;
     }
 
+    .mode-row.scale-row {
+      gap: 4px;
+    }
+
     .mode-btn {
       flex: 1;
+      min-width: 0;
       appearance: none;
       border: none;
       background: transparent;
@@ -505,6 +510,12 @@
       font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-btn.scale-btn {
+      padding: 6px 4px;
+      font-size: 0.73rem;
     }
 
     .mode-btn.active {
@@ -1008,9 +1019,10 @@
             <button id="mode3Btn" class="mode-btn" type="button">🟠🔵🟢 3 个黑洞（连环合并）</button>
           </div>
 
-          <div class="mode-row" role="group" aria-label="质量量级模式">
-            <button id="scale1Btn" class="mode-btn scale-btn active" type="button">☀️ 常规 (5–300)</button>
-            <button id="scale10kBtn" class="mode-btn scale-btn" type="button">🌌 万级 (×1万·大小不变)</button>
+          <div class="mode-row scale-row" role="group" aria-label="质量量级模式">
+            <button id="scale1Btn" class="mode-btn scale-btn active" type="button">☀️ 常规</button>
+            <button id="scale10kBtn" class="mode-btn scale-btn" type="button">🌌 万级 ×1万</button>
+            <button id="scale100mBtn" class="mode-btn scale-btn" type="button">🪐 亿级 ×1亿</button>
           </div>
 
           <div class="level-row" role="group" aria-label="推荐挑战关卡">
@@ -1129,7 +1141,7 @@
         <li><strong>☀️ 黑洞吞恒星：</strong>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞质量变大！点「喂恒星」即可观察黑洞吞噬恒星增加 5 个太阳质量。</li>
         <li><strong>🔔 振铃阶段（Ringdown）：</strong>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复光滑球形！</li>
         <li><strong>🚀 反冲阶段（Recoil）：</strong>当黑洞质量不对称时，引力波朝某一方向喷得更强，就像火箭一样把新黑洞朝反方向“踢飞”！质量相等时几乎留在原地。</li>
-        <li><strong>🌌 万级模式（×1万）：</strong>切换到万级后，黑洞质量自动乘以 1 万倍（如 10 万 ☀️），释放能量暴增 1 万倍，而画布上黑洞的视觉大小保持不变！</li>
+        <li><strong>🌌 万级 / 🪐 亿级模式（×1万 / ×1亿）：</strong>切换到万级或亿级后，黑洞质量自动乘以 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），释放能量同步暴增 1 万倍或 1 亿倍，而画布上黑洞的视觉大小保持不变！</li>
         <li><strong>动画仅为示意：</strong>卡通表情、火花和波纹都是为了好玩好懂画出的科普示意，不代表真实引力波波形。</li>
         <li><strong>计算常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> kg；光速 c = 299,792,458 m/s；1 foe = 10<sup>44</sup> 焦耳（10<sup>51</sup> 尔格，约一次超新星爆发能量）；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
       </ul>
@@ -1148,7 +1160,7 @@
       const state = {
         tab: 'lab', // 'lab' | 'compare'
         bhCount: 2, // 2 | 3
-        massScale: 1, // 1 | 10000
+        massScale: 1, // 1 | 10000 | 1e8
         guess: null,
         massA: 10,
         massB: 10,
@@ -1234,6 +1246,7 @@
       const mode3Btn = document.getElementById('mode3Btn');
       const scale1Btn = document.getElementById('scale1Btn');
       const scale10kBtn = document.getElementById('scale10kBtn');
+      const scale100mBtn = document.getElementById('scale100mBtn');
       const massCardC = document.getElementById('massCardC');
       const chartUnit = document.getElementById('chartUnit');
       const lvlBtns = Array.from(document.querySelectorAll('.lvl-btn'));
@@ -1267,8 +1280,20 @@
       }
 
       function formatMass(m) {
+        if (m >= 1e8) return `${cleanNum(m / 1e8)}亿`;
         if (m >= 10000) return `${cleanNum(m / 10000)}万`;
         return cleanNum(m);
+      }
+
+      function formatRatio(r) {
+        if (r >= 1e8) return `${cleanNum(r / 1e8)}亿`;
+        if (r >= 10000) return `${cleanNum(r / 10000)}万`;
+        return r.toFixed(2);
+      }
+
+      function emptyChartUnitHTML() {
+        const exp = state.massScale === 1e8 ? 11 : (state.massScale === 10000 ? 7 : 3);
+        return `× 10<sup>${exp}</sup> foe`;
       }
 
       function sciHTML(val, digits = 2) {
@@ -1305,7 +1330,8 @@
         const energyFoe = energyJ / FOE_J;
         const tntTons = energyJ / TNT_J;
         let rank = '✨ 宇宙烟花级';
-        if (total >= 10000) rank = '🌌 宇宙巨兽级';
+        if (total >= 1e8) rank = '🪐 宇宙主宰级';
+        else if (total >= 10000) rank = '🌌 宇宙巨兽级';
         else if (total >= 120) rank = '👑 星系震撼级';
         else if (total >= 60) rank = '🔥 超新星风暴级';
         else if (total >= 40) rank = '⚡ 超级爆发级';
@@ -1525,7 +1551,7 @@
       }
 
       function setDisabled(disabled, label) {
-        [massASlider, massBSlider, massCSlider, minusA, plusA, minusB, plusB, minusC, plusC, mergeBtn, feedStarBtn, mode2Btn, mode3Btn, scale1Btn, scale10kBtn].forEach(el => {
+        [massASlider, massBSlider, massCSlider, minusA, plusA, minusB, plusB, minusC, plusC, mergeBtn, feedStarBtn, mode2Btn, mode3Btn, scale1Btn, scale10kBtn, scale100mBtn].forEach(el => {
           el.disabled = disabled;
         });
         lvlBtns.forEach(b => (b.disabled = disabled));
@@ -1547,16 +1573,22 @@
         state.massScale = scale;
         scale1Btn.classList.toggle('active', scale === 1);
         scale10kBtn.classList.toggle('active', scale === 10000);
-        const minVal = scale === 10000 ? 1 : 5;
+        scale100mBtn.classList.toggle('active', scale === 1e8);
+        const minVal = scale > 1 ? 1 : 5;
         [massASlider, massBSlider, massCSlider].forEach(sl => {
           sl.min = String(minVal);
         });
         syncMassUI();
+        if (state.records.length === 0) {
+          chartUnit.innerHTML = emptyChartUnitHTML();
+        }
         if (state.anim.mode === 'idle') {
           stageTag.classList.remove('boom', 'ring', 'recoil');
-          stageTag.textContent = scale === 10000
-            ? '🌌 万级模式：质量×1万，黑洞大小不变！'
-            : '☀️ 常规量级（5–300 ☀️）：黑洞大小不变';
+          stageTag.textContent = scale === 1e8
+            ? '🪐 亿级模式：质量×1亿，黑洞大小不变！'
+            : scale === 10000
+              ? '🌌 万级模式：质量×1万，黑洞大小不变！'
+              : '☀️ 常规量级（5–300 ☀️）：黑洞大小不变';
         }
       }
 
@@ -1564,9 +1596,10 @@
       mode3Btn.addEventListener('click', () => setMode(3));
       scale1Btn.addEventListener('click', () => setScale(1));
       scale10kBtn.addEventListener('click', () => setScale(10000));
+      scale100mBtn.addEventListener('click', () => setScale(1e8));
 
       function syncMassUI() {
-        const minVal = state.massScale === 10000 ? 1 : 5;
+        const minVal = state.massScale > 1 ? 1 : 5;
         state.massA = Math.max(minVal, Math.min(300, Math.round(state.massA)));
         state.massB = Math.max(minVal, Math.min(300, Math.round(state.massB)));
         state.massC = Math.max(minVal, Math.min(300, Math.round(state.massC)));
@@ -1582,7 +1615,7 @@
           unitLoss.textContent = `共 ${formatMass(initTotal)} ☀️`;
         }
 
-        const isWan = state.massScale === 10000;
+        const unitTag = state.massScale === 1e8 ? '亿' : (state.massScale === 10000 ? '万' : '');
         lvlBtns.forEach(btn => {
           const a = Number(btn.dataset.a);
           const b = Number(btn.dataset.b);
@@ -1592,8 +1625,8 @@
             : (a === state.massA && b === state.massB);
           btn.classList.toggle('active', active);
           btn.classList.toggle('cleared', state.clearedLevels.has(key));
-          const label = isWan
-            ? (state.bhCount === 3 ? `${a}万×3` : `${a}万×2`)
+          const label = unitTag
+            ? (state.bhCount === 3 ? `${a}${unitTag}×3` : `${a}${unitTag}×2`)
             : (state.bhCount === 3 ? `${a}×3` : key);
           btn.textContent = state.clearedLevels.has(key) ? `${label}✓` : label;
         });
@@ -1804,7 +1837,7 @@
           const sorted = [...state.records].sort((a, b) => a.total - b.total);
           const low = sorted[0];
           const high = sorted[sorted.length - 1];
-          const ratio = (high.energyJ / low.energyJ).toFixed(2);
+          const ratio = formatRatio(high.energyJ / low.energyJ);
 
           if (state.guess === 'larger') {
             trophyTitle.textContent = '🏆 猜对啦！“小小黑洞探险家”勋章';
@@ -1886,7 +1919,7 @@
         chartCtx.clearRect(0, 0, w, h);
 
         if (state.records.length === 0) {
-          chartUnit.innerHTML = state.massScale === 10000 ? '× 10<sup>7</sup> foe' : '× 10<sup>3</sup> foe';
+          chartUnit.innerHTML = emptyChartUnitHTML();
           chartCtx.fillStyle = '#9bb5e6';
           chartCtx.font = 'bold 13px "PingFang SC", "Microsoft YaHei", sans-serif';
           chartCtx.textAlign = 'center';

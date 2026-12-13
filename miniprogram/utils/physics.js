@@ -10,6 +10,7 @@ function cleanNumber(n) {
 }
 
 function formatMass(m) {
+  if (m >= 1e8) return `${cleanNumber(m / 1e8)}亿`;
   if (m >= 10000) return `${cleanNumber(m / 10000)}万`;
   return cleanNumber(m);
 }
@@ -62,7 +63,8 @@ function computeMerger(m1, m2, m3) {
   const tntTons = energyJ / TNT_JOULES_PER_TON;
 
   let rank = '✨ 宇宙烟花级';
-  if (total >= 10000) rank = '🌌 宇宙巨兽级';
+  if (total >= 1e8) rank = '🪐 宇宙主宰级';
+  else if (total >= 10000) rank = '🌌 宇宙巨兽级';
   else if (total >= 120) rank = '👑 星系震撼级';
   else if (total >= 60) rank = '🔥 超新星风暴级';
   else if (total >= 40) rank = '⚡ 超级爆发级';
