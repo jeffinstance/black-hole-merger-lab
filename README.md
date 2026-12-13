@@ -42,3 +42,37 @@
 2. 选择「导入项目」，目录选择本仓库的 `miniprogram/`，填入你的微信小程序 **AppID**。
 3. 在模拟器或手机「真机预览」中测试，确认无误后点击「上传」即可生成体验版或提交审核发布。
 
+## 项目结构与工程脚本（零依赖）
+
+```text
+.
+├── index.html                  # 桌面端网页版（引入 shared/physics.js）
+├── mobile.html                 # 移动端网页版（引入 shared/physics.js）
+├── shared/
+│   └── physics.js              # 物理常量、格式化与计算单一事实来源（UMD 模块）
+├── miniprogram/
+│   ├── utils/physics.js        # 由 scripts/sync.js 从 shared/physics.js 自动同步生成
+│   ├── utils/sound.js          # 微信小程序 WebAudio 音效模块
+│   └── pages/lab/              # 小程序实验室页面
+└── scripts/
+    ├── sync.js                 # 同步小程序物理模块 & 导出独立单文件 HTML
+    └── test.js                 # Node 自动化语法、防回归与物理计算校验脚本
+```
+
+常用命令（仅需 Node.js，无需安装任何 npm 依赖）：
+
+```bash
+# 同步 shared/physics.js -> miniprogram/utils/physics.js
+node scripts/sync.js
+
+# 仅校验同步一致性（不改写文件）
+node scripts/sync.js --check
+
+# 基于 index.html 导出可双击直接运行的单文件离线版 HTML
+node scripts/sync.js --standalone dist/黑洞合并实验室.html
+
+# 运行完整自动化校验（同步一致性、语法、防回归规则、物理计算与单文件导出自测）
+node scripts/test.js
+```
+
+

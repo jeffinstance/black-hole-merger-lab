@@ -37,18 +37,6 @@ function bhRadius(mass) {
   return Math.min(46, 11 + Math.pow(mass, 0.35) * 4.4);
 }
 
-function getEmptyChartExp(scale) {
-  if (scale === 1e8) return '11';
-  if (scale === 10000) return '7';
-  return '3';
-}
-
-function formatRatio(r) {
-  if (r >= 1e8) return `${physics.cleanNumber(r / 1e8)}亿`;
-  if (r >= 10000) return `${physics.cleanNumber(r / 10000)}万`;
-  return r.toFixed(2);
-}
-
 Page({
   data: {
     tab: 'lab',
@@ -311,7 +299,7 @@ Page({
           : '☀️ 已切回常规级：质量 5–300 ☀️'
     };
     if (this.records.length === 0) {
-      nextData.chartUnitExp = getEmptyChartExp(scale);
+      nextData.chartUnitExp = String(physics.getEmptyChartExp(scale));
     }
     this.setData(nextData);
 
@@ -580,7 +568,7 @@ Page({
     this.setData({
       latest: null,
       recordCount: 0,
-      chartUnitExp: getEmptyChartExp(this.data.massScale),
+      chartUnitExp: String(physics.getEmptyChartExp(this.data.massScale)),
       displayRecords: [],
       presets: this.data.presets.map(p => ({ ...p, cleared: false }))
     });
@@ -607,7 +595,7 @@ Page({
       const sorted = this.records.slice().sort((a, b) => a.total - b.total);
       const low = sorted[0];
       const high = sorted[sorted.length - 1];
-      const ratio = formatRatio(high.energyJ / low.energyJ);
+      const ratio = physics.formatRatio(high.energyJ / low.energyJ);
 
       if (this.data.guess === 'larger') {
         trophyTitle = '🏆 猜对啦！“小小黑洞探险家”勋章';
@@ -1942,7 +1930,7 @@ Page({
         ctx.clearRect(0, 0, w, h);
 
         if (this.records.length === 0) {
-          const emptyExp = getEmptyChartExp(this.data.massScale);
+          const emptyExp = String(physics.getEmptyChartExp(this.data.massScale));
           if (emptyExp !== this.data.chartUnitExp) {
             this.setData({ chartUnitExp: emptyExp });
           }
@@ -1954,9 +1942,7 @@ Page({
         }
 
         const shown = this.records.slice(-5);
-        const maxEnergy = Math.max.apply(null, shown.map(r => r.energyFoe).concat([1e3]));
-        const chartExp = maxEnergy >= 1e6 ? Math.floor(Math.log10(maxEnergy)) - 1 : 3;
-        const chartDiv = Math.pow(10, chartExp);
+        const { exp: chartExp, divisor: chartDiv } = physics.getChartScale(shown, this.data.massScale);
         if (String(chartExp) !== this.data.chartUnitExp) {
           this.setData({ chartUnitExp: String(chartExp) });
         }
