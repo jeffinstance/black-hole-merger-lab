@@ -166,10 +166,12 @@ test('精简冗余元素防回归（无 #modeHint、无常驻重置按钮、猜�
   for (const [label, content] of [['index.html', desktop], ['mobile.html', mobile]]) {
     assert.strictEqual(/id=["']modeHint["']/.test(content), false, `${label} 不应保留 #modeHint`);
     assert.strictEqual(/id=["']resetBtn["']/.test(content), false, `${label} 不应保留常驻 #resetBtn`);
+    assert.strictEqual(/id=["']exportPngBtn["']/.test(content), false, `${label} 不应保留 #exportPngBtn`);
+    assert.strictEqual(/id=["']exportCsvBtn["']/.test(content), false, `${label} 不应保留 #exportCsvBtn`);
+    assert.strictEqual(content.includes('buildRecordsCSV'), false, `${label} 不应保留 buildRecordsCSV`);
     assert.ok(content.includes('再合并一次'), `${label} 完成后应支持“再合并一次”`);
     assert.ok(content.includes('REAL_EVENTS'), `${label} 应接入真实天文事件预设`);
     assert.ok(content.includes('getLogChartScale'), `${label} 应接入对数刻度图`);
-    assert.ok(content.includes('buildRecordsCSV'), `${label} 应接入 CSV 导出`);
     assert.ok(content.includes('clampRecoilDuration'), `${label} 应接入 1–10 秒反冲时长`);
     assert.ok(content.includes('getMaxBaseMass'), `${label} 应接入 getMaxBaseMass 动态上限`);
   }
@@ -194,13 +196,21 @@ test('精简冗余元素防回归（无 #modeHint、无常驻重置按钮、猜�
   assert.ok(desktop.includes('guess-row'), '桌面版顶部猜想栏应常驻保留');
   assert.ok(mobile.includes('guess-card'), '移动版顶部猜想栏应常驻保留');
 
+  assert.strictEqual(mpWxml.includes('reportCanvas'), false, 'lab.wxml 不应保留 #reportCanvas');
+  assert.strictEqual(mpWxml.includes('exportReportImage'), false, 'lab.wxml 不应保留 exportReportImage');
+  assert.strictEqual(mpWxml.includes('copyRecordsCSV'), false, 'lab.wxml 不应保留 copyRecordsCSV');
+  assert.strictEqual(mpWxss.includes('.export-row'), false, 'lab.wxss 不应保留 .export-row 样式');
+  assert.strictEqual(mpWxss.includes('.report-canvas-hidden'), false, 'lab.wxss 不应保留 .report-canvas-hidden 样式');
+
   const mpJs = readText('miniprogram/pages/lab/lab.js');
   assert.strictEqual(mpJs.includes('pickPreset'), false, 'lab.js 不应保留 pickPreset');
   assert.strictEqual(mpJs.includes('clearedKeys'), false, 'lab.js 不应保留 clearedKeys');
+  assert.strictEqual(mpJs.includes('exportReportImage'), false, 'lab.js 不应保留 exportReportImage');
+  assert.strictEqual(mpJs.includes('copyRecordsCSV'), false, 'lab.js 不应保留 copyRecordsCSV');
+  assert.strictEqual(mpJs.includes('buildRecordsCSV'), false, 'lab.js 不应保留 buildRecordsCSV');
   assert.ok(mpJs.includes('REAL_EVENTS'), '小程序应接入 REAL_EVENTS');
   assert.ok(mpJs.includes('getMaxBaseMass'), '小程序应接入 getMaxBaseMass');
   assert.ok(mpJs.includes('getLogChartScale'), '小程序应接入 getLogChartScale');
-  assert.ok(mpJs.includes('buildRecordsCSV'), '小程序应接入 buildRecordsCSV');
   assert.ok(mpJs.includes('clampRecoilDuration'), '小程序应接入 clampRecoilDuration');
   assert.ok(mpJs.includes('再合并一次'), '小程序完成后应切换主按钮为“再合并一次”');
 });
@@ -543,35 +553,6 @@ test('computeCosmicEquivalents：超新星与太阳寿命趣味换算', () => {
 
   const eqZero = physics.computeCosmicEquivalents(0, 0);
   assert.strictEqual(eqZero.supernovae, 0);
-});
-
-test('buildRecordsCSV：带 UTF-8 BOM、反冲速度与超新星换算列', () => {
-  const r1 = physics.computeMerger(36, 29);
-  r1.recoilSpeedKms = 320;
-  r1.isSuperkick = false;
-  r1.massScale = 1;
-  r1.eventLabel = 'GW150914';
-
-  const r2 = physics.computeMerger(10, 10);
-  r2.recoilSpeedKms = 4950;
-  r2.recoilDuration = 10;
-  r2.recoilDistanceKm = 49500;
-  r2.isSuperkick = true;
-  r2.massScale = 1;
-  r2.eventLabel = '';
-
-  const csvBom = physics.buildRecordsCSV([r1, r2]);
-  assert.strictEqual(csvBom.charCodeAt(0), 0xFEFF, '默认应包含 UTF-8 BOM');
-  assert.ok(csvBom.includes('反冲速度'), 'CSV 表头应包含反冲速度列');
-  assert.ok(csvBom.includes('反冲时长(秒)'), 'CSV 表头应包含反冲时长列');
-  assert.ok(csvBom.includes('反冲路程(千米)'), 'CSV 表头应包含反冲路程列');
-  assert.ok(csvBom.includes('超新星'), 'CSV 表头应包含超新星换算列');
-  assert.ok(csvBom.includes('GW150914'), 'CSV 应保留真实案例标签');
-  assert.ok(csvBom.includes('4950'), 'CSV 应包含反冲速度数值');
-  assert.ok(csvBom.includes('49500'), 'CSV 应包含反冲路程数值');
-
-  const csvNoBom = physics.buildRecordsCSV([r1], { bom: false });
-  assert.notStrictEqual(csvNoBom.charCodeAt(0), 0xFEFF, 'bom: false 时不应含 BOM');
 });
 
 console.log('\n5. 独立单文件导出自测（scripts/sync.js --standalone）');

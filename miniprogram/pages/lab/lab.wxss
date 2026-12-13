@@ -796,33 +796,6 @@
   display: block;
 }
 
-.export-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.export-btn {
-  flex: 1;
-  text-align: center;
-  padding: 8px 6px;
-  border-radius: 11px;
-  border: 1px solid rgba(92, 232, 255, 0.42);
-  background: rgba(92, 232, 255, 0.14);
-  color: #dff7ff;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.report-canvas-hidden {
-  position: fixed;
-  left: -9999px;
-  top: 0;
-  width: 860px;
-  height: 860px;
-  pointer-events: none;
-}
-
 .record-list {
   display: flex;
   flex-direction: column;

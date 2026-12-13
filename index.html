@@ -1299,8 +1299,6 @@
       <div class="board-head">
         <div class="board-title">📊 我的实验对比图</div>
         <div class="board-actions">
-          <button id="exportPngBtn" class="pill-btn" type="button" disabled title="先完成至少 1 次合并即可导出">🖼 导出报告图</button>
-          <button id="exportCsvBtn" class="pill-btn" type="button" disabled title="先完成至少 1 次合并即可导出">📄 导出 CSV</button>
           <button id="clearBtn" class="pill-btn" type="button">🗑 清空重玩</button>
         </div>
       </div>
@@ -1402,7 +1400,6 @@
         getChartScale,
         getLogChartScale,
         computeCosmicEquivalents,
-        buildRecordsCSV,
         computeMerger,
         computeRecoil
       } = window.BHPhysics;
@@ -1534,8 +1531,6 @@
       const subRecoil = document.getElementById('subRecoil');
       const funCompare = document.getElementById('funCompare');
 
-      const exportPngBtn = document.getElementById('exportPngBtn');
-      const exportCsvBtn = document.getElementById('exportCsvBtn');
       const clearBtn = document.getElementById('clearBtn');
       const logBody = document.getElementById('logBody');
       const trophyBanner = document.getElementById('trophyBanner');
@@ -2229,8 +2224,6 @@
         const starsEarned = Math.min(5, uniqueTotals);
         starCounter.textContent = `⭐ 探究星：${starsEarned} / 5`;
         const hasRecs = state.records.length > 0;
-        exportPngBtn.disabled = !hasRecs;
-        exportCsvBtn.disabled = !hasRecs;
 
         if (!hasRecs) {
           logBody.innerHTML = `
@@ -2469,146 +2462,6 @@
         chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         renderBarChart(chartCtx, w, h, getFilteredRecords(), { updateUnit: true, maxBars: 6 });
       }
-
-      // Export CSV & PNG Report
-      exportCsvBtn.addEventListener('click', () => {
-        if (state.records.length === 0) return;
-        const csv = buildRecordsCSV(state.records);
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '黑洞合并实验记录.csv';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      });
-
-      exportPngBtn.addEventListener('click', () => {
-        if (state.records.length === 0) return;
-        const recs = state.records;
-        const w = 1080;
-        const rowH = 38;
-        const tableTop = 445;
-        const h = Math.max(660, tableTop + 56 + recs.length * rowH + 64);
-        const off = document.createElement('canvas');
-        off.width = w;
-        off.height = h;
-        const c = off.getContext('2d');
-
-        // Background
-        const bg = c.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#131d47');
-        bg.addColorStop(1, '#070b1f');
-        c.fillStyle = bg;
-        c.fillRect(0, 0, w, h);
-
-        // Header
-        c.fillStyle = '#ffe885';
-        c.font = 'bold 30px "PingFang SC", "Microsoft YaHei", sans-serif';
-        c.textAlign = 'left';
-        c.fillText('🌌 黑洞合并实验室 · 科学探究报告', 40, 56);
-
-        const uniqueStars = Math.min(5, new Set(recs.map(r => r.total)).size);
-        const nowStr = new Date().toLocaleString('zh-CN', { hour12: false });
-        c.fillStyle = '#b4c9f5';
-        c.font = '15px "PingFang SC", "Microsoft YaHei", sans-serif';
-        c.fillText(`实验时间：${nowStr}    ｜    共完成 ${recs.length} 次合并    ｜    探究星：${uniqueStars} / 5 ⭐`, 40, 88);
-
-        // Guess box
-        c.fillStyle = 'rgba(26, 39, 92, 0.85)';
-        c.strokeStyle = 'rgba(145, 186, 255, 0.42)';
-        c.lineWidth = 1.5;
-        c.beginPath();
-        c.roundRect(40, 108, w - 80, 54, 14);
-        c.fill();
-        c.stroke();
-        c.fillStyle = '#eaf3ff';
-        c.font = 'bold 16px "PingFang SC", "Microsoft YaHei", sans-serif';
-        const guessLabel = state.guess ? `我的科学猜想：${guessTextMap[state.guess]}` : '我的科学猜想：尚未选择';
-        c.fillText(`🧑‍🚀 ${guessLabel}`, 58, 141);
-
-        // Chart Panel
-        c.fillStyle = 'rgba(7, 12, 34, 0.86)';
-        c.strokeStyle = 'rgba(145, 186, 255, 0.35)';
-        c.beginPath();
-        c.roundRect(40, 178, w - 80, 245, 16);
-        c.fill();
-        c.stroke();
-        c.fillStyle = '#cfe0ff';
-        c.font = 'bold 15px "PingFang SC", "Microsoft YaHei", sans-serif';
-        const modeDesc = state.chartScaleMode === 'log' ? '对数刻度 log10(foe)' : '线性刻度';
-        const tierDesc = state.chartTierFilter === 'all' ? '全部量级' : getMassScaleTierLabel(state.chartTierFilter);
-        c.fillText(`📊 释放能量对比柱状图（${modeDesc} · ${tierDesc}）`, 58, 206);
-
-        const chartRecs = getFilteredRecords();
-        const chartSub = document.createElement('canvas');
-        chartSub.width = w - 112;
-        chartSub.height = 195;
-        renderBarChart(chartSub.getContext('2d'), chartSub.width, chartSub.height, chartRecs.length ? chartRecs : recs, {
-          updateUnit: false,
-          maxBars: 10
-        });
-        c.drawImage(chartSub, 56, 218);
-
-        // Table
-        c.fillStyle = '#ffe885';
-        c.font = 'bold 17px "PingFang SC", "Microsoft YaHei", sans-serif';
-        c.fillText('📋 完整实验记录表', 40, tableTop - 8);
-
-        const cols = [
-          { title: '#', x: 64 },
-          { title: '黑洞组合 / 案例', x: 205 },
-          { title: '损失质量', x: 400 },
-          { title: '释放能量 (foe)', x: 550 },
-          { title: '反冲速度', x: 720 },
-          { title: '超新星换算', x: 915 }
-        ];
-        c.fillStyle = 'rgba(40, 56, 118, 0.72)';
-        c.beginPath();
-        c.roundRect(40, tableTop + 4, w - 80, 38, 10);
-        c.fill();
-        c.fillStyle = '#eaf3ff';
-        c.font = 'bold 14px "PingFang SC", "Microsoft YaHei", sans-serif';
-        c.textAlign = 'center';
-        cols.forEach(col => c.fillText(col.title, col.x, tableTop + 28));
-
-        recs.forEach((r, idx) => {
-          const ry = tableTop + 44 + idx * rowH;
-          c.fillStyle = idx % 2 === 0 ? 'rgba(15, 24, 62, 0.75)' : 'rgba(22, 34, 82, 0.6)';
-          c.fillRect(40, ry, w - 80, rowH);
-          const eSci = toScientificParts(r.energyFoe, 2);
-          const eq = computeCosmicEquivalents(r.energyFoe, r.energyJ);
-          const spd = typeof r.recoilSpeedKms === 'number' ? r.recoilSpeedKms : 0;
-          const combo = r.eventLabel ? `${r.eventLabel} (${r.comboText})` : `${r.comboText} ☀️`;
-          c.font = '13.5px "PingFang SC", "Microsoft YaHei", sans-serif';
-          c.fillStyle = '#cfe0ff';
-          c.fillText(`#${idx + 1}`, cols[0].x, ry + 24);
-          c.fillStyle = '#ffffff';
-          c.fillText(combo, cols[1].x, ry + 24);
-          c.fillStyle = '#ffd059';
-          c.fillText(`${formatMass(r.loss)} ☀️`, cols[2].x, ry + 24);
-          c.fillStyle = '#8af1ff';
-          c.fillText(`${eSci.mantissa}×10^${eSci.exp}`, cols[3].x, ry + 24);
-          c.fillStyle = r.isSuperkick ? '#ffd059' : (spd > 0 ? '#7ef7bf' : '#b4c9f5');
-          c.fillText(r.isSuperkick ? `⚡ ${spd} km/s` : `${spd} km/s`, cols[4].x, ry + 24);
-          c.fillStyle = '#d9c6ff';
-          c.fillText(eq.supernovaeText, cols[5].x, ry + 24);
-        });
-
-        c.textAlign = 'left';
-        c.fillStyle = '#8ea7d8';
-        c.font = '12.5px "PingFang SC", "Microsoft YaHei", sans-serif';
-        c.fillText('💡 简化模型说明：假设合并损失 5% 总质量；1 foe = 10⁴⁴ J ≈ 1 颗超新星爆发能量；太阳一生总辐射 ≈ 1.21 foe。', 40, h - 22);
-
-        const link = document.createElement('a');
-        link.href = off.toDataURL('image/png');
-        link.download = '黑洞合并实验报告.png';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-      });
 
       // Cute Cosmic Canvas Animation
       const stars = Array.from({ length: 90 }, () => ({

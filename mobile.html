@@ -905,30 +905,6 @@
       color: #ffffff;
     }
 
-    .export-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .export-btn {
-      flex: 1;
-      appearance: none;
-      border: 1px solid rgba(92, 232, 255, 0.42);
-      background: rgba(92, 232, 255, 0.14);
-      color: #dff7ff;
-      padding: 6px 8px;
-      border-radius: 10px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .export-btn:disabled {
-      opacity: 0.42;
-    }
-
     /* Tab 2: Comparison View */
     .panel {
       background: var(--card);
@@ -1399,10 +1375,6 @@
             </div>
           </div>
           <canvas id="chartCanvas" aria-label="能量对比柱状图"></canvas>
-          <div class="export-row">
-            <button id="exportPngBtn" class="export-btn" type="button" disabled>🖼 导出报告图</button>
-            <button id="exportCsvBtn" class="export-btn" type="button" disabled>📄 导出 CSV</button>
-          </div>
         </div>
 
         <div class="panel">
@@ -1473,7 +1445,6 @@
         getMassScaleTier,
         getLogChartScale,
         computeCosmicEquivalents,
-        buildRecordsCSV,
         computeMerger,
         computeRecoil
       } = window.BHPhysics;
@@ -1602,8 +1573,6 @@
       const chartUnit = document.getElementById('chartUnit');
       const chartScaleBtns = Array.from(document.querySelectorAll('.chart-scale-btn'));
       const chartTierBtns = Array.from(document.querySelectorAll('.chart-tier-btn'));
-      const exportPngBtn = document.getElementById('exportPngBtn');
-      const exportCsvBtn = document.getElementById('exportCsvBtn');
       const eventBtns = Array.from(document.querySelectorAll('.event-btn'));
       const eventBanner = document.getElementById('eventBanner');
       const massASlider = document.getElementById('massASlider');
@@ -2358,9 +2327,6 @@
             .join('');
         }
 
-        exportPngBtn.disabled = state.records.length === 0;
-        exportCsvBtn.disabled = state.records.length === 0;
-
         updateGuessUI();
         if (state.tab === 'compare') drawChart();
       }
@@ -2401,208 +2367,6 @@
           drawChart();
         });
       });
-
-      function exportRecordsCSV() {
-        if (state.records.length === 0) return;
-        const csv = buildRecordsCSV(state.records);
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '黑洞合并实验记录.csv';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-
-      function exportReportImage() {
-        if (state.records.length === 0) return;
-        const rows = state.records.slice(-12);
-        const W = 920;
-        const chartH = 260;
-        const tableTop = 148 + chartH + 26;
-        const rowH = 34;
-        const H = tableTop + 44 + rows.length * rowH + 46;
-
-        const c = document.createElement('canvas');
-        c.width = W;
-        c.height = H;
-        const g = c.getContext('2d');
-
-        const bg = g.createLinearGradient(0, 0, 0, H);
-        bg.addColorStop(0, '#0c1334');
-        bg.addColorStop(1, '#050819');
-        g.fillStyle = bg;
-        g.fillRect(0, 0, W, H);
-
-        g.fillStyle = '#ffe270';
-        g.font = 'bold 26px "PingFang SC", "Microsoft YaHei", sans-serif';
-        g.textAlign = 'left';
-        g.fillText('🌌 黑洞合并实验室 · 科学探究报告', 34, 52);
-
-        const guessText = state.guess === 'larger' ? '更大' : state.guess === 'smaller' ? '更小' : state.guess === 'same' ? '一样' : '未填写';
-        g.fillStyle = '#bcd3ff';
-        g.font = 'bold 14px "PingFang SC", "Microsoft YaHei", sans-serif';
-        g.fillText(`科学猜想：黑洞更重时释放能量【${guessText}】  |  共完成 ${state.records.length} 组模拟  |  刻度：${state.chartScale === 'log' ? '对数' : '线性'}`, 34, 84);
-        g.fillStyle = '#8fa9db';
-        g.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
-        g.fillText('模型说明：简化质量损失比例 5%，E = mc²，1 foe = 10⁴⁴ J ≈ 1 颗典型超新星爆发能量', 34, 108);
-
-        const bx = 34, by = 132, bw = W - 68, bh = chartH;
-        g.fillStyle = 'rgba(20, 31, 74, 0.92)';
-        g.strokeStyle = 'rgba(145, 186, 255, 0.35)';
-        g.lineWidth = 1.5;
-        g.beginPath();
-        g.roundRect(bx, by, bw, bh, 16);
-        g.fill();
-        g.stroke();
-
-        const filtered = getFilteredChartRecords();
-        const shown = (filtered.length > 0 ? filtered : state.records).slice(-8);
-        const padL = 62, padR = 24, padT = 36, padB = 46;
-        const plotW = bw - padL - padR;
-        const plotH = bh - padT - padB;
-        const isLog = state.chartScale === 'log';
-        const logInfo = isLog ? getLogChartScale(shown) : null;
-        const linInfo = !isLog ? getChartScale(shown, state.massScale) : null;
-        const maxVal = !isLog ? Math.max(...shown.map(r => r.energyFoe / linInfo.divisor), 1) * 1.24 : 1;
-
-        g.fillStyle = '#9ec0ff';
-        g.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-        g.textAlign = 'right';
-        g.fillText(isLog ? '对数刻度 log₁₀(foe)' : `线性刻度 (× 10^${linInfo.exp} foe)`, bx + bw - 18, by + 22);
-
-        g.strokeStyle = 'rgba(145, 186, 255, 0.16)';
-        g.fillStyle = '#93addb';
-        g.font = '11px system-ui, sans-serif';
-        if (isLog) {
-          const span = Math.max(1, logInfo.maxExp - logInfo.minExp);
-          logInfo.ticks.forEach((tk, idx) => {
-            const frac = (tk - logInfo.minExp) / span;
-            const y = by + padT + plotH - frac * plotH;
-            g.beginPath();
-            g.moveTo(bx + padL, y);
-            g.lineTo(bx + bw - padR, y);
-            g.stroke();
-            g.fillText(logInfo.tickLabels[idx], bx + padL - 8, y + 4);
-          });
-        } else {
-          for (let i = 0; i <= 3; i++) {
-            const y = by + padT + plotH - (plotH * i) / 3;
-            g.beginPath();
-            g.moveTo(bx + padL, y);
-            g.lineTo(bx + bw - padR, y);
-            g.stroke();
-            g.fillText(((maxVal * i) / 3).toFixed(1), bx + padL - 8, y + 4);
-          }
-        }
-
-        const palette = [
-          ['#ffd059', '#ff7b54'],
-          ['#5ce8ff', '#5f7cff'],
-          ['#7ef7bf', '#2ec4b6'],
-          ['#ff9ae0', '#9b6dff']
-        ];
-        const gap = Math.max(12, Math.min(24, plotW / (shown.length * 3.5)));
-        const barW = Math.min(54, (plotW - gap * (shown.length + 1)) / shown.length);
-        const startX = bx + padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
-
-        shown.forEach((rec, i) => {
-          let frac = 0;
-          let topLabel = '';
-          if (isLog) {
-            const span = Math.max(1, logInfo.maxExp - logInfo.minExp);
-            frac = Math.max(0.04, Math.min(1, (Math.log10(Math.max(1e-9, rec.energyFoe)) - logInfo.minExp) / span));
-            topLabel = formatCompactSci(rec.energyFoe, 1);
-          } else {
-            const val = rec.energyFoe / linInfo.divisor;
-            frac = Math.max(0.04, val / maxVal);
-            topLabel = val >= 0.01 ? val.toFixed(2) : '<0.01';
-          }
-          const barH = Math.max(10, frac * plotH);
-          const x = startX + i * (barW + gap);
-          const y = by + padT + plotH - barH;
-          const [cTop, cBot] = palette[i % palette.length];
-          const grad = g.createLinearGradient(0, y, 0, by + padT + plotH);
-          grad.addColorStop(0, cTop);
-          grad.addColorStop(1, cBot);
-          g.fillStyle = grad;
-          g.beginPath();
-          g.roundRect(x, y, barW, barH, [8, 8, 0, 0]);
-          g.fill();
-
-          g.fillStyle = '#fff5cf';
-          g.font = 'bold 11px system-ui, sans-serif';
-          g.textAlign = 'center';
-          g.fillText(topLabel, x + barW / 2, y - 6);
-          g.fillStyle = '#e5f0ff';
-          g.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
-          g.fillText(rec.eventLabel || rec.comboText, x + barW / 2, by + padT + plotH + 17);
-          g.fillStyle = '#8fa8d9';
-          g.font = '10px system-ui, sans-serif';
-          g.fillText(`共${formatMass(rec.total)}☀️`, x + barW / 2, by + padT + plotH + 33);
-        });
-
-        // Data Table
-        const cols = [
-          { title: '#', x: 46, align: 'left' },
-          { title: '组合 / 案例', x: 84, align: 'left' },
-          { title: '总质量(☀️)', x: 274, align: 'left' },
-          { title: '损失(☀️)', x: 386, align: 'left' },
-          { title: '释放能量(foe)', x: 492, align: 'left' },
-          { title: '反冲速度', x: 626, align: 'left' },
-          { title: '超新星换算', x: 744, align: 'left' }
-        ];
-        g.fillStyle = 'rgba(20, 31, 74, 0.92)';
-        g.beginPath();
-        g.roundRect(34, tableTop, W - 68, 36 + rows.length * rowH + 8, 14);
-        g.fill();
-
-        g.fillStyle = '#82eeff';
-        g.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-        cols.forEach(col => {
-          g.textAlign = col.align;
-          g.fillText(col.title, col.x, tableTop + 23);
-        });
-
-        rows.forEach((r, idx) => {
-          const ry = tableTop + 36 + idx * rowH;
-          if (idx % 2 === 1) {
-            g.fillStyle = 'rgba(255, 255, 255, 0.04)';
-            g.fillRect(40, ry - 18, W - 80, rowH);
-          }
-          const eq = computeCosmicEquivalents(r.energyFoe, r.energyJ);
-          const recSpeed = Number.isFinite(r.recoilSpeedKms) ? r.recoilSpeedKms : 0;
-          const combo = r.eventLabel ? `${r.eventLabel} (${r.comboText})` : r.comboText;
-          const vals = [
-            String(state.records.length - rows.length + idx + 1),
-            combo.slice(0, 22),
-            formatMass(r.total),
-            formatMass(r.loss),
-            formatCompactSci(r.energyFoe, 2),
-            r.isSuperkick ? `⚡ ${recSpeed} km/s` : `${recSpeed} km/s`,
-            eq.supernovaeText
-          ];
-          g.fillStyle = '#eaf2ff';
-          g.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
-          cols.forEach((col, ci) => {
-            g.textAlign = col.align;
-            g.fillText(vals[ci], col.x, ry + 2);
-          });
-        });
-
-        const url = c.toDataURL('image/png');
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '黑洞合并实验报告.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      }
-
-      exportCsvBtn.addEventListener('click', exportRecordsCSV);
-      exportPngBtn.addEventListener('click', exportReportImage);
 
       // Portrait Bar Chart (supports Linear / Log & Mass Tier Filter)
       function drawChart() {

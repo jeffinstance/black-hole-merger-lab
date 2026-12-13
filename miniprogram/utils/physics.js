@@ -306,76 +306,6 @@
     };
   }
 
-  function escapeCsvCell(val) {
-    const str = val === null || typeof val === 'undefined' ? '' : String(val);
-    if (/[",\r\n]/.test(str)) {
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-    return str;
-  }
-
-  function buildRecordsCSV(records, options) {
-    const includeBom = !options || options.bom !== false;
-    const headers = [
-      '次数',
-      '案例/模式',
-      '黑洞组合(太阳质量)',
-      '量级',
-      '总质量(太阳质量)',
-      '损失质量(太阳质量)',
-      '合体后质量(太阳质量)',
-      '释放能量(foe)',
-      'TNT当量(吨)',
-      '反冲速度(km/s)',
-      '反冲时长(秒)',
-      '反冲路程(千米)',
-      '反冲类型',
-      '超新星换算',
-      '太阳一生换算'
-    ];
-    const lines = [headers.map(escapeCsvCell).join(',')];
-    const list = Array.isArray(records) ? records : [];
-
-    for (let i = 0; i < list.length; i++) {
-      const r = list[i];
-      if (!r) continue;
-      const tier = getMassScaleTier(r);
-      const eSci = toScientificParts(r.energyFoe, 2);
-      const tSci = toScientificParts(r.tntTons, 2);
-      const eq = computeCosmicEquivalents(r.energyFoe, r.energyJ);
-      const recoilKms = typeof r.recoilSpeedKms === 'number' ? r.recoilSpeedKms : 0;
-      const recoilDur = clampRecoilDuration(r.recoilDuration);
-      const recoilDistKm = typeof r.recoilDistanceKm === 'number'
-        ? r.recoilDistanceKm
-        : computeRecoilDistanceKm(recoilKms, recoilDur);
-      const recoilType = r.isSuperkick
-        ? '超级反冲(高速自旋)'
-        : recoilKms > 0
-          ? '普通反冲'
-          : '无明显反冲';
-      const row = [
-        i + 1,
-        r.eventLabel || (r.isTriple ? '三黑洞连环' : '双黑洞'),
-        r.comboText || (r.isTriple ? `${formatMass(r.m1)}+${formatMass(r.m2)}+${formatMass(r.m3)}` : `${formatMass(r.m1)}+${formatMass(r.m2)}`),
-        getMassScaleTierLabel(tier),
-        r.totalText || formatMass(r.total),
-        r.lossText || formatMass(r.loss),
-        r.finalMassText || formatMass(r.finalMass),
-        eSci.exp ? `${eSci.mantissa}×10^${eSci.exp}` : eSci.mantissa,
-        tSci.exp ? `${tSci.mantissa}×10^${tSci.exp}` : tSci.mantissa,
-        recoilKms,
-        recoilDur,
-        recoilDistKm,
-        recoilType,
-        eq.supernovaeText,
-        eq.solarLifetimesText
-      ];
-      lines.push(row.map(escapeCsvCell).join(','));
-    }
-
-    return (includeBom ? '\uFEFF' : '') + lines.join('\r\n');
-  }
-
   function computeMerger(m1, m2, m3, options) {
     const isTriple = typeof m3 === 'number' && m3 > 0;
     const longRank = Boolean(options && options.longRank);
@@ -507,7 +437,6 @@
     getChartScale,
     getLogChartScale,
     computeCosmicEquivalents,
-    buildRecordsCSV,
     computeMerger,
     computeRecoil
   };

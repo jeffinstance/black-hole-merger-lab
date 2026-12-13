@@ -309,18 +309,6 @@
           id="chartCanvas"
           class="chart-canvas"
         ></canvas>
-
-        <view class="export-row">
-          <view class="export-btn {{recordCount === 0 ? 'disabled' : ''}}" bindtap="exportReportImage">🖼 生成报告图</view>
-          <view class="export-btn {{recordCount === 0 ? 'disabled' : ''}}" bindtap="copyRecordsCSV">📋 复制数据(CSV)</view>
-        </view>
-
-        <canvas
-          wx:if="{{!sheetOpen}}"
-          type="2d"
-          id="reportCanvas"
-          class="report-canvas-hidden"
-        ></canvas>
       </view>
 
       <view class="panel">
