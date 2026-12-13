@@ -19,7 +19,6 @@
       --cyan: #5ce8ff;
       --green: #52f0a8;
       --pink: #ff79c6;
-      --nav-h: 64px;
     }
 
     * {
@@ -66,45 +65,6 @@
       }
     }
 
-    @media (max-height: 760px) {
-      .view {
-        padding: 7px 10px 8px;
-        gap: 6px;
-      }
-      .guess-card {
-        padding: 7px 10px;
-      }
-      .stage-box {
-        min-height: 150px;
-      }
-      .chip {
-        padding: 5px 5px;
-      }
-      .deck {
-        padding: 8px;
-        gap: 7px;
-      }
-      .mass-card {
-        padding: 6px 8px;
-      }
-      .mass-top {
-        margin-bottom: 4px;
-      }
-      .stepper {
-        margin-bottom: 4px;
-      }
-      .step-btn {
-        width: 32px;
-        height: 32px;
-      }
-      .btn-launch, .btn-reset {
-        height: 44px;
-      }
-      .nav-btn {
-        height: 42px;
-      }
-    }
-
     @supports (height: 100dvh) {
       .shell {
         height: 100dvh;
@@ -117,34 +77,78 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
-      background: rgba(10, 15, 42, 0.85);
-      border-bottom: 1px solid rgba(145, 186, 255, 0.2);
+      gap: 6px;
+      padding: calc(4px + env(safe-area-inset-top, 0px)) 10px 3px;
+      background: rgba(10, 15, 42, 0.88);
       backdrop-filter: blur(10px);
+    }
+
+    /* Top Compact Tab Switcher */
+    .top-tabs {
+      flex-shrink: 0;
+      padding: 1px 10px 5px;
+      background: rgba(10, 15, 42, 0.88);
+      border-bottom: 1px solid rgba(145, 186, 255, 0.22);
+      backdrop-filter: blur(10px);
+    }
+
+    .top-tabs-track {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+      height: 30px;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(6, 10, 30, 0.82);
+      border: 1px solid rgba(145, 186, 255, 0.24);
+    }
+
+    .top-tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--sub);
+      height: 100%;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .top-tab-btn.active {
+      background: linear-gradient(135deg, rgba(92, 232, 255, 0.26), rgba(107, 140, 255, 0.28));
+      border-color: rgba(92, 232, 255, 0.65);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(92, 232, 255, 0.18);
     }
 
     .hud-brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
     }
 
     .hud-logo {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       background: linear-gradient(135deg, #ffd059, #ff7b54);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
+      font-size: 0.95rem;
       flex-shrink: 0;
     }
 
     .hud-title {
-      font-size: 1rem;
+      font-size: 0.92rem;
       font-weight: 900;
       white-space: nowrap;
       overflow: hidden;
@@ -154,32 +158,32 @@
     .hud-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .star-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 5px 10px;
+      gap: 3px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: rgba(255, 208, 89, 0.18);
       border: 1.5px solid rgba(255, 208, 89, 0.55);
       color: #ffe899;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 800;
       white-space: nowrap;
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 1.5px solid var(--border);
       background: rgba(255, 255, 255, 0.08);
       color: #ffffff;
-      font-size: 0.95rem;
+      font-size: 0.84rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -205,10 +209,10 @@
       inset: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 10px 12px 12px;
+      padding: 6px 10px 8px;
       display: none;
       flex-direction: column;
-      gap: 9px;
+      gap: 5px;
     }
 
     .view.active {
@@ -218,9 +222,9 @@
     /* Guess Card (Collapsible!) */
     .guess-card {
       background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px 8px;
       flex-shrink: 0;
     }
 
@@ -228,8 +232,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 0.84rem;
+      gap: 6px;
+      font-size: 0.73rem;
+      line-height: 1.18;
       font-weight: 700;
       color: #eaf2ff;
     }
@@ -243,9 +248,9 @@
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.08);
       color: var(--cyan);
-      font-size: 0.74rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 1px 7px;
       border-radius: 999px;
       cursor: pointer;
       flex-shrink: 0;
@@ -259,8 +264,8 @@
     .guess-btns {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-top: 7px;
+      gap: 5px;
+      margin-top: 3px;
     }
 
     .guess-card.guessed .guess-btns {
@@ -269,12 +274,13 @@
 
     .guess-btn {
       appearance: none;
-      border: 1.5px solid rgba(145, 186, 255, 0.36);
+      border: 1px solid rgba(145, 186, 255, 0.36);
       background: rgba(255, 255, 255, 0.07);
       color: #ffffff;
-      padding: 8px 4px;
-      border-radius: 12px;
-      font-size: 0.82rem;
+      padding: 3px 4px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      line-height: 1.2;
       font-weight: 800;
       cursor: pointer;
       user-select: none;
@@ -294,14 +300,14 @@
     .stage-box {
       position: relative;
       width: 100%;
-      flex: 1;
-      min-height: 195px;
-      max-height: 290px;
-      border-radius: 18px;
+      flex: 1 1 168px;
+      min-height: 148px;
+      max-height: 240px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 2px solid rgba(145, 186, 255, 0.32);
+      border: 1.5px solid rgba(145, 186, 255, 0.32);
       background: #040717;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
     }
 
     #stageCanvas {
@@ -364,41 +370,59 @@
       pointer-events: none;
     }
 
-    /* 4 Compact Result Chips (2x2 grid) */
+    /* 4 Compact Result Chips (2-row 2x2 metric strip) */
     .result-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .chip {
       background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 6px 6px;
-      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 7px;
+      text-align: left;
+      min-width: 0;
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
     .chip.pop {
-      transform: scale(1.04);
+      transform: scale(1.03);
       border-color: var(--gold);
       box-shadow: 0 0 14px rgba(255, 208, 89, 0.28);
     }
 
+    .chip sup {
+      line-height: 0;
+    }
+
+    .chip-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+
     .chip-label {
-      font-size: 0.68rem;
+      font-size: 0.64rem;
+      line-height: 1.18;
       color: var(--sub);
       font-weight: 700;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .chip-val {
-      font-size: 0.88rem;
+      font-size: 0.82rem;
+      line-height: 1.18;
       font-weight: 900;
-      margin-top: 2px;
+      margin-top: 1px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .chip-val.gold { color: var(--gold); }
@@ -407,19 +431,24 @@
     .chip-val.pink { color: #ffb3e6; }
 
     .chip-unit {
-      font-size: 0.64rem;
+      font-size: 0.59rem;
+      line-height: 1.18;
       color: #93addb;
-      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      text-align: right;
     }
 
     .fun-compare {
       background: rgba(255, 208, 89, 0.12);
       border: 1px dashed rgba(255, 208, 89, 0.45);
-      border-radius: 12px;
-      padding: 6px 10px;
-      font-size: 0.75rem;
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 0.69rem;
       color: #ffecad;
-      line-height: 1.45;
+      line-height: 1.3;
       flex-shrink: 0;
     }
 
@@ -427,38 +456,41 @@
       color: #ffffff;
     }
 
-    /* Demo 4-Stage Progress & Playback Bar */
+    /* Demo 4-Stage Progress & Playback Bar (Single Row) */
     .demo-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 6px 8px;
-      border-radius: 13px;
+      gap: 4px;
+      padding: 3px 6px;
+      border-radius: 10px;
       background: var(--card);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       flex-shrink: 0;
     }
 
     .stage-steps {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
+      gap: 3px;
       flex: 1;
-      min-width: 180px;
+      min-width: 0;
     }
 
     .stage-step {
-      padding: 4px 3px;
+      padding: 3px 2px;
       border-radius: 999px;
       border: 1px solid rgba(145, 186, 255, 0.24);
       background: rgba(8, 13, 36, 0.62);
       color: #8ea7d8;
-      font-size: 0.68rem;
+      font-size: 0.63rem;
+      line-height: 1.15;
       font-weight: 800;
       text-align: center;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .stage-step.done {
@@ -475,7 +507,7 @@
 
     .demo-actions {
       display: flex;
-      gap: 5px;
+      gap: 3px;
       flex-shrink: 0;
     }
 
@@ -484,9 +516,10 @@
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.08);
       color: #eaf2ff;
-      padding: 4px 8px;
+      padding: 3px 6px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.64rem;
+      line-height: 1.15;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -526,27 +559,37 @@
     /* Control Deck */
     .deck {
       background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 8px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
-    /* Mode Toggle */
+    /* Combined Mode + Scale Single Row */
+    .combo-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
     .mode-row {
       display: flex;
-      gap: 6px;
+      gap: 2px;
       background: rgba(8, 13, 36, 0.72);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 3px;
+      border-radius: 9px;
+      padding: 2px;
+      flex: 2 1 0;
+      min-width: 0;
     }
 
     .mode-row.scale-row {
-      gap: 4px;
+      flex: 3 1 0;
+      min-width: 0;
+      gap: 2px;
     }
 
     .mode-btn {
@@ -556,17 +599,18 @@
       border: none;
       background: transparent;
       color: #b7cdf6;
-      padding: 6px 8px;
-      border-radius: 9px;
-      font-size: 0.76rem;
+      padding: 4px 4px;
+      border-radius: 7px;
+      font-size: 0.7rem;
+      line-height: 1.2;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
     }
 
     .mode-btn.scale-btn {
-      padding: 6px 4px;
-      font-size: 0.73rem;
+      padding: 4px 3px;
+      font-size: 0.7rem;
     }
 
     .mode-btn.active {
@@ -586,7 +630,7 @@
     .spin-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .spin-toggle {
@@ -596,13 +640,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 6px 9px;
-      border-radius: 11px;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 9px;
       background: rgba(8, 13, 36, 0.72);
       border: 1px solid var(--border);
       color: #cfe0ff;
-      font-size: 0.73rem;
+      font-size: 0.7rem;
+      line-height: 1.2;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -619,9 +664,9 @@
     }
 
     .spin-badge {
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 800;
       background: rgba(255, 255, 255, 0.08);
       color: #9cb6e8;
@@ -636,26 +681,26 @@
     .recoil-dur-box {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px 6px;
-      border-radius: 11px;
+      gap: 3px;
+      padding: 2px 5px;
+      border-radius: 9px;
       background: rgba(8, 13, 36, 0.72);
       border: 1px solid var(--border);
       color: #cfe0ff;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .recoil-dur-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
       border: 1px solid rgba(145, 186, 255, 0.35);
       background: rgba(255, 255, 255, 0.1);
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 900;
       line-height: 1;
       cursor: pointer;
@@ -677,21 +722,22 @@
     .event-box {
       background: rgba(8, 13, 36, 0.62);
       border: 1px solid rgba(255, 208, 89, 0.28);
-      border-radius: 11px;
-      padding: 4px 5px 5px;
+      border-radius: 9px;
+      padding: 3px 5px 4px;
     }
 
     .event-tag {
-      font-size: 0.7rem;
+      font-size: 0.64rem;
+      line-height: 1.15;
       font-weight: 800;
       color: #ffe799;
-      padding: 0 3px 4px;
+      padding: 0 2px 2px;
     }
 
     .event-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
+      gap: 3px;
     }
 
     .event-btn {
@@ -699,9 +745,10 @@
       border: 1px solid transparent;
       background: transparent;
       color: #f3e0ff;
-      padding: 5px 2px;
-      border-radius: 8px;
-      font-size: 0.7rem;
+      padding: 3px 2px;
+      border-radius: 7px;
+      font-size: 0.67rem;
+      line-height: 1.15;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -722,13 +769,13 @@
 
     .event-banner {
       display: none;
-      padding: 6px 9px;
-      border-radius: 10px;
+      padding: 4px 8px;
+      border-radius: 9px;
       background: rgba(201, 139, 255, 0.15);
       border: 1px solid rgba(201, 139, 255, 0.42);
       color: #f2e2ff;
-      font-size: 0.74rem;
-      line-height: 1.45;
+      font-size: 0.69rem;
+      line-height: 1.32;
     }
 
     .event-banner.show {
@@ -739,18 +786,19 @@
       color: #ffe58f;
     }
 
-    /* Dual Side-by-Side Mass Cards (+ full-width 3rd card in triple mode) */
+    /* Dual Side-by-Side Compact 2-Row Mass Cards (+ full-width 3rd card in triple mode) */
     .mass-pair {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 6px;
     }
 
     .mass-card {
       background: var(--card-soft);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 5px 7px;
+      min-width: 0;
     }
 
     .mass-card.hidden { display: none; }
@@ -761,31 +809,37 @@
       border-color: rgba(82, 240, 168, 0.48);
     }
 
-    .mass-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .stepper {
+    .mass-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+    }
+
+    .mass-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
     }
 
     .step-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      border: 1.5px solid var(--border);
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
-      font-size: 1.15rem;
+      font-size: 0.92rem;
+      line-height: 1;
       font-weight: 900;
       cursor: pointer;
       user-select: none;
@@ -804,20 +858,24 @@
     }
 
     .mass-num {
-      font-size: 1rem;
+      font-size: 0.82rem;
       font-weight: 900;
       color: #ffffff;
       text-align: center;
+      min-width: 34px;
+      white-space: nowrap;
     }
 
     .mass-num small {
-      font-size: 0.72rem;
+      font-size: 0.66rem;
       color: var(--gold);
     }
 
     input[type="range"] {
+      display: block;
       width: 100%;
-      height: 6px;
+      height: 5px;
+      margin: 2px 0 1px;
       cursor: pointer;
     }
 
@@ -828,21 +886,21 @@
     /* Launch Row */
     .launch-row {
       display: flex;
-      gap: 8px;
+      gap: 7px;
     }
 
     .btn-launch {
       flex: 1;
-      height: 48px;
+      height: 40px;
       appearance: none;
       border: none;
-      border-radius: 15px;
-      font-size: 1.05rem;
+      border-radius: 12px;
+      font-size: 0.96rem;
       font-weight: 900;
       letter-spacing: 0.03em;
       color: #1c1000;
       background: linear-gradient(135deg, #ffe270 0%, #ff9b3d 55%, #ff5f7e 100%);
-      box-shadow: 0 7px 18px rgba(255, 128, 72, 0.45);
+      box-shadow: 0 5px 14px rgba(255, 128, 72, 0.42);
       cursor: pointer;
       user-select: none;
     }
@@ -856,12 +914,12 @@
     }
 
     .btn-star {
-      height: 48px;
-      padding: 0 12px;
+      height: 40px;
+      padding: 0 11px;
       appearance: none;
       border: 1.5px solid rgba(255, 212, 92, 0.68);
-      border-radius: 15px;
-      font-size: 0.86rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
       font-weight: 900;
       color: #fff3c4;
       background: linear-gradient(135deg, rgba(255, 196, 61, 0.28), rgba(255, 118, 56, 0.3));
@@ -1071,44 +1129,22 @@
       font-size: 0.85rem;
     }
 
-    /* Bottom Navigation Bar */
-    .bottom-nav {
+    /* Single-Layer Bottom Action Dock */
+    .action-dock {
       flex-shrink: 0;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
       background: rgba(9, 14, 38, 0.94);
-      border-top: 1px solid rgba(145, 186, 255, 0.22);
+      border-top: 1px solid rgba(145, 186, 255, 0.24);
       backdrop-filter: blur(12px);
     }
 
-    .nav-btn {
-      appearance: none;
-      border: 1.5px solid transparent;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--sub);
-      height: 46px;
-      border-radius: 14px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .nav-btn.active {
-      background: rgba(92, 232, 255, 0.2);
-      border-color: rgba(92, 232, 255, 0.65);
-      color: #ffffff;
+    .action-dock.hidden {
+      display: none;
     }
 
     .nav-count {
-      font-size: 0.74rem;
-      padding: 1px 7px;
+      font-size: 0.72rem;
+      padding: 1px 6px;
       border-radius: 999px;
       background: rgba(255, 208, 89, 0.22);
       color: #ffe696;
@@ -1180,6 +1216,100 @@
     .sheet-list strong {
       color: #82eeff;
     }
+
+    @media (max-height: 760px) {
+      .view {
+        padding: 4px 10px 6px;
+        gap: 4px;
+      }
+      .stage-box {
+        flex: 1 1 154px;
+        min-height: 140px;
+        max-height: 170px;
+      }
+      .deck {
+        padding: 5px 7px;
+        gap: 4px;
+      }
+    }
+
+    @media (max-height: 740px) {
+      .hud {
+        padding: calc(3px + env(safe-area-inset-top, 0px)) 10px 2px;
+      }
+      .top-tabs {
+        padding: 1px 10px 4px;
+      }
+      .top-tabs-track {
+        height: 28px;
+      }
+      .top-tab-btn {
+        font-size: 0.75rem;
+      }
+      .view {
+        padding: 4px 9px 5px;
+        gap: 4px;
+      }
+      .stage-box {
+        flex: 1 1 138px;
+        min-height: 132px;
+        max-height: 196px;
+      }
+      .fun-compare {
+        padding: 3px 8px;
+        font-size: 0.66rem;
+        line-height: 1.26;
+      }
+      .deck {
+        padding: 4px 7px;
+        gap: 4px;
+      }
+      .action-dock {
+        padding: 5px 10px calc(5px + env(safe-area-inset-bottom, 0px));
+      }
+      .btn-launch, .btn-star {
+        height: 38px;
+      }
+    }
+
+    @media (min-width: 420px) and (max-height: 740px) {
+      .guess-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 4px 8px;
+      }
+      .guess-head {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.71rem;
+      }
+      .guess-btns {
+        margin-top: 0;
+        flex-shrink: 0;
+        gap: 4px;
+      }
+      .guess-btn {
+        padding: 3px 6px;
+        font-size: 0.68rem;
+        white-space: nowrap;
+      }
+      .event-row {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .event-btn {
+        font-size: 0.62rem;
+        padding: 3px 1px;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .stage-box {
+        min-height: 126px;
+        max-height: 142px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1197,6 +1327,17 @@
         <a class="icon-btn" href="index.html?desktop=1" aria-label="切换桌面版" title="切换桌面版">💻</a>
       </div>
     </header>
+
+    <!-- Top Compact Tab Switcher -->
+    <nav class="top-tabs" aria-label="页面切换">
+      <div class="top-tabs-track">
+        <button id="tabLab" class="top-tab-btn active" type="button">🚀 实验室</button>
+        <button id="tabCompare" class="top-tab-btn" type="button">
+          <span>📊 对比图</span>
+          <span id="navCount" class="nav-count">0</span>
+        </button>
+      </div>
+    </nav>
 
     <!-- Main Views -->
     <main class="views">
@@ -1239,24 +1380,32 @@
         <!-- 4 Compact Result Chips -->
         <div class="result-row" aria-label="本次模拟结果">
           <div class="chip" id="chipLoss">
-            <div class="chip-label">✨ 损失质量(5%)</div>
+            <div class="chip-head">
+              <span class="chip-label">✨ 损失(5%)</span>
+              <span class="chip-unit" id="unitLoss">共 20 ☀️</span>
+            </div>
             <div class="chip-val gold" id="valLoss">等待合并</div>
-            <div class="chip-unit" id="unitLoss">共 20 ☀️</div>
           </div>
           <div class="chip" id="chipEnergy">
-            <div class="chip-label">⚡ 释放能量</div>
+            <div class="chip-head">
+              <span class="chip-label">⚡ 释放能量</span>
+              <span class="chip-unit">foe (10<sup>44</sup>J)</span>
+            </div>
             <div class="chip-val cyan" id="valEnergy">—</div>
-            <div class="chip-unit">foe (10<sup>44</sup> J)</div>
           </div>
           <div class="chip" id="chipTnt">
-            <div class="chip-label">💣 TNT 当量</div>
+            <div class="chip-head">
+              <span class="chip-label">💣 TNT 当量</span>
+              <span class="chip-unit">吨 TNT</span>
+            </div>
             <div class="chip-val green" id="valTnt">—</div>
-            <div class="chip-unit">吨 TNT</div>
           </div>
           <div class="chip" id="chipRecoil">
-            <div class="chip-label">🚀 合并反冲速度</div>
+            <div class="chip-head">
+              <span class="chip-label">🚀 反冲速度</span>
+              <span class="chip-unit" id="unitRecoil">普通 / 超级反冲</span>
+            </div>
             <div class="chip-val pink" id="valRecoil">—</div>
-            <div class="chip-unit" id="unitRecoil">普通 / 超级反冲</div>
           </div>
         </div>
 
@@ -1272,15 +1421,17 @@
 
         <!-- Thumb-Friendly Control Deck -->
         <div class="deck">
-          <div class="mode-row" role="group" aria-label="黑洞数量模式">
-            <button id="mode2Btn" class="mode-btn active" type="button">🟠🔵 2 个黑洞</button>
-            <button id="mode3Btn" class="mode-btn" type="button">🟠🔵🟢 3 个黑洞（连环合并）</button>
-          </div>
+          <div class="combo-row">
+            <div class="mode-row" role="group" aria-label="黑洞数量模式">
+              <button id="mode2Btn" class="mode-btn active" type="button">2黑洞</button>
+              <button id="mode3Btn" class="mode-btn" type="button">3黑洞</button>
+            </div>
 
-          <div class="mode-row scale-row" role="group" aria-label="质量量级模式">
-            <button id="scale1Btn" class="mode-btn scale-btn active" type="button">☀️ 常规</button>
-            <button id="scale10kBtn" class="mode-btn scale-btn" type="button">🌌 万级 ×1万</button>
-            <button id="scale100mBtn" class="mode-btn scale-btn" type="button">🪐 亿级 ×1亿</button>
+            <div class="mode-row scale-row" role="group" aria-label="质量量级模式">
+              <button id="scale1Btn" class="mode-btn scale-btn active" type="button">常规</button>
+              <button id="scale10kBtn" class="mode-btn scale-btn" type="button">×1万</button>
+              <button id="scale100mBtn" class="mode-btn scale-btn" type="button">×1亿</button>
+            </div>
           </div>
 
           <div class="spin-row">
@@ -1311,48 +1462,40 @@
 
           <div class="mass-pair">
             <div class="mass-card orange">
-              <div class="mass-top">
-                <span>🟠 黑洞大橘</span>
-                <span style="color:var(--sub);font-size:0.7rem;">太阳质量</span>
-              </div>
-              <div class="stepper">
-                <button class="step-btn" type="button" id="minusA" aria-label="减少黑洞大橘质量">−</button>
-                <div class="mass-num"><span id="massAText">10</span> <small>☀️</small></div>
-                <button class="step-btn" type="button" id="plusA" aria-label="增加黑洞大橘质量">+</button>
+              <div class="mass-head">
+                <span class="mass-name">🟠 大橘</span>
+                <div class="stepper">
+                  <button class="step-btn" type="button" id="minusA" aria-label="减少黑洞大橘质量">−</button>
+                  <div class="mass-num"><span id="massAText">10</span><small>☀️</small></div>
+                  <button class="step-btn" type="button" id="plusA" aria-label="增加黑洞大橘质量">+</button>
+                </div>
               </div>
               <input id="massASlider" type="range" min="5" max="300" step="1" value="10" aria-label="黑洞大橘滑块" />
             </div>
 
             <div class="mass-card blue">
-              <div class="mass-top">
-                <span>🔵 黑洞小蓝</span>
-                <span style="color:var(--sub);font-size:0.7rem;">太阳质量</span>
-              </div>
-              <div class="stepper">
-                <button class="step-btn" type="button" id="minusB" aria-label="减少黑洞小蓝质量">−</button>
-                <div class="mass-num"><span id="massBText">10</span> <small>☀️</small></div>
-                <button class="step-btn" type="button" id="plusB" aria-label="增加黑洞小蓝质量">+</button>
+              <div class="mass-head">
+                <span class="mass-name">🔵 小蓝</span>
+                <div class="stepper">
+                  <button class="step-btn" type="button" id="minusB" aria-label="减少黑洞小蓝质量">−</button>
+                  <div class="mass-num"><span id="massBText">10</span><small>☀️</small></div>
+                  <button class="step-btn" type="button" id="plusB" aria-label="增加黑洞小蓝质量">+</button>
+                </div>
               </div>
               <input id="massBSlider" type="range" min="5" max="300" step="1" value="10" aria-label="黑洞小蓝滑块" />
             </div>
 
             <div id="massCardC" class="mass-card green hidden">
-              <div class="mass-top">
-                <span>🟢 黑洞小绿</span>
-                <span style="color:var(--sub);font-size:0.7rem;">第 2 步连环合体 · 太阳质量</span>
-              </div>
-              <div class="stepper">
-                <button class="step-btn" type="button" id="minusC" aria-label="减少黑洞小绿质量">−</button>
-                <div class="mass-num"><span id="massCText">10</span> <small>☀️</small></div>
-                <button class="step-btn" type="button" id="plusC" aria-label="增加黑洞小绿质量">+</button>
+              <div class="mass-head">
+                <span class="mass-name">🟢 小绿 · 第2步连环</span>
+                <div class="stepper">
+                  <button class="step-btn" type="button" id="minusC" aria-label="减少黑洞小绿质量">−</button>
+                  <div class="mass-num"><span id="massCText">10</span><small>☀️</small></div>
+                  <button class="step-btn" type="button" id="plusC" aria-label="增加黑洞小绿质量">+</button>
+                </div>
               </div>
               <input id="massCSlider" type="range" min="5" max="300" step="1" value="10" aria-label="黑洞小绿滑块" />
             </div>
-          </div>
-
-          <div class="launch-row">
-            <button id="feedStarBtn" class="btn-star" type="button">☀️ 喂恒星</button>
-            <button id="mergeBtn" class="btn-launch" type="button">💥 开始合并！</button>
           </div>
         </div>
       </section>
@@ -1402,14 +1545,13 @@
       </section>
     </main>
 
-    <!-- Bottom Tab Navigation -->
-    <nav class="bottom-nav" aria-label="页面切换">
-      <button id="tabLab" class="nav-btn active" type="button">🚀 实验室</button>
-      <button id="tabCompare" class="nav-btn" type="button">
-        <span>📊 对比图</span>
-        <span id="navCount" class="nav-count">0</span>
-      </button>
-    </nav>
+    <!-- Single-Layer Bottom Action Dock -->
+    <div id="actionDock" class="action-dock" aria-label="实验主操作栏">
+      <div class="launch-row">
+        <button id="feedStarBtn" class="btn-star" type="button">☀️ 喂恒星</button>
+        <button id="mergeBtn" class="btn-launch" type="button">💥 开始合并！</button>
+      </div>
+    </div>
   </div>
 
   <!-- Bottom Sheet: Science Notes -->
@@ -1543,6 +1685,8 @@
       const viewLab = document.getElementById('viewLab');
       const viewCompare = document.getElementById('viewCompare');
       const navCount = document.getElementById('navCount');
+      const actionDock = document.getElementById('actionDock');
+      const stageBox = viewLab.querySelector('.stage-box');
 
       const guessCard = document.getElementById('guessCard');
       const guessPrompt = document.getElementById('guessPrompt');
@@ -1779,8 +1923,21 @@
         tabCompare.classList.toggle('active', tab === 'compare');
         viewLab.classList.toggle('active', tab === 'lab');
         viewCompare.classList.toggle('active', tab === 'compare');
+        actionDock.classList.toggle('hidden', tab !== 'lab');
         if (tab === 'compare') {
           requestAnimationFrame(drawChart);
+        }
+      }
+
+      function scrollStageIntoView() {
+        if (!stageBox || !viewLab) return;
+        const viewRect = viewLab.getBoundingClientRect();
+        const boxRect = stageBox.getBoundingClientRect();
+        if (boxRect.top < viewRect.top + 2 || boxRect.bottom > viewRect.bottom - 2) {
+          viewLab.scrollTo({
+            top: Math.max(0, stageBox.offsetTop - 8),
+            behavior: 'smooth'
+          });
         }
       }
 
@@ -2153,6 +2310,8 @@
           target = 'merged';
         }
 
+        scrollStageIntoView();
+
         const fromLeft = target === 'A' ? true : (target === 'B' || target === 'C') ? false : (state.feedToggle++ % 2 === 0);
         const startX = fromLeft ? 18 : w - 18;
         const startY = 38 + Math.random() * Math.max(60, h - 85);
@@ -2176,6 +2335,7 @@
 
       function startMerge() {
         if (isBusy()) return;
+        scrollStageIntoView();
         const isTriple = state.bhCount === 3;
         const sc = state.massScale;
         const res = computeMerger(state.massA * sc, state.massB * sc, isTriple ? state.massC * sc : null);

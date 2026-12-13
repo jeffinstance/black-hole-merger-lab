@@ -219,6 +219,46 @@ Page({
     });
   },
 
+  switchTab(e) {
+    const nextTab = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.tab;
+    if (nextTab === 'compare') {
+      this.switchToCompare();
+    } else {
+      this.switchToLab();
+    }
+  },
+
+  scrollStageIntoView() {
+    if (typeof wx.createSelectorQuery !== 'function' || typeof wx.pageScrollTo !== 'function') return;
+    let winH = 800;
+    try {
+      if (typeof wx.getWindowInfo === 'function') {
+        winH = wx.getWindowInfo().windowHeight || 800;
+      } else {
+        winH = wx.getSystemInfoSync().windowHeight || 800;
+      }
+    } catch (e) {
+      winH = 800;
+    }
+    const query = wx.createSelectorQuery().in(this);
+    query.select('.top-sticky').boundingClientRect();
+    query.select('.stage-box').boundingClientRect();
+    query.selectViewport().scrollOffset();
+    query.exec((res) => {
+      if (!res || !res[1] || !res[2]) return;
+      const stickyH = res[0] ? res[0].height : 0;
+      const rect = res[1];
+      const scroll = res[2];
+      const dockReserve = 64;
+      if (rect.top < stickyH + 2 || rect.bottom > winH - dockReserve) {
+        wx.pageScrollTo({
+          scrollTop: Math.max(0, scroll.scrollTop + rect.top - stickyH - 8),
+          duration: 240
+        });
+      }
+    });
+  },
+
   switchToLab() {
     if (this.data.tab === 'lab') return;
     this.setData({ tab: 'lab' }, () => {
@@ -556,6 +596,8 @@ Page({
     const startX = fromLeft ? 18 : w - 18;
     const startY = 36 + Math.random() * Math.max(60, h - 80);
 
+    this.scrollStageIntoView();
+
     this.anim.feedingStars.push({
       target,
       mass: 5,
@@ -594,6 +636,7 @@ Page({
 
   startMerge() {
     if (this.data.busy) return;
+    this.scrollStageIntoView();
     const isTriple = this.data.bhCount === 3;
     const sc = this.data.massScale;
     const res = physics.computeMerger(

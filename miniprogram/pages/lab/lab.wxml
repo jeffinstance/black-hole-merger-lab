@@ -1,14 +1,28 @@
-<view class="shell">
-  <!-- Top Compact HUD -->
-  <view class="hud">
-    <view class="hud-left">
-      <view class="hud-logo">🌌</view>
-      <text class="hud-subtitle">小小宇宙探究工具</text>
+<view class="shell {{tab === 'lab' ? 'has-dock' : ''}}">
+  <!-- Top Sticky HUD + Compact Tab Switcher -->
+  <view class="top-sticky">
+    <view class="hud">
+      <view class="hud-left">
+        <view class="hud-logo">🌌</view>
+        <text class="hud-subtitle">小小宇宙探究工具</text>
+      </view>
+      <view class="hud-right">
+        <view class="star-pill">⭐ {{stars}}/5</view>
+        <view class="icon-btn" bindtap="toggleSound">{{soundOn ? '🔊' : '🔇'}}</view>
+        <view class="icon-btn" bindtap="openSheet">📖</view>
+      </view>
     </view>
-    <view class="hud-right">
-      <view class="star-pill">⭐ {{stars}}/5</view>
-      <view class="icon-btn" bindtap="toggleSound">{{soundOn ? '🔊' : '🔇'}}</view>
-      <view class="icon-btn" bindtap="openSheet">📖</view>
+
+    <view class="top-tabs">
+      <view class="top-tabs-track">
+        <view class="top-tab-btn {{tab === 'lab' ? 'active' : ''}}" data-tab="lab" bindtap="switchTab">
+          🚀 实验室
+        </view>
+        <view class="top-tab-btn {{tab === 'compare' ? 'active' : ''}}" data-tab="compare" bindtap="switchTab">
+          <text>📊 对比图</text>
+          <text class="nav-count">{{recordCount}}</text>
+        </view>
+      </view>
     </view>
   </view>
 
@@ -68,39 +82,47 @@
         </view>
       </view>
 
-      <!-- 4 Compact Result Chips (2x2) -->
+      <!-- 4 Compact Result Chips (2-row 2x2 metric strip) -->
       <view class="result-grid">
         <view class="chip {{chipPop ? 'pop' : ''}}">
-          <view class="chip-label">✨ 损失质量(5%)</view>
+          <view class="chip-head">
+            <text class="chip-label">✨ 损失(5%)</text>
+            <text class="chip-unit">{{latest ? (latest.isTriple ? '两步连环 · 剩 ' : '剩 ') + latest.finalMassText + ' ☀️' : '共 ' + initTotalText + ' ☀️'}}</text>
+          </view>
           <view class="chip-val gold">{{latest ? latest.lossText + ' ☀️' : '等待合并'}}</view>
-          <view class="chip-unit">{{latest ? (latest.isTriple ? '两步连环 · 剩 ' : '剩 ') + latest.finalMassText + ' ☀️' : '共 ' + initTotalText + ' ☀️'}}</view>
         </view>
         <view class="chip {{chipPop ? 'pop' : ''}}">
-          <view class="chip-label">⚡ 释放能量</view>
+          <view class="chip-head">
+            <text class="chip-label">⚡ 释放能量</text>
+            <text class="chip-unit">foe (10⁴⁴ J)</text>
+          </view>
           <view class="chip-val cyan">
             <block wx:if="{{latest}}">
               {{latest.energyMantissa}}×10<text class="sup">{{latest.energyExp}}</text>
             </block>
             <block wx:else>—</block>
           </view>
-          <view class="chip-unit">foe (10⁴⁴ J)</view>
         </view>
         <view class="chip {{chipPop ? 'pop' : ''}}">
-          <view class="chip-label">💣 TNT 当量</view>
+          <view class="chip-head">
+            <text class="chip-label">💣 TNT 当量</text>
+            <text class="chip-unit">吨 TNT</text>
+          </view>
           <view class="chip-val green">
             <block wx:if="{{latest}}">
               {{latest.tntMantissa}}×10<text class="sup">{{latest.tntExp}}</text>
             </block>
             <block wx:else>—</block>
           </view>
-          <view class="chip-unit">吨 TNT</view>
         </view>
         <view class="chip {{chipPop ? 'pop' : ''}}">
-          <view class="chip-label">🚀 合并反冲速度</view>
+          <view class="chip-head">
+            <text class="chip-label">🚀 反冲速度</text>
+            <text class="chip-unit">{{latest ? latest.recoilTag : '普通 / 超级反冲'}}</text>
+          </view>
           <view class="chip-val pink">
             {{latest ? latest.recoilDisplay : '—'}}
           </view>
-          <view class="chip-unit">{{latest ? latest.recoilTag : '普通 / 超级反冲'}}</view>
         </view>
       </view>
 
@@ -122,24 +144,26 @@
 
       <!-- Control Deck -->
       <view class="deck">
-        <view class="mode-row">
-          <view class="mode-btn {{bhCount === 2 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="2" bindtap="switchMode">
-            🟠🔵 2 个黑洞
+        <view class="combo-row">
+          <view class="mode-row">
+            <view class="mode-btn {{bhCount === 2 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="2" bindtap="switchMode">
+              2黑洞
+            </view>
+            <view class="mode-btn {{bhCount === 3 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="3" bindtap="switchMode">
+              3黑洞
+            </view>
           </view>
-          <view class="mode-btn {{bhCount === 3 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="3" bindtap="switchMode">
-            🟠🔵🟢 3 个黑洞（连环合并）
-          </view>
-        </view>
 
-        <view class="mode-row scale-row">
-          <view class="mode-btn scale-btn {{massScale === 1 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="1" bindtap="switchScale">
-            ☀️ 常规
-          </view>
-          <view class="mode-btn scale-btn {{massScale === 10000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="10000" bindtap="switchScale">
-            🌌 万级 ×1万
-          </view>
-          <view class="mode-btn scale-btn {{massScale === 100000000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="100000000" bindtap="switchScale">
-            🪐 亿级 ×1亿
+          <view class="mode-row scale-row">
+            <view class="mode-btn scale-btn {{massScale === 1 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="1" bindtap="switchScale">
+              常规
+            </view>
+            <view class="mode-btn scale-btn {{massScale === 10000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="10000" bindtap="switchScale">
+              ×1万
+            </view>
+            <view class="mode-btn scale-btn {{massScale === 100000000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="100000000" bindtap="switchScale">
+              ×1亿
+            </view>
           </view>
         </view>
 
@@ -177,14 +201,13 @@
 
         <view class="mass-pair">
           <view class="mass-card orange">
-            <view class="mass-top">
-              <text class="mass-name">🟠 黑洞大橘</text>
-              <text class="mass-hint">太阳质量</text>
-            </view>
-            <view class="stepper">
-              <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="A" data-delta="-5" bindtap="stepMass">−</view>
-              <view class="mass-num">{{massAText}} <text class="sun-icon">☀️</text></view>
-              <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="A" data-delta="5" bindtap="stepMass">+</view>
+            <view class="mass-head">
+              <text class="mass-name">🟠 大橘</text>
+              <view class="stepper">
+                <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="A" data-delta="-5" bindtap="stepMass">−</view>
+                <view class="mass-num">{{massAText}}<text class="sun-icon">☀️</text></view>
+                <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="A" data-delta="5" bindtap="stepMass">+</view>
+              </view>
             </view>
             <slider
               class="mass-slider"
@@ -195,7 +218,7 @@
               disabled="{{busy}}"
               activeColor="#ffd059"
               backgroundColor="rgba(255,255,255,0.18)"
-              block-size="18"
+              block-size="16"
               block-color="#ffd059"
               data-target="A"
               bindchanging="onSliderChange"
@@ -204,14 +227,13 @@
           </view>
 
           <view class="mass-card blue">
-            <view class="mass-top">
-              <text class="mass-name">🔵 黑洞小蓝</text>
-              <text class="mass-hint">太阳质量</text>
-            </view>
-            <view class="stepper">
-              <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="B" data-delta="-5" bindtap="stepMass">−</view>
-              <view class="mass-num">{{massBText}} <text class="sun-icon">☀️</text></view>
-              <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="B" data-delta="5" bindtap="stepMass">+</view>
+            <view class="mass-head">
+              <text class="mass-name">🔵 小蓝</text>
+              <view class="stepper">
+                <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="B" data-delta="-5" bindtap="stepMass">−</view>
+                <view class="mass-num">{{massBText}}<text class="sun-icon">☀️</text></view>
+                <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="B" data-delta="5" bindtap="stepMass">+</view>
+              </view>
             </view>
             <slider
               class="mass-slider"
@@ -222,7 +244,7 @@
               disabled="{{busy}}"
               activeColor="#5ce8ff"
               backgroundColor="rgba(255,255,255,0.18)"
-              block-size="18"
+              block-size="16"
               block-color="#5ce8ff"
               data-target="B"
               bindchanging="onSliderChange"
@@ -232,14 +254,13 @@
         </view>
 
         <view wx:if="{{bhCount === 3}}" class="mass-card green">
-          <view class="mass-top">
-            <text class="mass-name">🟢 黑洞小绿</text>
-            <text class="mass-hint">第 2 步连环合体 · 太阳质量</text>
-          </view>
-          <view class="stepper">
-            <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="C" data-delta="-5" bindtap="stepMass">−</view>
-            <view class="mass-num">{{massCText}} <text class="sun-icon">☀️</text></view>
-            <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="C" data-delta="5" bindtap="stepMass">+</view>
+          <view class="mass-head">
+            <text class="mass-name">🟢 小绿 · 第2步连环</text>
+            <view class="stepper">
+              <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="C" data-delta="-5" bindtap="stepMass">−</view>
+              <view class="mass-num">{{massCText}}<text class="sun-icon">☀️</text></view>
+              <view class="step-btn {{busy ? 'disabled' : ''}}" data-target="C" data-delta="5" bindtap="stepMass">+</view>
+            </view>
           </view>
           <slider
             class="mass-slider"
@@ -250,19 +271,12 @@
             disabled="{{busy}}"
             activeColor="#52f0a8"
             backgroundColor="rgba(255,255,255,0.18)"
-            block-size="18"
+            block-size="16"
             block-color="#52f0a8"
             data-target="C"
             bindchanging="onSliderChange"
             bindchange="onSliderChange"
           />
-        </view>
-
-        <view class="launch-row">
-          <view class="btn-star {{busy ? 'disabled' : ''}}" bindtap="feedStar">☀️ 喂恒星</view>
-          <view class="btn-launch {{busy ? 'disabled' : ''}}" bindtap="startMerge">
-            {{launchText}}
-          </view>
         </view>
       </view>
     </view>
@@ -359,14 +373,13 @@
     </view>
   </view>
 
-  <!-- Bottom Tab Navigation -->
-  <view class="bottom-nav">
-    <view class="nav-btn {{tab === 'lab' ? 'active' : ''}}" bindtap="switchToLab">
-      🚀 实验室
-    </view>
-    <view class="nav-btn {{tab === 'compare' ? 'active' : ''}}" bindtap="switchToCompare">
-      <text>📊 对比图</text>
-      <text class="nav-count">{{recordCount}}</text>
+  <!-- Single-Layer Bottom Action Dock (Lab tab only) -->
+  <view wx:if="{{tab === 'lab'}}" class="action-dock">
+    <view class="launch-row">
+      <view class="btn-star {{busy ? 'disabled' : ''}}" bindtap="feedStar">☀️ 喂恒星</view>
+      <view class="btn-launch {{busy ? 'disabled' : ''}}" bindtap="startMerge">
+        {{launchText}}
+      </view>
     </view>
   </view>
 

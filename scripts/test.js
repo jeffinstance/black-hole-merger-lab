@@ -278,6 +278,25 @@ test('三端功能一致性校验（桌面版 / 移动版 / 微信小程序）',
 
   // 5. 桌面版空图表提示同步更新
   assert.ok(desktop.includes('试试调节质量滑块或点击 🔭 真实案例'), '桌面版空图表副提示应同步更新');
+
+  // 6. 移动版与微信小程序顶部 Tab + 底部单层操作栏 + 自动滚回舞台
+  const mpWxss = readText('miniprogram/pages/lab/lab.wxss');
+  assert.ok(mobile.includes('class="top-tabs"'), 'mobile.html 应使用顶部紧凑 .top-tabs');
+  assert.ok(mobile.includes('id="actionDock" class="action-dock"'), 'mobile.html 应包含底部单层 #actionDock.action-dock');
+  assert.ok(mobile.includes('function scrollStageIntoView'), 'mobile.html 应实现 scrollStageIntoView()');
+  assert.strictEqual(mobile.includes('bottom-nav'), false, 'mobile.html 不应残留废弃的 .bottom-nav');
+
+  assert.ok(mpWxml.includes('class="top-sticky"'), 'lab.wxml 应使用统一吸顶容器 .top-sticky');
+  assert.ok(mpWxml.includes('class="top-tabs"'), 'lab.wxml 应使用顶部紧凑 .top-tabs');
+  assert.ok(mpWxml.includes('bindtap="switchTab"'), 'lab.wxml 顶部 Tab 应绑定 bindtap="switchTab"');
+  assert.ok(mpWxml.includes('wx:if="{{tab === \'lab\'}}" class="action-dock"'), 'lab.wxml 应在实验室页展示单层 .action-dock');
+  assert.ok(mpWxml.includes("has-dock"), 'lab.wxml .shell 应按 tab 动态绑定 has-dock');
+  assert.ok(mpJs.includes('scrollStageIntoView()'), 'lab.js 应实现 scrollStageIntoView()');
+  assert.ok(mpJs.includes('switchTab(e)'), 'lab.js 应实现 switchTab(e)');
+  assert.strictEqual(mpWxml.includes('bottom-nav'), false, 'lab.wxml 不应残留废弃的 .bottom-nav');
+  assert.strictEqual(mpWxss.includes('.bottom-nav'), false, 'lab.wxss 不应残留废弃的 .bottom-nav');
+  assert.ok(mobile.includes('>2黑洞<') && mobile.includes('>3黑洞<'), 'mobile.html 应使用 2黑洞 / 3黑洞 按钮文案');
+  assert.ok(mpWxml.includes('2黑洞') && mpWxml.includes('3黑洞'), 'lab.wxml 应使用 2黑洞 / 3黑洞 按钮文案');
 });
 
 test('全仓库无残留旧单位（容焦 / RONNAJOULE / energyRJ）', () => {
