@@ -364,10 +364,10 @@
       pointer-events: none;
     }
 
-    /* 3 Compact Inline Result Chips */
+    /* 4 Compact Result Chips (2x2 grid) */
     .result-row {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 7px;
       flex-shrink: 0;
     }
@@ -376,7 +376,7 @@
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 7px 6px;
+      padding: 6px 6px;
       text-align: center;
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
@@ -388,14 +388,14 @@
     }
 
     .chip-label {
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       color: var(--sub);
       font-weight: 700;
       white-space: nowrap;
     }
 
     .chip-val {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 900;
       margin-top: 2px;
       white-space: nowrap;
@@ -404,11 +404,102 @@
     .chip-val.gold { color: var(--gold); }
     .chip-val.cyan { color: #8af1ff; }
     .chip-val.green { color: #7ef7bf; }
+    .chip-val.pink { color: #ffb3e6; }
 
     .chip-unit {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       color: #93addb;
       margin-top: 1px;
+    }
+
+    .fun-compare {
+      background: rgba(255, 208, 89, 0.12);
+      border: 1px dashed rgba(255, 208, 89, 0.45);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      color: #ffecad;
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .fun-compare strong {
+      color: #ffffff;
+    }
+
+    /* Demo 4-Stage Progress & Playback Bar */
+    .demo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 13px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .stage-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .stage-step {
+      padding: 4px 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(145, 186, 255, 0.24);
+      background: rgba(8, 13, 36, 0.62);
+      color: #8ea7d8;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .stage-step.done {
+      border-color: rgba(82, 240, 168, 0.52);
+      background: rgba(82, 240, 168, 0.15);
+      color: #aefcd8;
+    }
+
+    .stage-step.active {
+      border-color: #ffd059;
+      background: linear-gradient(135deg, rgba(255, 208, 89, 0.28), rgba(92, 232, 255, 0.24));
+      color: #fff5c8;
+    }
+
+    .demo-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .demo-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #eaf2ff;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .demo-btn.active {
+      border-color: #ffd059;
+      background: rgba(255, 208, 89, 0.24);
+      color: #fff3c4;
+    }
+
+    .demo-btn:disabled {
+      opacity: 0.45;
     }
 
     /* Banner to jump to comparison when 3 stars earned */
@@ -538,19 +629,26 @@
       opacity: 0.5;
     }
 
+    .spin-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .spin-toggle {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       appearance: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 6px 10px;
+      gap: 6px;
+      padding: 6px 9px;
       border-radius: 11px;
       background: rgba(8, 13, 36, 0.72);
       border: 1px solid var(--border);
       color: #cfe0ff;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -567,9 +665,9 @@
     }
 
     .spin-badge {
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       background: rgba(255, 255, 255, 0.08);
       color: #9cb6e8;
@@ -579,6 +677,102 @@
     .spin-toggle.active .spin-badge {
       background: linear-gradient(135deg, #ff79c6, #ffd059);
       color: #1a0b1e;
+    }
+
+    .recoil-dur-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 11px;
+      background: rgba(8, 13, 36, 0.72);
+      border: 1px solid var(--border);
+      color: #cfe0ff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .recoil-dur-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1px solid rgba(145, 186, 255, 0.35);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .recoil-dur-btn:disabled {
+      opacity: 0.4;
+    }
+
+    .recoil-dur-val {
+      color: var(--gold);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .event-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      background: rgba(8, 13, 36, 0.62);
+      border: 1px solid rgba(255, 208, 89, 0.28);
+      border-radius: 11px;
+      padding: 3px;
+    }
+
+    .event-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #f3e0ff;
+      padding: 5px 2px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .event-btn.active {
+      border-color: #ffd059;
+      background: linear-gradient(135deg, rgba(255, 208, 89, 0.26), rgba(201, 139, 255, 0.24));
+      color: #fff6cf;
+    }
+
+    .event-btn:disabled {
+      opacity: 0.5;
+    }
+
+    .event-banner {
+      display: none;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: rgba(201, 139, 255, 0.15);
+      border: 1px solid rgba(201, 139, 255, 0.42);
+      color: #f2e2ff;
+      font-size: 0.74rem;
+      line-height: 1.45;
+    }
+
+    .event-banner.show {
+      display: block;
+    }
+
+    .event-banner strong {
+      color: #ffe58f;
     }
 
     /* Dual Side-by-Side Mass Cards (+ full-width 3rd card in triple mode) */
@@ -721,23 +915,64 @@
       opacity: 0.5;
     }
 
-    .btn-reset {
-      width: 48px;
-      height: 48px;
-      appearance: none;
-      border: 1.5px solid var(--border);
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
-      border-radius: 15px;
-      font-size: 1.2rem;
-      font-weight: 800;
-      cursor: pointer;
-      user-select: none;
-      flex-shrink: 0;
+    /* Chart Toolbar & Export Controls */
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
     }
 
-    .btn-reset:active {
-      transform: scale(0.94);
+    .seg-group {
+      display: inline-flex;
+      background: rgba(8, 13, 36, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #a9c4f2;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: rgba(92, 232, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .export-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .export-btn {
+      flex: 1;
+      appearance: none;
+      border: 1px solid rgba(92, 232, 255, 0.42);
+      background: rgba(92, 232, 255, 0.14);
+      color: #dff7ff;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .export-btn:disabled {
+      opacity: 0.42;
     }
 
     /* Tab 2: Comparison View */
@@ -865,17 +1100,28 @@
 
     .rec-metrics {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--sub);
     }
 
     .rec-metrics strong {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #ffffff;
       margin-top: 1px;
+    }
+
+    .rec-event-tag {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      background: rgba(201, 139, 255, 0.24);
+      color: #f3e0ff;
+      border: 1px solid rgba(201, 139, 255, 0.45);
     }
 
     .empty-box {
@@ -1032,11 +1278,25 @@
         <!-- Cosmic Stage -->
         <div class="stage-box">
           <canvas id="stageCanvas" aria-label="黑洞合并动画舞台"></canvas>
-          <div id="stageTag" class="stage-tag">✨ 点下方按钮或画面开始合并</div>
+          <div id="stageTag" class="stage-tag">✨ 待命</div>
           <div class="stage-foot-note">科普示意 · 损失固定 5%</div>
         </div>
 
-        <!-- 3 Compact Result Chips -->
+        <!-- 4-Stage Progress & Playback Controls -->
+        <div class="demo-bar" aria-label="四阶段进度与演示控制">
+          <div class="stage-steps">
+            <span id="stepSpin" class="stage-step">1 旋进</span>
+            <span id="stepBoom" class="stage-step">2 并合</span>
+            <span id="stepRing" class="stage-step">3 振铃</span>
+            <span id="stepRecoil" class="stage-step">4 反冲</span>
+          </div>
+          <div class="demo-actions">
+            <button id="slowMoBtn" class="demo-btn" type="button" aria-pressed="false">🐢 0.5×</button>
+            <button id="pauseBtn" class="demo-btn" type="button" disabled>⏸ 暂停</button>
+          </div>
+        </div>
+
+        <!-- 4 Compact Result Chips -->
         <div class="result-row" aria-label="本次模拟结果">
           <div class="chip" id="chipLoss">
             <div class="chip-label">✨ 损失质量(5%)</div>
@@ -1053,6 +1313,15 @@
             <div class="chip-val green" id="valTnt">—</div>
             <div class="chip-unit">吨 TNT</div>
           </div>
+          <div class="chip" id="chipRecoil">
+            <div class="chip-label">🚀 合并反冲速度</div>
+            <div class="chip-val pink" id="valRecoil">—</div>
+            <div class="chip-unit" id="unitRecoil">普通 / 超级反冲</div>
+          </div>
+        </div>
+
+        <div id="funCompare" class="fun-compare">
+          💡 <strong>趣味换算：</strong>点击下方 <strong>💥 开始合并</strong>，看看能量相当于多少颗超新星和多少个太阳一生！
         </div>
 
         <!-- Unlock Banner -->
@@ -1074,10 +1343,18 @@
             <button id="scale100mBtn" class="mode-btn scale-btn" type="button">🪐 亿级 ×1亿</button>
           </div>
 
-          <button id="highSpinBtn" class="spin-toggle" type="button" aria-pressed="false">
-            <span>⚡ 超级反冲（高速自旋）</span>
-            <span id="highSpinBadge" class="spin-badge">关 · 普通反冲</span>
-          </button>
+          <div class="spin-row">
+            <button id="highSpinBtn" class="spin-toggle" type="button" aria-pressed="false">
+              <span>⚡ 超级反冲</span>
+              <span id="highSpinBadge" class="spin-badge">关</span>
+            </button>
+            <div class="recoil-dur-box" title="调节反冲阶段演示时长（1–10 秒）">
+              <span>⏱ 反冲</span>
+              <button id="recoilDurMinus" class="recoil-dur-btn" type="button" aria-label="减少反冲时长">−</button>
+              <span id="recoilDurText" class="recoil-dur-val">2秒</span>
+              <button id="recoilDurPlus" class="recoil-dur-btn" type="button" aria-label="增加反冲时长">+</button>
+            </div>
+          </div>
 
           <div class="level-row" role="group" aria-label="推荐挑战关卡">
             <button class="lvl-btn active" type="button" data-a="10" data-b="10">10+10</button>
@@ -1086,6 +1363,14 @@
             <button class="lvl-btn" type="button" data-a="40" data-b="40">40+40</button>
             <button class="lvl-btn" type="button" data-a="50" data-b="50">50+50</button>
           </div>
+
+          <div class="event-row" role="group" aria-label="真实天文事件预设">
+            <button class="event-btn" type="button" data-event="GW150914">🔭 GW150914</button>
+            <button class="event-btn" type="button" data-event="GW190521">GW190521</button>
+            <button class="event-btn" type="button" data-event="SgrA">人马座 A*</button>
+            <button class="event-btn" type="button" data-event="M87">M87*</button>
+          </div>
+          <div id="eventBanner" class="event-banner"></div>
 
           <div class="mass-pair">
             <div class="mass-card orange">
@@ -1131,7 +1416,6 @@
           <div class="launch-row">
             <button id="feedStarBtn" class="btn-star" type="button">☀️ 喂恒星</button>
             <button id="mergeBtn" class="btn-launch" type="button">💥 开始合并！</button>
-            <button id="resetBtn" class="btn-reset" type="button" aria-label="重置舞台" title="重置舞台">↺</button>
           </div>
         </div>
       </section>
@@ -1154,7 +1438,23 @@
             <div class="panel-title">📊 释放能量对比柱状图</div>
             <span id="chartUnit" style="font-size:0.74rem;color:var(--sub);">× 10<sup>3</sup> foe</span>
           </div>
+          <div class="chart-toolbar">
+            <div class="seg-group" role="group" aria-label="图表刻度">
+              <button class="seg-btn chart-scale-btn active" type="button" data-scale="linear">线性</button>
+              <button class="seg-btn chart-scale-btn" type="button" data-scale="log">对数</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="量级筛选">
+              <button class="seg-btn chart-tier-btn active" type="button" data-tier="all">全部</button>
+              <button class="seg-btn chart-tier-btn" type="button" data-tier="regular">常规</button>
+              <button class="seg-btn chart-tier-btn" type="button" data-tier="wan">万级</button>
+              <button class="seg-btn chart-tier-btn" type="button" data-tier="yi">亿级</button>
+            </div>
+          </div>
           <canvas id="chartCanvas" aria-label="能量对比柱状图"></canvas>
+          <div class="export-row">
+            <button id="exportPngBtn" class="export-btn" type="button" disabled>🖼 导出报告图</button>
+            <button id="exportCsvBtn" class="export-btn" type="button" disabled>📄 导出 CSV</button>
+          </div>
         </div>
 
         <div class="panel">
@@ -1206,11 +1506,21 @@
   <script>
     (() => {
       const {
+        RECOIL_DURATION_MIN,
+        RECOIL_DURATION_MAX,
+        RECOIL_DURATION_DEFAULT,
+        clampRecoilDuration,
+        REAL_EVENTS,
         formatMass,
         formatRatio,
+        formatCompactSci,
         toScientificHTML,
         getEmptyChartExp,
         getChartScale,
+        getMassScaleTier,
+        getLogChartScale,
+        computeCosmicEquivalents,
+        buildRecordsCSV,
         computeMerger,
         computeRecoil
       } = window.BHPhysics;
@@ -1220,6 +1530,12 @@
         bhCount: 2, // 2 | 3
         massScale: 1, // 1 | 10000 | 1e8
         highSpin: false,
+        recoilDuration: RECOIL_DURATION_DEFAULT,
+        activeEvent: null,
+        playbackRate: 1,
+        paused: false,
+        chartScale: 'linear', // 'linear' | 'log'
+        chartTier: 'all', // 'all' | 'regular' | 'wan' | 'yi'
         guess: null,
         massA: 10,
         massB: 10,
@@ -1268,9 +1584,13 @@
           recoilHasKick: false,
           recoilSuper: false,
           recoilSpeedKms: 0,
+          recoilDuration: RECOIL_DURATION_DEFAULT,
+          recoilArcTimer: 0,
           recoilArcs: [],
           recoilTrail: [],
-          popText: ''
+          popText: '',
+          popTimer: 0,
+          popAlpha: 0
         }
       };
 
@@ -1295,14 +1615,24 @@
       const stageCanvas = document.getElementById('stageCanvas');
       const ctx = stageCanvas.getContext('2d');
       const stageTag = document.getElementById('stageTag');
+      const stepSpin = document.getElementById('stepSpin');
+      const stepBoom = document.getElementById('stepBoom');
+      const stepRing = document.getElementById('stepRing');
+      const stepRecoil = document.getElementById('stepRecoil');
+      const slowMoBtn = document.getElementById('slowMoBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
 
       const chipLoss = document.getElementById('chipLoss');
       const chipEnergy = document.getElementById('chipEnergy');
       const chipTnt = document.getElementById('chipTnt');
+      const chipRecoil = document.getElementById('chipRecoil');
       const valLoss = document.getElementById('valLoss');
       const unitLoss = document.getElementById('unitLoss');
       const valEnergy = document.getElementById('valEnergy');
       const valTnt = document.getElementById('valTnt');
+      const valRecoil = document.getElementById('valRecoil');
+      const unitRecoil = document.getElementById('unitRecoil');
+      const funCompare = document.getElementById('funCompare');
       const unlockToast = document.getElementById('unlockToast');
 
       const mode2Btn = document.getElementById('mode2Btn');
@@ -1312,9 +1642,18 @@
       const scale100mBtn = document.getElementById('scale100mBtn');
       const highSpinBtn = document.getElementById('highSpinBtn');
       const highSpinBadge = document.getElementById('highSpinBadge');
+      const recoilDurMinus = document.getElementById('recoilDurMinus');
+      const recoilDurPlus = document.getElementById('recoilDurPlus');
+      const recoilDurText = document.getElementById('recoilDurText');
       const massCardC = document.getElementById('massCardC');
       const chartUnit = document.getElementById('chartUnit');
+      const chartScaleBtns = Array.from(document.querySelectorAll('.chart-scale-btn'));
+      const chartTierBtns = Array.from(document.querySelectorAll('.chart-tier-btn'));
+      const exportPngBtn = document.getElementById('exportPngBtn');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
       const lvlBtns = Array.from(document.querySelectorAll('.lvl-btn'));
+      const eventBtns = Array.from(document.querySelectorAll('.event-btn'));
+      const eventBanner = document.getElementById('eventBanner');
       const massASlider = document.getElementById('massASlider');
       const massBSlider = document.getElementById('massBSlider');
       const massCSlider = document.getElementById('massCSlider');
@@ -1329,7 +1668,6 @@
       const plusC = document.getElementById('plusC');
       const feedStarBtn = document.getElementById('feedStarBtn');
       const mergeBtn = document.getElementById('mergeBtn');
-      const resetBtn = document.getElementById('resetBtn');
 
       const trophyCard = document.getElementById('trophyCard');
       const trophyTitle = document.getElementById('trophyTitle');
@@ -1563,22 +1901,164 @@
         updateGuessUI();
       });
 
-      // Mass Controls
+      // Mass Controls & Stage UI
       function isBusy() {
         const m = state.anim.mode;
         return m === 'spin' || m === 'boom1' || m === 'spin2' || m === 'boom' || m === 'ringdown' || m === 'recoil';
       }
+
+      function setPopText(text) {
+        state.anim.popText = text || '';
+        state.anim.popTimer = text ? 1.8 : 0;
+        state.anim.popAlpha = text ? 1 : 0;
+      }
+
+      function updateStageUI() {
+        const mode = state.anim.mode;
+        const steps = [stepSpin, stepBoom, stepRing, stepRecoil];
+        let activeIdx = -1;
+        let doneCount = 0;
+        if (mode === 'spin' || mode === 'spin2') {
+          activeIdx = 0;
+        } else if (mode === 'boom' || mode === 'boom1') {
+          activeIdx = 1;
+          doneCount = 1;
+        } else if (mode === 'ringdown') {
+          activeIdx = 2;
+          doneCount = 2;
+        } else if (mode === 'recoil') {
+          activeIdx = 3;
+          doneCount = 3;
+        } else if (mode === 'done') {
+          doneCount = 4;
+        }
+        steps.forEach((el, idx) => {
+          el.classList.toggle('active', idx === activeIdx);
+          el.classList.toggle('done', idx < doneCount && idx !== activeIdx);
+        });
+
+        stageTag.classList.remove('boom', 'ring', 'recoil', 'superkick');
+        if (mode === 'idle') {
+          stageTag.textContent = '✨ 待命';
+        } else if (mode === 'spin' || mode === 'spin2') {
+          stageTag.textContent = '1/4 🌀 旋进';
+        } else if (mode === 'boom' || mode === 'boom1') {
+          stageTag.classList.add('boom');
+          stageTag.textContent = '2/4 💥 并合';
+        } else if (mode === 'ringdown') {
+          stageTag.classList.add('ring');
+          stageTag.textContent = '3/4 🔔 振铃';
+        } else if (mode === 'recoil') {
+          stageTag.classList.add(state.anim.recoilSuper ? 'superkick' : 'recoil');
+          stageTag.textContent = state.anim.recoilSuper ? '4/4 ⚡ 超级反冲' : '4/4 🚀 反冲';
+        } else {
+          stageTag.textContent = '🎉 完成';
+        }
+
+        const busy = isBusy();
+        pauseBtn.disabled = !busy;
+        if (!busy) state.paused = false;
+        pauseBtn.textContent = state.paused ? '▶ 继续' : '⏸ 暂停';
+        pauseBtn.classList.toggle('active', state.paused);
+        slowMoBtn.classList.toggle('active', state.playbackRate < 1);
+        slowMoBtn.setAttribute('aria-pressed', String(state.playbackRate < 1));
+        slowMoBtn.textContent = state.playbackRate < 1 ? '🐢 0.5× 开' : '🐢 0.5×';
+      }
+
+      slowMoBtn.addEventListener('click', () => {
+        state.playbackRate = state.playbackRate < 1 ? 1 : 0.5;
+        updateStageUI();
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        if (!isBusy()) return;
+        state.paused = !state.paused;
+        updateStageUI();
+      });
+
+      function syncRecoilDurationUI() {
+        state.recoilDuration = clampRecoilDuration(Math.round(state.recoilDuration));
+        recoilDurText.textContent = `${state.recoilDuration}秒`;
+        recoilDurMinus.disabled = isBusy() || state.recoilDuration <= RECOIL_DURATION_MIN;
+        recoilDurPlus.disabled = isBusy() || state.recoilDuration >= RECOIL_DURATION_MAX;
+      }
+
+      recoilDurMinus.addEventListener('click', () => {
+        if (isBusy()) return;
+        state.recoilDuration = clampRecoilDuration(state.recoilDuration - 1);
+        syncRecoilDurationUI();
+      });
+
+      recoilDurPlus.addEventListener('click', () => {
+        if (isBusy()) return;
+        state.recoilDuration = clampRecoilDuration(state.recoilDuration + 1);
+        syncRecoilDurationUI();
+      });
+
+      function clearActiveEvent() {
+        if (!state.activeEvent) return;
+        state.activeEvent = null;
+        eventBtns.forEach(b => b.classList.remove('active'));
+        eventBanner.classList.remove('show');
+        eventBanner.innerHTML = '';
+      }
+
+      function applyRealEvent(evId) {
+        if (isBusy()) return;
+        const ev = REAL_EVENTS.find(e => e.id === evId);
+        if (!ev) return;
+        state.bhCount = 2;
+        mode2Btn.classList.add('active');
+        mode3Btn.classList.remove('active');
+        massCardC.classList.add('hidden');
+
+        state.massScale = ev.scale;
+        scale1Btn.classList.toggle('active', ev.scale === 1);
+        scale10kBtn.classList.toggle('active', ev.scale === 10000);
+        scale100mBtn.classList.toggle('active', ev.scale === 1e8);
+        const minVal = ev.scale > 1 ? 1 : 5;
+        [massASlider, massBSlider, massCSlider].forEach(sl => {
+          sl.min = String(minVal);
+        });
+
+        state.massA = ev.m1;
+        state.massB = ev.m2;
+        state.activeEvent = ev;
+        eventBtns.forEach(b => b.classList.toggle('active', b.dataset.event === ev.id));
+        eventBanner.innerHTML = `🔭 <strong>${ev.name}</strong>：${ev.desc}`;
+        eventBanner.classList.add('show');
+
+        syncMassUI();
+        resetStage();
+        if (state.records.length === 0) {
+          chartUnit.innerHTML = emptyChartUnitHTML();
+        }
+      }
+
+      eventBtns.forEach(btn => {
+        btn.addEventListener('click', () => applyRealEvent(btn.dataset.event));
+      });
 
       function setDisabled(disabled, label) {
         [massASlider, massBSlider, massCSlider, minusA, plusA, minusB, plusB, minusC, plusC, mergeBtn, feedStarBtn, mode2Btn, mode3Btn, scale1Btn, scale10kBtn, scale100mBtn, highSpinBtn].forEach(el => {
           el.disabled = disabled;
         });
         lvlBtns.forEach(b => (b.disabled = disabled));
-        mergeBtn.textContent = disabled ? (label || '🌀 旋进合并中...') : (state.bhCount === 3 ? '💥 连环合并！' : '💥 开始合并！');
+        eventBtns.forEach(b => (b.disabled = disabled));
+        if (disabled) {
+          mergeBtn.textContent = label || '🌀 旋进合并中...';
+        } else if (state.anim.mode === 'done') {
+          mergeBtn.textContent = '🔄 再合并一次';
+        } else {
+          mergeBtn.textContent = state.bhCount === 3 ? '💥 连环合并！' : '💥 开始合并！';
+        }
+        syncRecoilDurationUI();
+        updateStageUI();
       }
 
       function setMode(count) {
         if (isBusy() || state.bhCount === count) return;
+        clearActiveEvent();
         state.bhCount = count;
         mode2Btn.classList.toggle('active', count === 2);
         mode3Btn.classList.toggle('active', count === 3);
@@ -1589,6 +2069,7 @@
 
       function setScale(scale) {
         if (isBusy() || state.massScale === scale) return;
+        clearActiveEvent();
         state.massScale = scale;
         scale1Btn.classList.toggle('active', scale === 1);
         scale10kBtn.classList.toggle('active', scale === 10000);
@@ -1601,14 +2082,7 @@
         if (state.records.length === 0) {
           chartUnit.innerHTML = emptyChartUnitHTML();
         }
-        if (state.anim.mode === 'idle') {
-          stageTag.classList.remove('boom', 'ring', 'recoil', 'superkick');
-          stageTag.textContent = scale === 1e8
-            ? '🪐 亿级模式：质量×1亿，黑洞大小不变！'
-            : scale === 10000
-              ? '🌌 万级模式：质量×1万，黑洞大小不变！'
-              : '☀️ 常规量级（5–300 ☀️）：黑洞大小不变';
-        }
+        if (state.anim.mode === 'done') resetStage();
       }
 
       function toggleHighSpin() {
@@ -1617,14 +2091,9 @@
         state.anim.highSpin = state.highSpin;
         highSpinBtn.classList.toggle('active', state.highSpin);
         highSpinBtn.setAttribute('aria-pressed', String(state.highSpin));
-        highSpinBadge.textContent = state.highSpin ? '开 · 2000-5000 km/s' : '关 · 普通反冲';
+        highSpinBadge.textContent = state.highSpin ? '开' : '关';
         if (state.anim.mode === 'done') {
           resetStage();
-        } else if (state.anim.mode === 'idle') {
-          stageTag.classList.remove('boom', 'ring', 'recoil', 'superkick');
-          stageTag.textContent = state.highSpin
-            ? '⚡ 已开启高速自旋！合并可触发 2000–5000 km/s 超级反冲'
-            : '✨ 已切回普通反冲（按质量不对称程度触发）';
         }
       }
 
@@ -1678,19 +2147,20 @@
         }
       }
 
-      massASlider.addEventListener('input', () => { state.massA = Number(massASlider.value); syncMassUI(); });
-      massBSlider.addEventListener('input', () => { state.massB = Number(massBSlider.value); syncMassUI(); });
-      massCSlider.addEventListener('input', () => { state.massC = Number(massCSlider.value); syncMassUI(); });
-      minusA.addEventListener('click', () => { if (!isBusy()) { state.massA -= 5; syncMassUI(); } });
-      plusA.addEventListener('click', () => { if (!isBusy()) { state.massA += 5; syncMassUI(); } });
-      minusB.addEventListener('click', () => { if (!isBusy()) { state.massB -= 5; syncMassUI(); } });
-      plusB.addEventListener('click', () => { if (!isBusy()) { state.massB += 5; syncMassUI(); } });
-      minusC.addEventListener('click', () => { if (!isBusy()) { state.massC -= 5; syncMassUI(); } });
-      plusC.addEventListener('click', () => { if (!isBusy()) { state.massC += 5; syncMassUI(); } });
+      massASlider.addEventListener('input', () => { clearActiveEvent(); state.massA = Number(massASlider.value); syncMassUI(); });
+      massBSlider.addEventListener('input', () => { clearActiveEvent(); state.massB = Number(massBSlider.value); syncMassUI(); });
+      massCSlider.addEventListener('input', () => { clearActiveEvent(); state.massC = Number(massCSlider.value); syncMassUI(); });
+      minusA.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massA -= 5; syncMassUI(); } });
+      plusA.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massA += 5; syncMassUI(); } });
+      minusB.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massB -= 5; syncMassUI(); } });
+      plusB.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massB += 5; syncMassUI(); } });
+      minusC.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massC -= 5; syncMassUI(); } });
+      plusC.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massC += 5; syncMassUI(); } });
 
       lvlBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           if (isBusy()) return;
+          clearActiveEvent();
           state.massA = Number(btn.dataset.a);
           state.massB = Number(btn.dataset.b);
           if (state.bhCount === 3) state.massC = Number(btn.dataset.a);
@@ -1699,6 +2169,7 @@
       });
 
       function resetStage() {
+        state.paused = false;
         state.anim.mode = 'idle';
         state.anim.isTriple = state.bhCount === 3;
         state.anim.scale = state.massScale;
@@ -1727,21 +2198,16 @@
         state.anim.recoilHasKick = false;
         state.anim.recoilSuper = false;
         state.anim.recoilSpeedKms = 0;
+        state.anim.recoilDuration = clampRecoilDuration(state.recoilDuration);
+        state.anim.recoilArcTimer = 0;
         state.anim.recoilArcs = [];
         state.anim.recoilTrail = [];
         state.anim.highSpin = state.highSpin;
         state.anim.flash = 0;
         state.anim.shake = 0;
+        setPopText('');
         setDisabled(false);
-        stageTag.classList.remove('boom', 'ring', 'recoil', 'superkick');
-        stageTag.textContent = state.highSpin
-          ? '⚡ 高速自旋就绪！合并将触发 2000–5000 km/s 超级反冲'
-          : state.bhCount === 3
-            ? '✨ 三黑洞就绪！大橘+小蓝先合体，再与小绿合并'
-            : '✨ 点下方按钮或画面开始合并';
       }
-
-      resetBtn.addEventListener('click', resetStage);
 
       function spawnFeedingStar() {
         if (isBusy()) return;
@@ -1757,8 +2223,7 @@
           if (state.massB < 300) candidates.push('B');
           if (state.bhCount === 3 && state.massC < 300) candidates.push('C');
           if (candidates.length === 0) {
-            stageTag.classList.remove('boom', 'ring', 'recoil');
-            stageTag.textContent = `🌟 黑洞们都吃饱啦（上限 ${formatMass(300 * curScale)} ☀️）`;
+            setPopText(`🌟 都吃饱啦（上限 ${formatMass(300 * curScale)}☀️）`);
             return;
           }
           target = candidates[state.feedToggle % candidates.length];
@@ -1766,8 +2231,7 @@
         } else if (state.anim.mode === 'done') {
           const baseFm = state.anim.result ? state.anim.result.finalMass : (state.anim.massA + state.anim.massB) * curScale * 0.95;
           if (baseFm + state.anim.mergedExtraMass >= 1200 * curScale) {
-            stageTag.classList.remove('boom', 'ring', 'recoil');
-            stageTag.textContent = '🌟 合体大黑洞已经超大啦！';
+            setPopText('🌟 合体黑洞已经超大啦！');
             return;
           }
           target = 'merged';
@@ -1790,15 +2254,6 @@
           dur: 0.7,
           spin: Math.random() * Math.PI * 2
         });
-
-        stageTag.classList.remove('boom', 'ring', 'recoil');
-        stageTag.textContent = target === 'A'
-          ? '☀️ 恒星飞向大橘！黑洞准备吞噬...'
-          : target === 'B'
-            ? '☀️ 恒星飞向小蓝！黑洞准备吞噬...'
-            : target === 'C'
-              ? '☀️ 恒星飞向小绿！黑洞准备吞噬...'
-              : '☀️ 恒星飞向合体大黑洞！';
       }
 
       feedStarBtn.addEventListener('click', spawnFeedingStar);
@@ -1808,6 +2263,17 @@
         const isTriple = state.bhCount === 3;
         const sc = state.massScale;
         const res = computeMerger(state.massA * sc, state.massB * sc, isTriple ? state.massC * sc : null);
+        const recM1 = isTriple ? (res.midMass / sc) : state.massA;
+        const recM2 = isTriple ? state.massC : state.massB;
+        const recoilInfo = computeRecoil(recM1, recM2, state.highSpin);
+        res.recoilSpeedKms = recoilInfo.speedKms;
+        res.isSuperkick = recoilInfo.isSuperkick;
+        res.hasKick = recoilInfo.hasKick;
+        res.highSpin = state.highSpin;
+        res.massScale = sc;
+        res.eventLabel = state.activeEvent ? state.activeEvent.name : '';
+
+        state.paused = false;
         state.anim.mode = 'spin';
         state.anim.isTriple = isTriple;
         state.anim.scale = sc;
@@ -1837,19 +2303,16 @@
         state.anim.recoilAsym = 0;
         state.anim.recoilHasKick = false;
         state.anim.recoilSuper = false;
-        state.anim.recoilSpeedKms = 0;
+        state.anim.recoilSpeedKms = recoilInfo.speedKms;
+        state.anim.recoilDuration = clampRecoilDuration(state.recoilDuration);
+        state.anim.recoilArcTimer = 0;
         state.anim.recoilArcs = [];
         state.anim.recoilTrail = [];
         state.anim.flash = 0;
         state.anim.shake = 0;
+        setPopText('');
 
         setDisabled(true, isTriple ? '🌀 第 1 步合并中...' : '🌀 旋进合并中...');
-        stageTag.classList.remove('boom', 'ring', 'recoil', 'superkick');
-        stageTag.textContent = state.highSpin
-          ? '⚡ 高速自旋旋进中：反向狂转蓄力超级反冲...'
-          : isTriple
-            ? '🌀 第 1 步旋进：大橘与小蓝先加速靠近...'
-            : '🌀 旋进阶段：黑洞越转越快、互相靠近...';
         playMergerSound();
       }
 
@@ -1865,7 +2328,16 @@
         unitLoss.textContent = `剩 ${formatMass(res.finalMass)} ☀️`;
         valEnergy.innerHTML = toScientificHTML(res.energyFoe, 2, true);
         valTnt.innerHTML = toScientificHTML(res.tntTons, 2, true);
-        [chipLoss, chipEnergy, chipTnt].forEach(el => {
+        const recSpeed = Number.isFinite(res.recoilSpeedKms) ? res.recoilSpeedKms : 0;
+        valRecoil.textContent = res.isSuperkick ? `⚡ ${recSpeed} km/s` : `${recSpeed} km/s`;
+        unitRecoil.textContent = res.isSuperkick
+          ? '超级反冲（超银河系逃逸速度）'
+          : recSpeed > 0
+            ? '普通反冲'
+            : '质量对称 · 原地平衡';
+        const eq = computeCosmicEquivalents(res.energyFoe, res.energyJ);
+        funCompare.innerHTML = `🌠 <strong>宇宙趣味换算：</strong>这次合并相当于 <strong>${eq.supernovaeText}</strong> 同时爆发，约等于 <strong>${eq.solarLifetimesText}</strong> 的总辐射能量！`;
+        [chipLoss, chipEnergy, chipTnt, chipRecoil].forEach(el => {
           el.classList.add('pop');
           setTimeout(() => el.classList.remove('pop'), 600);
         });
@@ -1918,21 +2390,28 @@
             .reverse()
             .map((r, revIdx) => {
               const num = state.records.length - revIdx;
+              const recSpeed = Number.isFinite(r.recoilSpeedKms) ? r.recoilSpeedKms : 0;
+              const recLabel = r.isSuperkick ? `⚡ ${recSpeed} km/s` : `${recSpeed} km/s`;
+              const evBadge = r.eventLabel ? `<span class="rec-event-tag">🔭 ${r.eventLabel}</span>` : '';
               return `
                 <div class="rec-item ${revIdx === 0 ? 'latest' : ''}">
                   <div class="rec-top">
-                    <span>#${num} · ${r.isTriple ? `🟠 ${formatMass(r.m1)} + 🔵 ${formatMass(r.m2)} + 🟢 ${formatMass(r.m3)}` : `🟠 ${formatMass(r.m1)} + 🔵 ${formatMass(r.m2)}`} ☀️</span>
+                    <span>#${num} · ${r.isTriple ? `🟠 ${formatMass(r.m1)} + 🔵 ${formatMass(r.m2)} + 🟢 ${formatMass(r.m3)}` : `🟠 ${formatMass(r.m1)} + 🔵 ${formatMass(r.m2)}`} ☀️${evBadge}</span>
                     <span class="rec-badge">共 ${formatMass(r.total)} ☀️</span>
                   </div>
                   <div class="rec-metrics">
                     <div>损失质量<strong>${formatMass(r.loss)} ☀️</strong></div>
                     <div>释放能量<strong>${toScientificHTML(r.energyFoe, 2, true)} foe</strong></div>
                     <div>TNT 当量<strong>${toScientificHTML(r.tntTons, 2, true)} 吨</strong></div>
+                    <div>反冲速度<strong>${recLabel}</strong></div>
                   </div>
                 </div>`;
             })
             .join('');
         }
+
+        exportPngBtn.disabled = state.records.length === 0;
+        exportCsvBtn.disabled = state.records.length === 0;
 
         updateGuessUI();
         if (state.tab === 'compare') drawChart();
@@ -1947,12 +2426,238 @@
         unitLoss.textContent = `共 ${formatMass(initTotal)} ☀️`;
         valEnergy.textContent = '—';
         valTnt.textContent = '—';
+        valRecoil.textContent = '—';
+        unitRecoil.textContent = '普通 / 超级反冲';
+        funCompare.innerHTML = '💡 <strong>趣味换算：</strong>点击下方 <strong>💥 开始合并</strong>，看看能量相当于多少颗超新星和多少个太阳一生！';
         syncMassUI();
         renderCompare();
         resetStage();
       });
 
-      // Portrait Bar Chart
+      function getFilteredChartRecords() {
+        if (state.chartTier === 'all') return state.records;
+        return state.records.filter(r => getMassScaleTier(r) === state.chartTier);
+      }
+
+      chartScaleBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartScale = btn.dataset.scale;
+          chartScaleBtns.forEach(b => b.classList.toggle('active', b === btn));
+          drawChart();
+        });
+      });
+
+      chartTierBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartTier = btn.dataset.tier;
+          chartTierBtns.forEach(b => b.classList.toggle('active', b === btn));
+          drawChart();
+        });
+      });
+
+      function exportRecordsCSV() {
+        if (state.records.length === 0) return;
+        const csv = buildRecordsCSV(state.records);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '黑洞合并实验记录.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportReportImage() {
+        if (state.records.length === 0) return;
+        const rows = state.records.slice(-12);
+        const W = 920;
+        const chartH = 260;
+        const tableTop = 148 + chartH + 26;
+        const rowH = 34;
+        const H = tableTop + 44 + rows.length * rowH + 46;
+
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const g = c.getContext('2d');
+
+        const bg = g.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0c1334');
+        bg.addColorStop(1, '#050819');
+        g.fillStyle = bg;
+        g.fillRect(0, 0, W, H);
+
+        g.fillStyle = '#ffe270';
+        g.font = 'bold 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.textAlign = 'left';
+        g.fillText('🌌 黑洞合并实验室 · 科学探究报告', 34, 52);
+
+        const guessText = state.guess === 'larger' ? '更大' : state.guess === 'smaller' ? '更小' : state.guess === 'same' ? '一样' : '未填写';
+        g.fillStyle = '#bcd3ff';
+        g.font = 'bold 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.fillText(`科学猜想：黑洞更重时释放能量【${guessText}】  |  共完成 ${state.records.length} 组模拟  |  刻度：${state.chartScale === 'log' ? '对数' : '线性'}`, 34, 84);
+        g.fillStyle = '#8fa9db';
+        g.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.fillText('模型说明：简化质量损失比例 5%，E = mc²，1 foe = 10⁴⁴ J ≈ 1 颗典型超新星爆发能量', 34, 108);
+
+        const bx = 34, by = 132, bw = W - 68, bh = chartH;
+        g.fillStyle = 'rgba(20, 31, 74, 0.92)';
+        g.strokeStyle = 'rgba(145, 186, 255, 0.35)';
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.roundRect(bx, by, bw, bh, 16);
+        g.fill();
+        g.stroke();
+
+        const filtered = getFilteredChartRecords();
+        const shown = (filtered.length > 0 ? filtered : state.records).slice(-8);
+        const padL = 62, padR = 24, padT = 36, padB = 46;
+        const plotW = bw - padL - padR;
+        const plotH = bh - padT - padB;
+        const isLog = state.chartScale === 'log';
+        const logInfo = isLog ? getLogChartScale(shown) : null;
+        const linInfo = !isLog ? getChartScale(shown, state.massScale) : null;
+        const maxVal = !isLog ? Math.max(...shown.map(r => r.energyFoe / linInfo.divisor), 1) * 1.24 : 1;
+
+        g.fillStyle = '#9ec0ff';
+        g.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.textAlign = 'right';
+        g.fillText(isLog ? '对数刻度 log₁₀(foe)' : `线性刻度 (× 10^${linInfo.exp} foe)`, bx + bw - 18, by + 22);
+
+        g.strokeStyle = 'rgba(145, 186, 255, 0.16)';
+        g.fillStyle = '#93addb';
+        g.font = '11px system-ui, sans-serif';
+        if (isLog) {
+          const span = Math.max(1, logInfo.maxExp - logInfo.minExp);
+          logInfo.ticks.forEach((tk, idx) => {
+            const frac = (tk - logInfo.minExp) / span;
+            const y = by + padT + plotH - frac * plotH;
+            g.beginPath();
+            g.moveTo(bx + padL, y);
+            g.lineTo(bx + bw - padR, y);
+            g.stroke();
+            g.fillText(logInfo.tickLabels[idx], bx + padL - 8, y + 4);
+          });
+        } else {
+          for (let i = 0; i <= 3; i++) {
+            const y = by + padT + plotH - (plotH * i) / 3;
+            g.beginPath();
+            g.moveTo(bx + padL, y);
+            g.lineTo(bx + bw - padR, y);
+            g.stroke();
+            g.fillText(((maxVal * i) / 3).toFixed(1), bx + padL - 8, y + 4);
+          }
+        }
+
+        const palette = [
+          ['#ffd059', '#ff7b54'],
+          ['#5ce8ff', '#5f7cff'],
+          ['#7ef7bf', '#2ec4b6'],
+          ['#ff9ae0', '#9b6dff']
+        ];
+        const gap = Math.max(12, Math.min(24, plotW / (shown.length * 3.5)));
+        const barW = Math.min(54, (plotW - gap * (shown.length + 1)) / shown.length);
+        const startX = bx + padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
+
+        shown.forEach((rec, i) => {
+          let frac = 0;
+          let topLabel = '';
+          if (isLog) {
+            const span = Math.max(1, logInfo.maxExp - logInfo.minExp);
+            frac = Math.max(0.04, Math.min(1, (Math.log10(Math.max(1e-9, rec.energyFoe)) - logInfo.minExp) / span));
+            topLabel = formatCompactSci(rec.energyFoe, 1);
+          } else {
+            const val = rec.energyFoe / linInfo.divisor;
+            frac = Math.max(0.04, val / maxVal);
+            topLabel = val >= 0.01 ? val.toFixed(2) : '<0.01';
+          }
+          const barH = Math.max(10, frac * plotH);
+          const x = startX + i * (barW + gap);
+          const y = by + padT + plotH - barH;
+          const [cTop, cBot] = palette[i % palette.length];
+          const grad = g.createLinearGradient(0, y, 0, by + padT + plotH);
+          grad.addColorStop(0, cTop);
+          grad.addColorStop(1, cBot);
+          g.fillStyle = grad;
+          g.beginPath();
+          g.roundRect(x, y, barW, barH, [8, 8, 0, 0]);
+          g.fill();
+
+          g.fillStyle = '#fff5cf';
+          g.font = 'bold 11px system-ui, sans-serif';
+          g.textAlign = 'center';
+          g.fillText(topLabel, x + barW / 2, y - 6);
+          g.fillStyle = '#e5f0ff';
+          g.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+          g.fillText(rec.eventLabel || rec.comboText, x + barW / 2, by + padT + plotH + 17);
+          g.fillStyle = '#8fa8d9';
+          g.font = '10px system-ui, sans-serif';
+          g.fillText(`共${formatMass(rec.total)}☀️`, x + barW / 2, by + padT + plotH + 33);
+        });
+
+        // Data Table
+        const cols = [
+          { title: '#', x: 46, align: 'left' },
+          { title: '组合 / 案例', x: 84, align: 'left' },
+          { title: '总质量(☀️)', x: 274, align: 'left' },
+          { title: '损失(☀️)', x: 386, align: 'left' },
+          { title: '释放能量(foe)', x: 492, align: 'left' },
+          { title: '反冲速度', x: 626, align: 'left' },
+          { title: '超新星换算', x: 744, align: 'left' }
+        ];
+        g.fillStyle = 'rgba(20, 31, 74, 0.92)';
+        g.beginPath();
+        g.roundRect(34, tableTop, W - 68, 36 + rows.length * rowH + 8, 14);
+        g.fill();
+
+        g.fillStyle = '#82eeff';
+        g.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+        cols.forEach(col => {
+          g.textAlign = col.align;
+          g.fillText(col.title, col.x, tableTop + 23);
+        });
+
+        rows.forEach((r, idx) => {
+          const ry = tableTop + 36 + idx * rowH;
+          if (idx % 2 === 1) {
+            g.fillStyle = 'rgba(255, 255, 255, 0.04)';
+            g.fillRect(40, ry - 18, W - 80, rowH);
+          }
+          const eq = computeCosmicEquivalents(r.energyFoe, r.energyJ);
+          const recSpeed = Number.isFinite(r.recoilSpeedKms) ? r.recoilSpeedKms : 0;
+          const combo = r.eventLabel ? `${r.eventLabel} (${r.comboText})` : r.comboText;
+          const vals = [
+            String(state.records.length - rows.length + idx + 1),
+            combo.slice(0, 22),
+            formatMass(r.total),
+            formatMass(r.loss),
+            formatCompactSci(r.energyFoe, 2),
+            r.isSuperkick ? `⚡ ${recSpeed} km/s` : `${recSpeed} km/s`,
+            eq.supernovaeText
+          ];
+          g.fillStyle = '#eaf2ff';
+          g.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+          cols.forEach((col, ci) => {
+            g.textAlign = col.align;
+            g.fillText(vals[ci], col.x, ry + 2);
+          });
+        });
+
+        const url = c.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '黑洞合并实验报告.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      exportCsvBtn.addEventListener('click', exportRecordsCSV);
+      exportPngBtn.addEventListener('click', exportReportImage);
+
+      // Portrait Bar Chart (supports Linear / Log & Mass Tier Filter)
       function drawChart() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const rect = chartCanvas.getBoundingClientRect();
@@ -1965,22 +2670,29 @@
         chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         chartCtx.clearRect(0, 0, w, h);
 
-        if (state.records.length === 0) {
-          chartUnit.innerHTML = emptyChartUnitHTML();
+        const filtered = getFilteredChartRecords();
+        if (filtered.length === 0) {
+          chartUnit.innerHTML = state.chartScale === 'log' ? '对数 log<sub>10</sub>(foe)' : emptyChartUnitHTML();
           chartCtx.fillStyle = '#9bb5e6';
           chartCtx.font = 'bold 13px "PingFang SC", "Microsoft YaHei", sans-serif';
           chartCtx.textAlign = 'center';
-          chartCtx.fillText('完成合并后，柱子就会在这里长高哦！✨', w / 2, h / 2);
+          chartCtx.fillText(
+            state.records.length === 0 ? '完成合并后，柱子就会在这里长高哦！✨' : '当前量级筛选暂无记录，切回「全部」查看',
+            w / 2,
+            h / 2
+          );
           return;
         }
 
-        const shown = state.records.slice(-5);
-        const { exp: chartExp, divisor: chartDiv } = getChartScale(shown, state.massScale);
-        chartUnit.innerHTML = `× 10<sup>${chartExp}</sup> foe`;
+        const shown = filtered.slice(-5);
+        const isLog = state.chartScale === 'log';
+        const logInfo = isLog ? getLogChartScale(shown) : null;
+        const linInfo = !isLog ? getChartScale(shown, state.massScale) : null;
+        chartUnit.innerHTML = isLog ? '对数 log<sub>10</sub>(foe)' : `× 10<sup>${linInfo.exp}</sup> foe`;
 
-        const vals = shown.map(r => r.energyFoe / chartDiv);
-        const maxVal = Math.max(...vals, 1) * 1.24;
-        const padL = 38, padR = 10, padT = 24, padB = 38;
+        const vals = !isLog ? shown.map(r => r.energyFoe / linInfo.divisor) : [];
+        const maxVal = !isLog ? Math.max(...vals, 1) * 1.24 : 1;
+        const padL = isLog ? 42 : 38, padR = 10, padT = 24, padB = 38;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
 
@@ -1988,13 +2700,26 @@
         chartCtx.fillStyle = '#8ea7d8';
         chartCtx.font = '10px system-ui, sans-serif';
         chartCtx.textAlign = 'right';
-        for (let i = 0; i <= 3; i++) {
-          const y = padT + plotH - (plotH * i) / 3;
-          chartCtx.beginPath();
-          chartCtx.moveTo(padL, y);
-          chartCtx.lineTo(w - padR, y);
-          chartCtx.stroke();
-          chartCtx.fillText(((maxVal * i) / 3).toFixed(1), padL - 5, y + 3);
+        if (isLog) {
+          const span = Math.max(1, logInfo.maxExp - logInfo.minExp);
+          logInfo.ticks.forEach((tk, idx) => {
+            const frac = (tk - logInfo.minExp) / span;
+            const y = padT + plotH - frac * plotH;
+            chartCtx.beginPath();
+            chartCtx.moveTo(padL, y);
+            chartCtx.lineTo(w - padR, y);
+            chartCtx.stroke();
+            chartCtx.fillText(logInfo.tickLabels[idx], padL - 5, y + 3);
+          });
+        } else {
+          for (let i = 0; i <= 3; i++) {
+            const y = padT + plotH - (plotH * i) / 3;
+            chartCtx.beginPath();
+            chartCtx.moveTo(padL, y);
+            chartCtx.lineTo(w - padR, y);
+            chartCtx.stroke();
+            chartCtx.fillText(((maxVal * i) / 3).toFixed(1), padL - 5, y + 3);
+          }
         }
 
         const palette = [
@@ -2009,8 +2734,18 @@
         const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
 
         shown.forEach((rec, i) => {
-          const val = rec.energyFoe / chartDiv;
-          const barH = Math.max(8, (val / maxVal) * plotH);
+          let frac = 0;
+          let topLabel = '';
+          if (isLog) {
+            const span = Math.max(1, logInfo.maxExp - logInfo.minExp);
+            frac = Math.max(0.04, Math.min(1, (Math.log10(Math.max(1e-9, rec.energyFoe)) - logInfo.minExp) / span));
+            topLabel = formatCompactSci(rec.energyFoe, 1);
+          } else {
+            const val = rec.energyFoe / linInfo.divisor;
+            frac = Math.max(0.04, val / maxVal);
+            topLabel = val >= 0.01 ? val.toFixed(2) : '<0.01';
+          }
+          const barH = Math.max(8, frac * plotH);
           const x = startX + i * (barW + gap);
           const y = padT + plotH - barH;
           const [cTop, cBot] = palette[i % palette.length];
@@ -2031,13 +2766,13 @@
           chartCtx.fill();
 
           chartCtx.fillStyle = '#fff5cf';
-          chartCtx.font = 'bold 11px system-ui, sans-serif';
+          chartCtx.font = 'bold 10.5px system-ui, sans-serif';
           chartCtx.textAlign = 'center';
-          chartCtx.fillText(val >= 0.01 ? val.toFixed(2) : '<0.01', x + barW / 2, y - 6);
+          chartCtx.fillText(topLabel, x + barW / 2, y - 6);
 
           chartCtx.fillStyle = '#e5f0ff';
           chartCtx.font = 'bold 10px "PingFang SC", "Microsoft YaHei", sans-serif';
-          chartCtx.fillText(rec.comboText || `${formatMass(rec.m1)}+${formatMass(rec.m2)}`, x + barW / 2, padT + plotH + 15);
+          chartCtx.fillText(rec.eventLabel || rec.comboText || `${formatMass(rec.m1)}+${formatMass(rec.m2)}`, x + barW / 2, padT + plotH + 15);
           chartCtx.fillStyle = '#8fa8d9';
           chartCtx.font = '9.5px system-ui, sans-serif';
           chartCtx.fillText(`共${formatMass(rec.total)}☀️`, x + barW / 2, padT + plotH + 29);
@@ -2429,7 +3164,7 @@
         state.anim.shake = 6 + power * 9;
         state.anim.flash = 0.72 + power * 0.24;
         state.anim.lensRing = 1;
-        state.anim.popText = '💥 5% 质量变身超级能量！';
+        setPopText('💥 5% 质量变身超级能量！');
 
         const colors = ['#ffe066', '#5ce8ff', '#ff79c6', '#7ef7bf'];
         for (let i = 0; i < 5 + Math.round(power * 3); i++) {
@@ -2478,8 +3213,9 @@
 
       let lastT = performance.now();
       function frame(now) {
-        const dt = Math.min(0.05, (now - lastT) / 1000);
+        const rawDt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
+        const dt = (state.paused && isBusy()) ? 0 : rawDt * (isBusy() ? state.playbackRate : 1);
 
         if (state.tab === 'lab') {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2493,10 +3229,17 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
           const anim = state.anim;
+          if (anim.popTimer > 0) {
+            anim.popTimer = Math.max(0, anim.popTimer - dt);
+            anim.popAlpha = anim.popTimer >= 0.5 ? 1 : anim.popTimer / 0.5;
+          } else {
+            anim.popAlpha = 0;
+          }
+
           let sx = 0, sy = 0;
           if (anim.shake > 0.1) {
-            sx = (Math.random() - 0.5) * anim.shake;
-            sy = (Math.random() - 0.5) * anim.shake;
+            sx = dt > 0 ? (Math.random() - 0.5) * anim.shake : 0;
+            sy = dt > 0 ? (Math.random() - 0.5) * anim.shake : 0;
             anim.shake *= Math.pow(0.08, dt);
           }
 
@@ -2596,10 +3339,12 @@
             const x2 = pairCx - Math.cos(anim.angle) * r2;
             const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
 
-            anim.trailA.push({ x: x1, y: y1 });
-            anim.trailB.push({ x: x2, y: y2 });
-            if (anim.trailA.length > 16) anim.trailA.shift();
-            if (anim.trailB.length > 16) anim.trailB.shift();
+            if (dt > 0) {
+              anim.trailA.push({ x: x1, y: y1 });
+              anim.trailB.push({ x: x2, y: y2 });
+              if (anim.trailA.length > 16) anim.trailA.shift();
+              if (anim.trailB.length > 16) anim.trailB.shift();
+            }
 
             ctx.strokeStyle = `rgba(92, 232, 255, ${(0.22 + p * 0.45).toFixed(2)})`;
             ctx.lineWidth = 2.2;
@@ -2629,17 +3374,13 @@
                 anim.mode = 'boom1';
                 anim.elapsed = 0;
                 triggerBoom(pairCx, cy, pairTotal);
-                anim.popText = `💥 第 1 次合体！损 ${formatMass(anim.result.loss1)}☀️`;
-                stageTag.classList.remove('ring');
-                stageTag.classList.add('boom');
-                stageTag.textContent = '💥 第 1 次合体！小绿准备连环撞击...';
+                setPopText(`💥 第 1 次合体！损 ${formatMass(anim.result.loss1)}☀️`);
+                updateStageUI();
               } else {
                 anim.mode = 'boom';
                 anim.elapsed = 0;
                 triggerBoom(cx, cy, total);
-                stageTag.classList.remove('ring');
-                stageTag.classList.add('boom');
-                stageTag.textContent = `💥 合并爆发！${anim.result.rank}`;
+                updateStageUI();
 
                 if (!anim.recorded && anim.result) {
                   anim.recorded = true;
@@ -2703,8 +3444,6 @@
               anim.trailA = [];
               anim.trailB = [];
               setDisabled(true, '🌀 第 2 步合并中...');
-              stageTag.classList.remove('boom', 'ring', 'recoil');
-              stageTag.textContent = '🌀 第 2 步旋进：合体1号与小绿加速靠近！';
               playMergerSound();
             }
             drawMergerWave(w, h, 'boom1', Math.min(1, anim.elapsed / 0.9));
@@ -2726,10 +3465,12 @@
             const x2 = cx - Math.cos(anim.angle) * r2;
             const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
 
-            anim.trailA.push({ x: x1, y: y1 });
-            anim.trailB.push({ x: x2, y: y2 });
-            if (anim.trailA.length > 16) anim.trailA.shift();
-            if (anim.trailB.length > 16) anim.trailB.shift();
+            if (dt > 0) {
+              anim.trailA.push({ x: x1, y: y1 });
+              anim.trailB.push({ x: x2, y: y2 });
+              if (anim.trailA.length > 16) anim.trailA.shift();
+              if (anim.trailB.length > 16) anim.trailB.shift();
+            }
 
             ctx.strokeStyle = `rgba(201, 139, 255, ${(0.25 + p * 0.5).toFixed(2)})`;
             ctx.lineWidth = 2.4;
@@ -2752,10 +3493,8 @@
               anim.mode = 'boom';
               anim.elapsed = 0;
               triggerBoom(cx, cy, total * 1.25);
-              anim.popText = `💥 二次连环爆发！共损 ${formatMass(anim.result.loss)}☀️`;
-              stageTag.classList.remove('ring', 'recoil');
-              stageTag.classList.add('boom');
-              stageTag.textContent = `💥 二次连环爆发！${anim.result.rank}`;
+              setPopText(`💥 二次连环爆发！共损 ${formatMass(anim.result.loss)}☀️`);
+              updateStageUI();
 
               if (!anim.recorded && anim.result) {
                 anim.recorded = true;
@@ -2784,35 +3523,56 @@
               }
             }
 
+            const recDur = clampRecoilDuration(anim.recoilDuration);
             if (anim.mode === 'recoil') {
-              const p = Math.min(1, anim.elapsed / 1.45);
+              const p = Math.min(1, anim.elapsed / recDur);
               const ease = 1 - Math.pow(1 - p, 3);
               if (anim.recoilHasKick) {
                 anim.recoilX = anim.recoilTargetX * ease;
                 anim.recoilY = anim.recoilTargetY * ease;
-                anim.recoilTrail.push({ x: cx + anim.recoilX, y: cy + anim.recoilY });
-                if (anim.recoilTrail.length > (anim.recoilSuper ? 26 : 20)) anim.recoilTrail.shift();
+                if (dt > 0) {
+                  anim.recoilTrail.push({ x: cx + anim.recoilX, y: cy + anim.recoilY });
+                  if (anim.recoilTrail.length > (anim.recoilSuper ? 34 : 24)) anim.recoilTrail.shift();
 
-                const sparkProb = anim.recoilSuper ? 0.92 : 0.55;
-                if (p < (anim.recoilSuper ? 0.85 : 0.7) && Math.random() < sparkProb) {
-                  const count = anim.recoilSuper ? 2 : 1;
-                  for (let s = 0; s < count; s++) {
-                    const rnd = Math.random();
-                    anim.sparks.push({
-                      x: cx + anim.recoilX - anim.recoilDir * 14,
-                      y: cy + anim.recoilY + (Math.random() - 0.5) * (anim.recoilSuper ? 20 : 14),
-                      vx: -anim.recoilDir * ((anim.recoilSuper ? 120 : 80) + Math.random() * (anim.recoilSuper ? 120 : 80)),
-                      vy: (Math.random() - 0.5) * (anim.recoilSuper ? 56 : 38),
-                      life: anim.recoilSuper ? 0.68 : 0.55,
-                      size: Math.random() * (anim.recoilSuper ? 2.8 : 2.2) + 1.3,
-                      color: anim.recoilSuper
-                        ? (rnd < 0.35 ? '#ffd059' : rnd < 0.7 ? '#ff79c6' : '#52f0a8')
-                        : (rnd > 0.5 ? '#52f0a8' : '#5ce8ff')
+                  anim.recoilArcTimer += dt;
+                  const arcInterval = anim.recoilSuper ? 0.34 : 0.48;
+                  if (anim.recoilArcTimer >= arcInterval && p < 0.85) {
+                    anim.recoilArcTimer = 0;
+                    const jetAngle = anim.recoilDir > 0 ? Math.PI : 0;
+                    const fade = 1 - p * 0.65;
+                    anim.recoilArcs.push({
+                      r: 16,
+                      speed: anim.recoilSuper ? 160 : 128,
+                      alpha: (anim.recoilSuper ? 0.86 : 0.74) * fade,
+                      width: (anim.recoilSuper ? 4.2 : 3.4) * fade,
+                      a0: jetAngle - (anim.recoilSuper ? 0.76 : 0.62),
+                      a1: jetAngle + (anim.recoilSuper ? 0.76 : 0.62),
+                      color: anim.recoilSuper ? (Math.random() > 0.5 ? '#ffd059' : '#ff79c6') : '#52f0a8'
                     });
+                  }
+
+                  const sparkProb = anim.recoilSuper ? 0.92 : 0.55;
+                  if (p < (anim.recoilSuper ? 0.88 : 0.78) && Math.random() < sparkProb) {
+                    const count = anim.recoilSuper ? 2 : 1;
+                    for (let s = 0; s < count; s++) {
+                      const rnd = Math.random();
+                      anim.sparks.push({
+                        x: cx + anim.recoilX - anim.recoilDir * 14,
+                        y: cy + anim.recoilY + (Math.random() - 0.5) * (anim.recoilSuper ? 20 : 14),
+                        vx: -anim.recoilDir * ((anim.recoilSuper ? 120 : 80) + Math.random() * (anim.recoilSuper ? 120 : 80)),
+                        vy: (Math.random() - 0.5) * (anim.recoilSuper ? 56 : 38),
+                        life: anim.recoilSuper ? 0.68 : 0.55,
+                        size: Math.random() * (anim.recoilSuper ? 2.8 : 2.2) + 1.3,
+                        color: anim.recoilSuper
+                          ? (rnd < 0.35 ? '#ffd059' : rnd < 0.7 ? '#ff79c6' : '#52f0a8')
+                          : (rnd > 0.5 ? '#52f0a8' : '#5ce8ff')
+                      });
+                    }
                   }
                 }
               } else {
-                anim.recoilX = Math.sin(anim.elapsed * 16) * Math.exp(-anim.elapsed * 3.2) * 4;
+                const normT = p * 1.45;
+                anim.recoilX = Math.sin(normT * 16) * Math.exp(-normT * 3.2) * 4;
                 anim.recoilY = 0;
               }
             }
@@ -2961,7 +3721,9 @@
               anim.recoilDir
             );
 
-            if (anim.popText) {
+            if (anim.popText && anim.popAlpha > 0.01) {
+              ctx.save();
+              ctx.globalAlpha = anim.popAlpha;
               ctx.font = 'bold 11.5px "PingFang SC", "Microsoft YaHei", sans-serif';
               ctx.textAlign = 'center';
               const tw = ctx.measureText(anim.popText).width;
@@ -2979,6 +3741,7 @@
               ctx.stroke();
               ctx.fillStyle = isSup ? '#fff2b2' : isRec ? '#c6ffe4' : isRing ? '#f2dcff' : '#ffe999';
               ctx.fillText(anim.popText, px, py + 1);
+              ctx.restore();
             }
 
             const stageProg = anim.mode === 'boom' ? anim.elapsed / 0.85 : anim.mode === 'ringdown' ? anim.elapsed / 1.85 : 1;
@@ -2988,15 +3751,14 @@
               anim.mode = 'ringdown';
               anim.elapsed = 0;
               anim.ringWaveTimer = 0.2;
-              anim.popText = '🔔 振铃阶段：余波逐渐衰减！';
+              setPopText('🔔 振铃阶段：余波逐渐衰减！');
               setDisabled(true, '🔔 振铃衰减中...');
-              stageTag.classList.remove('boom', 'recoil', 'superkick');
-              stageTag.classList.add('ring');
-              stageTag.textContent = '🔔 振铃阶段！新黑洞抖动并逐渐平静...';
               playRingdownSound();
             } else if (anim.mode === 'ringdown' && anim.elapsed > 1.85) {
               anim.mode = 'recoil';
               anim.elapsed = 0;
+              anim.recoilDuration = clampRecoilDuration(state.recoilDuration);
+              anim.recoilArcTimer = 0;
               anim.recoilTrail = [{ x: cx, y: cy }];
               const midBaseRec = anim.result ? anim.result.midMass / sc : pairTotal * 0.95;
               const m1 = anim.isTriple ? midBaseRec : anim.massA;
@@ -3033,8 +3795,7 @@
                     color: jetColors[k % jetColors.length]
                   });
                 }
-                anim.popText = `⚡ 超级反冲！约 ${anim.recoilSpeedKms} km/s`;
-                stageTag.textContent = `⚡ 超级反冲约 ${anim.recoilSpeedKms} km/s！超银河系逃逸速度，冲出星系！`;
+                setPopText(`⚡ 超级反冲！约 ${anim.recoilSpeedKms} km/s`);
               } else if (rec.hasKick) {
                 const kickMag = Math.min(maxSafeX * 0.74, 40 + rec.asym * w * 0.24);
                 anim.recoilTargetX = dir * kickMag;
@@ -3051,8 +3812,7 @@
                     color: k % 2 === 0 ? '#52f0a8' : '#ffd059'
                   });
                 }
-                anim.popText = `🚀 反冲踢飞！约 ${anim.recoilSpeedKms} km/s`;
-                stageTag.textContent = '🚀 反冲阶段：质量不对称，引力波踢飞新黑洞！';
+                setPopText(`🚀 反冲踢飞！约 ${anim.recoilSpeedKms} km/s`);
               } else {
                 anim.recoilTargetX = 0;
                 anim.recoilTargetY = 0;
@@ -3068,25 +3828,19 @@
                     color: '#5ce8ff'
                   });
                 }
-                anim.popText = '🚀 反冲阶段：质量对称，稳稳留在原地！';
-                stageTag.textContent = '🚀 反冲阶段：质量相等，几乎无反冲！';
+                setPopText('🚀 质量对称，稳稳留在原地！');
               }
               setDisabled(true, rec.isSuperkick ? '⚡ 超级反冲中...' : '🚀 引力波反冲中...');
-              stageTag.classList.remove('boom', 'ring', 'recoil', 'superkick');
-              stageTag.classList.add(rec.isSuperkick ? 'superkick' : 'recoil');
               playRecoilSound(rec.hasKick, rec.isSuperkick);
-            } else if (anim.mode === 'recoil' && anim.elapsed > 1.45) {
+            } else if (anim.mode === 'recoil' && anim.elapsed > recDur) {
+              state.paused = false;
               anim.mode = 'done';
-              anim.popText = anim.recoilSuper
-                ? `⚡ 超级反冲 ~${anim.recoilSpeedKms} km/s·飞出星系！`
+              setPopText(anim.recoilSuper
+                ? `⚡ 超级反冲 ~${anim.recoilSpeedKms} km/s！`
                 : anim.recoilHasKick
-                  ? `✨ 反冲稳定（~${anim.recoilSpeedKms} km/s）！可继续喂恒星`
-                  : '✨ 四阶段完成！试试不等质量或开启超级反冲';
+                  ? `✨ 反冲稳定 ~${anim.recoilSpeedKms} km/s`
+                  : '✨ 四阶段演示完成！');
               setDisabled(false);
-              stageTag.classList.remove('boom', 'ring', 'recoil', 'superkick');
-              stageTag.textContent = anim.recoilSuper
-                ? `⚡ 超级反冲完成（约 ${anim.recoilSpeedKms} km/s，已超越银河系逃逸速度）！`
-                : '🎉 旋进→并合→振铃→反冲 全部完成！';
             }
           }
 
@@ -3142,25 +3896,20 @@
                 anim.eatPulseA = 1;
                 syncMassUI();
                 anim.floatTexts.push({ x: tgt.x, y: tgt.y - 22, text: `😋 大橘 +${addText}☀️`, color: '#ffd059', life: 1 });
-                stageTag.textContent = `☀️ 大橘吞掉恒星！质量增至 ${formatMass(state.massA * state.massScale)} ☀️`;
               } else if (fs.target === 'B' && anim.mode === 'idle') {
                 state.massB = Math.min(300, state.massB + fs.mass);
                 anim.eatPulseB = 1;
                 syncMassUI();
                 anim.floatTexts.push({ x: tgt.x, y: tgt.y - 22, text: `😋 小蓝 +${addText}☀️`, color: '#8af1ff', life: 1 });
-                stageTag.textContent = `☀️ 小蓝吞掉恒星！质量增至 ${formatMass(state.massB * state.massScale)} ☀️`;
               } else if (fs.target === 'C' && anim.mode === 'idle') {
                 state.massC = Math.min(300, state.massC + fs.mass);
                 anim.eatPulseC = 1;
                 syncMassUI();
                 anim.floatTexts.push({ x: tgt.x, y: tgt.y - 22, text: `😋 小绿 +${addText}☀️`, color: '#6ef7b8', life: 1 });
-                stageTag.textContent = `☀️ 小绿吞掉恒星！质量增至 ${formatMass(state.massC * state.massScale)} ☀️`;
               } else if (fs.target === 'merged' && anim.mode === 'done') {
                 anim.mergedExtraMass += (fs.actualMass || fs.mass * sc);
                 anim.eatPulseMerged = 1;
-                const baseFm = anim.result ? anim.result.finalMass : total * sc * 0.95;
                 anim.floatTexts.push({ x: tgt.x, y: tgt.y - 26, text: `😋 合体 +${addText}☀️`, color: '#e5b8ff', life: 1 });
-                stageTag.textContent = `☀️ 合体黑洞吞恒星！当前 ${formatMass(baseFm + anim.mergedExtraMass)} ☀️`;
               }
             } else {
               const stretch = p > 0.45 ? (p - 0.45) * 1.15 : 0;
@@ -3237,6 +3986,8 @@
       });
 
       syncMassUI();
+      syncRecoilDurationUI();
+      updateStageUI();
       renderCompare();
       requestAnimationFrame(frame);
     })();

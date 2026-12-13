@@ -157,6 +157,36 @@ test('index.html 与 mobile.html 正确引用 shared/physics.js 且无重复内�
   }
 });
 
+test('精简冗余元素防回归（无 #modeHint、无常驻重置按钮、猜想栏保留）', () => {
+  const desktop = readText('index.html');
+  const mobile = readText('mobile.html');
+  const mpWxml = readText('miniprogram/pages/lab/lab.wxml');
+  const mpWxss = readText('miniprogram/pages/lab/lab.wxss');
+
+  for (const [label, content] of [['index.html', desktop], ['mobile.html', mobile]]) {
+    assert.strictEqual(/id=["']modeHint["']/.test(content), false, `${label} 不应保留 #modeHint`);
+    assert.strictEqual(/id=["']resetBtn["']/.test(content), false, `${label} 不应保留常驻 #resetBtn`);
+    assert.ok(content.includes('再合并一次'), `${label} 完成后应支持“再合并一次”`);
+    assert.ok(content.includes('REAL_EVENTS'), `${label} 应接入真实天文事件预设`);
+    assert.ok(content.includes('getLogChartScale'), `${label} 应接入对数刻度图`);
+    assert.ok(content.includes('buildRecordsCSV'), `${label} 应接入 CSV 导出`);
+    assert.ok(content.includes('clampRecoilDuration'), `${label} 应接入 1–10 秒反冲时长`);
+  }
+
+  assert.strictEqual(mpWxml.includes('btn-reset'), false, 'lab.wxml 不应保留常驻 .btn-reset');
+  assert.strictEqual(mpWxss.includes('.btn-reset'), false, 'lab.wxss 不应保留 .btn-reset 样式');
+  assert.ok(mpWxml.includes('guess-card'), '小程序顶部猜想栏应常驻保留');
+  assert.ok(desktop.includes('guess-row'), '桌面版顶部猜想栏应常驻保留');
+  assert.ok(mobile.includes('guess-card'), '移动版顶部猜想栏应常驻保留');
+
+  const mpJs = readText('miniprogram/pages/lab/lab.js');
+  assert.ok(mpJs.includes('REAL_EVENTS'), '小程序应接入 REAL_EVENTS');
+  assert.ok(mpJs.includes('getLogChartScale'), '小程序应接入 getLogChartScale');
+  assert.ok(mpJs.includes('buildRecordsCSV'), '小程序应接入 buildRecordsCSV');
+  assert.ok(mpJs.includes('clampRecoilDuration'), '小程序应接入 clampRecoilDuration');
+  assert.ok(mpJs.includes('再合并一次'), '小程序完成后应切换主按钮为“再合并一次”');
+});
+
 test('全仓库无残留旧单位（容焦 / RONNAJOULE / energyRJ）', () => {
   const targets = [
     path.join(ROOT_DIR, 'shared', 'physics.js'),
@@ -342,6 +372,110 @@ test('图表空态与动态指数（getEmptyChartExp / getChartScale）', () => 
 
   const yi = physics.computeMerger(10 * 1e8, 10 * 1e8);
   assert.deepStrictEqual(physics.getChartScale([yi], 1e8), { exp: 10, divisor: 1e10 });
+});
+
+test('REAL_EVENTS：4 个真实天文事件 presets 与滑块区间校验', () => {
+  assert.ok(Array.isArray(physics.REAL_EVENTS), 'REAL_EVENTS 应为数组');
+  assert.strictEqual(physics.REAL_EVENTS.length, 4, '应包含 4 个真实案例');
+  const names = physics.REAL_EVENTS.map(e => e.name);
+  assert.deepStrictEqual(names, ['GW150914', 'GW190521', '人马座 A*', 'M87*']);
+
+  for (const ev of physics.REAL_EVENTS) {
+    const minM = ev.scale > 1 ? 1 : 5;
+    assert.ok(ev.m1 >= minM && ev.m1 <= 300, `${ev.name} m1 应在滑块范围内`);
+    assert.ok(ev.m2 >= minM && ev.m2 <= 300, `${ev.name} m2 应在滑块范围内`);
+    assert.ok(typeof ev.desc === 'string' && ev.desc.length > 0, `${ev.name} 应含科普简介`);
+  }
+
+  const sgrA = physics.REAL_EVENTS.find(e => e.name === '人马座 A*');
+  const sgrRes = physics.computeMerger(sgrA.m1 * sgrA.scale, sgrA.m2 * sgrA.scale);
+  assert.strictEqual(sgrRes.finalMassText, '399万');
+
+  const m87 = physics.REAL_EVENTS.find(e => e.name === 'M87*');
+  const m87Res = physics.computeMerger(m87.m1 * m87.scale, m87.m2 * m87.scale);
+  assert.strictEqual(m87Res.finalMassText, '64.6亿');
+});
+
+test('RECOIL_DURATION_* 与 clampRecoilDuration（严格限定 1–10 秒）', () => {
+  assert.strictEqual(physics.RECOIL_DURATION_MIN, 1);
+  assert.strictEqual(physics.RECOIL_DURATION_MAX, 10);
+  assert.strictEqual(physics.RECOIL_DURATION_DEFAULT, 2);
+  assert.strictEqual(physics.clampRecoilDuration(2), 2);
+  assert.strictEqual(physics.clampRecoilDuration(1), 1);
+  assert.strictEqual(physics.clampRecoilDuration(10), 10);
+  assert.strictEqual(physics.clampRecoilDuration(0), 1);
+  assert.strictEqual(physics.clampRecoilDuration(-5), 1);
+  assert.strictEqual(physics.clampRecoilDuration(11), 10);
+  assert.strictEqual(physics.clampRecoilDuration(999), 10);
+  assert.strictEqual(physics.clampRecoilDuration(NaN), 2);
+  assert.strictEqual(physics.clampRecoilDuration(undefined), 2);
+  assert.strictEqual(physics.clampRecoilDuration(null), 2);
+  assert.strictEqual(physics.clampRecoilDuration('7'), 7);
+});
+
+test('getMassScaleTier / getMassScaleTierLabel 与 getLogChartScale', () => {
+  assert.strictEqual(physics.getMassScaleTier(1), 'regular');
+  assert.strictEqual(physics.getMassScaleTier(10000), 'wan');
+  assert.strictEqual(physics.getMassScaleTier(1e8), 'yi');
+  assert.strictEqual(physics.getMassScaleTier(120), 'regular');
+  assert.strictEqual(physics.getMassScaleTier(4.2e6), 'wan');
+  assert.strictEqual(physics.getMassScaleTier(6.8e9), 'yi');
+  assert.strictEqual(physics.getMassScaleTierLabel('all'), '全部');
+  assert.strictEqual(physics.getMassScaleTierLabel('regular'), '常规');
+  assert.strictEqual(physics.getMassScaleTierLabel('wan'), '万级');
+  assert.strictEqual(physics.getMassScaleTierLabel('yi'), '亿级');
+
+  const logScale = physics.getLogChartScale([1.79e3, 1.79e7, 1.79e11]);
+  assert.ok(logScale.minExp <= 3, '对数下界应不高于最小指数');
+  assert.ok(logScale.maxExp >= 12, '对数上界应覆盖最大指数');
+  assert.ok(logScale.ticks.length >= 3, '应生成多个对数刻度');
+  assert.strictEqual(logScale.ticks.length, logScale.tickLabels.length);
+  assert.ok(logScale.tickLabels.every(lbl => lbl.startsWith('10')), '刻度标签应以 10^N 格式呈现');
+});
+
+test('computeCosmicEquivalents：超新星与太阳寿命趣味换算', () => {
+  const r10 = physics.computeMerger(10, 10);
+  const eq10 = physics.computeCosmicEquivalents(r10.energyFoe, r10.energyJ);
+  assert.ok(eq10.supernovae > 1700 && eq10.supernovae < 1850);
+  assert.ok(eq10.supernovaeText.includes('超新星'));
+  assert.ok(eq10.solarLifetimes > 1400 && eq10.solarLifetimes < 1600);
+  assert.ok(eq10.solarLifetimesText.includes('太阳一生'));
+  assert.ok(eq10.summaryText.includes('超新星') && eq10.summaryText.includes('太阳'));
+
+  const r10k = physics.computeMerger(10 * 10000, 10 * 10000);
+  const eq10k = physics.computeCosmicEquivalents(r10k.energyFoe, r10k.energyJ);
+  assert.ok(eq10k.supernovaeText.includes('万颗超新星'));
+
+  const r100m = physics.computeMerger(10 * 1e8, 10 * 1e8);
+  const eq100m = physics.computeCosmicEquivalents(r100m.energyFoe, r100m.energyJ);
+  assert.ok(eq100m.supernovaeText.includes('亿颗超新星'));
+
+  const eqZero = physics.computeCosmicEquivalents(0, 0);
+  assert.strictEqual(eqZero.supernovae, 0);
+});
+
+test('buildRecordsCSV：带 UTF-8 BOM、反冲速度与超新星换算列', () => {
+  const r1 = physics.computeMerger(36, 29);
+  r1.recoilSpeedKms = 320;
+  r1.isSuperkick = false;
+  r1.massScale = 1;
+  r1.eventLabel = 'GW150914';
+
+  const r2 = physics.computeMerger(10, 10);
+  r2.recoilSpeedKms = 4950;
+  r2.isSuperkick = true;
+  r2.massScale = 1;
+  r2.eventLabel = '';
+
+  const csvBom = physics.buildRecordsCSV([r1, r2]);
+  assert.strictEqual(csvBom.charCodeAt(0), 0xFEFF, '默认应包含 UTF-8 BOM');
+  assert.ok(csvBom.includes('反冲速度'), 'CSV 表头应包含反冲速度列');
+  assert.ok(csvBom.includes('超新星'), 'CSV 表头应包含超新星换算列');
+  assert.ok(csvBom.includes('GW150914'), 'CSV 应保留真实案例标签');
+  assert.ok(csvBom.includes('4950'), 'CSV 应包含反冲速度数值');
+
+  const csvNoBom = physics.buildRecordsCSV([r1], { bom: false });
+  assert.notStrictEqual(csvNoBom.charCodeAt(0), 0xFEFF, 'bom: false 时不应含 BOM');
 });
 
 console.log('\n5. 独立单文件导出自测（scripts/sync.js --standalone）');

@@ -50,8 +50,29 @@
         <view class="stage-note">科普示意 · 损失固定 5%</view>
       </view>
 
-      <!-- 3 Compact Result Chips -->
-      <view class="result-row">
+      <!-- 4-Stage Progress & Playback Controls -->
+      <view class="stage-ctrl-bar">
+        <view class="stage-steps">
+          <view class="step-pill {{stageStep === 1 ? 'active' : (stageStep > 1 ? 'done' : '')}}">1 旋进</view>
+          <text class="step-arrow">→</text>
+          <view class="step-pill {{stageStep === 2 ? 'active' : (stageStep > 2 ? 'done' : '')}}">2 并合</view>
+          <text class="step-arrow">→</text>
+          <view class="step-pill {{stageStep === 3 ? 'active' : (stageStep > 3 ? 'done' : '')}}">3 振铃</view>
+          <text class="step-arrow">→</text>
+          <view class="step-pill {{stageStep === 4 ? 'active' : (stageStep > 4 ? 'done' : '')}}">4 反冲</view>
+        </view>
+        <view class="playback-btns">
+          <view class="pb-btn {{playbackRate < 1 ? 'active' : ''}}" bindtap="togglePlaybackRate">
+            {{playbackRate < 1 ? '🐢 0.5×' : '⚡ 1×'}}
+          </view>
+          <view class="pb-btn {{paused ? 'active' : ''}} {{!busy ? 'disabled' : ''}}" bindtap="togglePause">
+            {{paused ? '▶ 继续' : '⏸ 暂停'}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 4 Compact Result Chips (2x2) -->
+      <view class="result-grid">
         <view class="chip {{chipPop ? 'pop' : ''}}">
           <view class="chip-label">✨ 损失质量(5%)</view>
           <view class="chip-val gold">{{latest ? latest.lossText + ' ☀️' : '等待合并'}}</view>
@@ -77,6 +98,18 @@
           </view>
           <view class="chip-unit">吨 TNT</view>
         </view>
+        <view class="chip {{chipPop ? 'pop' : ''}}">
+          <view class="chip-label">🚀 反冲速度</view>
+          <view class="chip-val {{latest && latest.isSuperkick ? 'pink' : 'purple'}}">
+            {{latest ? latest.recoilDisplay : '—'}}
+          </view>
+          <view class="chip-unit">{{latest ? latest.recoilTag : '合并后显示'}}</view>
+        </view>
+      </view>
+
+      <!-- Cosmic Equivalents Strip -->
+      <view class="fun-compare">
+        <text>{{funCompareText}}</text>
       </view>
 
       <!-- 5-Star Unlock Jump Banner -->
@@ -113,6 +146,15 @@
           <text class="spin-badge">{{highSpin ? '开 · 2000-5000 km/s' : '关 · 普通反冲'}}</text>
         </view>
 
+        <view class="recoil-dur-row {{busy ? 'disabled' : ''}}">
+          <text class="recoil-dur-label">⏱ 反冲时长（1–10秒）</text>
+          <view class="recoil-stepper">
+            <view class="recoil-step-btn {{busy || recoilDuration <= 1 ? 'disabled' : ''}}" data-delta="-1" bindtap="stepRecoilDuration">−</view>
+            <text class="recoil-dur-val">{{recoilDuration}} 秒</text>
+            <view class="recoil-step-btn {{busy || recoilDuration >= 10 ? 'disabled' : ''}}" data-delta="1" bindtap="stepRecoilDuration">+</view>
+          </view>
+        </view>
+
         <view class="level-row">
           <view
             wx:for="{{presets}}"
@@ -124,6 +166,23 @@
           >
             {{scaleUnit ? (bhCount === 3 ? (item.a + scaleUnit + '×3') : (item.a + scaleUnit + '×2')) : (bhCount === 3 ? (item.a + '×3') : item.key)}}{{item.cleared ? '✓' : ''}}
           </view>
+        </view>
+
+        <view class="real-events-row">
+          <text class="real-events-tag">🔭 真实案例</text>
+          <view
+            wx:for="{{realEvents}}"
+            wx:key="id"
+            class="ev-btn {{activeEventId === item.id ? 'active' : ''}} {{busy ? 'disabled' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="pickRealEvent"
+          >
+            {{item.name}}
+          </view>
+        </view>
+
+        <view wx:if="{{activeEventDesc}}" class="event-banner">
+          <text>🔭 {{activeEventDesc}}</text>
         </view>
 
         <view class="mass-pair">
@@ -214,7 +273,6 @@
           <view class="btn-launch {{busy ? 'disabled' : ''}}" bindtap="startMerge">
             {{launchText}}
           </view>
-          <view class="btn-reset" bindtap="resetStage">↺</view>
         </view>
       </view>
     </view>
@@ -237,13 +295,42 @@
       <view class="panel">
         <view class="panel-head">
           <text class="panel-title">📊 释放能量对比柱状图</text>
-          <text class="panel-unit">× 10<text class="sup">{{chartUnitExp}}</text> foe</text>
+          <text class="panel-unit">
+            <block wx:if="{{chartScaleMode === 'log'}}">对数刻度 · log₁₀(foe)</block>
+            <block wx:else>× 10<text class="sup">{{chartUnitExp}}</text> foe</block>
+          </text>
         </view>
+
+        <view class="chart-toolbar">
+          <view class="seg-group">
+            <view class="seg-btn {{chartScaleMode === 'linear' ? 'active' : ''}}" data-mode="linear" bindtap="setChartScaleMode">线性</view>
+            <view class="seg-btn {{chartScaleMode === 'log' ? 'active' : ''}}" data-mode="log" bindtap="setChartScaleMode">对数</view>
+          </view>
+          <view class="seg-group">
+            <view class="seg-btn {{chartTierFilter === 'all' ? 'active' : ''}}" data-tier="all" bindtap="setChartTierFilter">全部</view>
+            <view class="seg-btn {{chartTierFilter === 'regular' ? 'active' : ''}}" data-tier="regular" bindtap="setChartTierFilter">常规</view>
+            <view class="seg-btn {{chartTierFilter === 'wan' ? 'active' : ''}}" data-tier="wan" bindtap="setChartTierFilter">万级</view>
+            <view class="seg-btn {{chartTierFilter === 'yi' ? 'active' : ''}}" data-tier="yi" bindtap="setChartTierFilter">亿级</view>
+          </view>
+        </view>
+
         <canvas
           wx:if="{{!sheetOpen}}"
           type="2d"
           id="chartCanvas"
           class="chart-canvas"
+        ></canvas>
+
+        <view class="export-row">
+          <view class="export-btn {{recordCount === 0 ? 'disabled' : ''}}" bindtap="exportReportImage">🖼 生成报告图</view>
+          <view class="export-btn {{recordCount === 0 ? 'disabled' : ''}}" bindtap="copyRecordsCSV">📋 复制数据(CSV)</view>
+        </view>
+
+        <canvas
+          wx:if="{{!sheetOpen}}"
+          type="2d"
+          id="reportCanvas"
+          class="report-canvas-hidden"
         ></canvas>
       </view>
 
@@ -265,9 +352,12 @@
           >
             <view class="rec-top">
               <text>#{{item.seq}} · {{item.comboDisplay}} ☀️</text>
-              <text class="rec-badge">共 {{item.totalText}} ☀️</text>
+              <view class="rec-badges">
+                <text wx:if="{{item.eventLabel}}" class="rec-ev-badge">{{item.eventLabel}}</text>
+                <text class="rec-badge">共 {{item.totalText}} ☀️</text>
+              </view>
             </view>
-            <view class="rec-metrics">
+            <view class="rec-metrics-grid">
               <view class="rec-col">
                 <text class="rec-lbl">损失质量</text>
                 <text class="rec-val">{{item.lossText}} ☀️</text>
@@ -279,6 +369,10 @@
               <view class="rec-col">
                 <text class="rec-lbl">TNT 当量</text>
                 <text class="rec-val">{{item.tntMantissa}}×10<text class="sup">{{item.tntExp}}</text> 吨</text>
+              </view>
+              <view class="rec-col">
+                <text class="rec-lbl">反冲速度</text>
+                <text class="rec-val {{item.isSuperkick ? 'val-superkick' : ''}}">{{item.recoilDisplay}}</text>
               </view>
             </view>
           </view>

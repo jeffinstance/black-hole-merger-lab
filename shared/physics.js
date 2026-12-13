@@ -12,7 +12,75 @@
   const C2 = SPEED_OF_LIGHT * SPEED_OF_LIGHT;
   const FOE_J = 1e44;
   const TNT_JOULES_PER_TON = 4.184e9;
+  const SOLAR_YEAR_J = 1.208e34;
+  const SOLAR_LIFETIME_FOE = 1.208;
   const MASS_LOSS_RATIO = 0.05;
+  const RECOIL_DURATION_MIN = 1;
+  const RECOIL_DURATION_MAX = 10;
+  const RECOIL_DURATION_DEFAULT = 2;
+
+  function clampRecoilDuration(sec) {
+    if (sec === null || sec === undefined || sec === '') return RECOIL_DURATION_DEFAULT;
+    const n = Number(sec);
+    if (!Number.isFinite(n)) return RECOIL_DURATION_DEFAULT;
+    return Math.max(RECOIL_DURATION_MIN, Math.min(RECOIL_DURATION_MAX, n));
+  }
+
+  const SUPERSCRIPT_MAP = {
+    '0': '⁰',
+    '1': '¹',
+    '2': '²',
+    '3': '³',
+    '4': '⁴',
+    '5': '⁵',
+    '6': '⁶',
+    '7': '⁷',
+    '8': '⁸',
+    '9': '⁹',
+    '-': '⁻'
+  };
+
+  const REAL_EVENTS = [
+    {
+      id: 'GW150914',
+      name: 'GW150914',
+      m1: 36,
+      m2: 29,
+      scale: 1,
+      desc: '2015 年人类首次直接探测到引力波：36 + 29 ☀️ 合并，打开引力波天文学时代！'
+    },
+    {
+      id: 'GW190521',
+      name: 'GW190521',
+      m1: 85,
+      m2: 66,
+      scale: 1,
+      desc: '观测到中等质量黑洞诞生：85 + 66 ☀️ 剧烈并合，合体后超 140 ☀️！'
+    },
+    {
+      id: 'SgrA',
+      name: '人马座 A*',
+      m1: 210,
+      m2: 210,
+      scale: 10000,
+      desc: '210万 + 210万 ☀️ 合体后剩 399万 ☀️，接近银河系中心人马座 A*（约 400 万 ☀️）！'
+    },
+    {
+      id: 'M87',
+      name: 'M87*',
+      m1: 35,
+      m2: 33,
+      scale: 1e8,
+      desc: '35亿 + 33亿 ☀️ 合体后剩 64.6亿 ☀️，接近人类首张黑洞照片 M87*（约 65 亿 ☀️）！'
+    }
+  ];
+
+  function toSuperscript(num) {
+    return String(num)
+      .split('')
+      .map(ch => SUPERSCRIPT_MAP[ch] || ch)
+      .join('');
+  }
 
   function cleanNumber(n) {
     return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
@@ -28,6 +96,12 @@
     if (r >= 1e8) return `${cleanNumber(r / 1e8)}亿`;
     if (r >= 10000) return `${cleanNumber(r / 10000)}万`;
     return r.toFixed(2);
+  }
+
+  function formatCompactSci(val, digits) {
+    const parts = toScientificParts(val, typeof digits === 'number' ? digits : 1);
+    if (parts.exp === '') return parts.mantissa;
+    return `${parts.mantissa}×10${toSuperscript(parts.exp)}`;
   }
 
   function toScientificParts(val, digits) {
@@ -61,6 +135,24 @@
     return 3;
   }
 
+  function getMassScaleTier(massScaleOrTotal) {
+    const val = (massScaleOrTotal && typeof massScaleOrTotal === 'object')
+      ? (typeof massScaleOrTotal.massScale === 'number' && massScaleOrTotal.massScale > 0
+          ? massScaleOrTotal.massScale
+          : Number(massScaleOrTotal.total || 0))
+      : Number(massScaleOrTotal || 0);
+    if (val >= 1e8) return 'yi';
+    if (val >= 10000) return 'wan';
+    return 'regular';
+  }
+
+  function getMassScaleTierLabel(tier) {
+    if (tier === 'all') return '全部';
+    if (tier === 'yi') return '亿级';
+    if (tier === 'wan') return '万级';
+    return '常规';
+  }
+
   function getChartScale(records, emptyScale) {
     if (!Array.isArray(records) || records.length === 0) {
       const exp = getEmptyChartExp(emptyScale);
@@ -73,6 +165,151 @@
     }
     const exp = maxEnergy >= 1e6 ? Math.floor(Math.log10(maxEnergy)) - 1 : 3;
     return { exp, divisor: Math.pow(10, exp) };
+  }
+
+  function getLogChartScale(energies) {
+    const logs = [];
+    if (Array.isArray(energies)) {
+      for (let i = 0; i < energies.length; i++) {
+        const item = energies[i];
+        const e = (item && typeof item === 'object') ? Number(item.energyFoe) : Number(item);
+        if (Number.isFinite(e) && e > 0) {
+          logs.push(Math.log10(e));
+        }
+      }
+    }
+
+    if (logs.length === 0) {
+      const ticks = [2, 3, 4, 5];
+      return {
+        minExp: 2,
+        maxExp: 5,
+        ticks,
+        tickLabels: ticks.map(e => `10${toSuperscript(e)}`)
+      };
+    }
+
+    const rawMin = Math.min.apply(null, logs);
+    const rawMax = Math.max.apply(null, logs);
+    const minExp = Math.floor(rawMin) - 1;
+    let maxExp = Math.max(minExp + 2, Math.ceil(rawMax + 0.35));
+    const span = maxExp - minExp;
+    const step = span <= 4 ? 1 : span <= 8 ? 2 : Math.ceil(span / 4);
+    maxExp = minExp + Math.ceil(span / step) * step;
+
+    const ticks = [];
+    for (let e = minExp; e <= maxExp; e += step) {
+      ticks.push(e);
+    }
+
+    return {
+      minExp,
+      maxExp,
+      ticks,
+      tickLabels: ticks.map(e => `10${toSuperscript(e)}`)
+    };
+  }
+
+  function formatCosmicMagnitude(val) {
+    if (!Number.isFinite(val) || val <= 0) {
+      return { num: '0', unit: '' };
+    }
+    function fmtNum(x) {
+      if (x >= 100) return String(Math.round(x));
+      if (x >= 10) return cleanNumber(Number(x.toFixed(1)));
+      return cleanNumber(Number(x.toFixed(2)));
+    }
+    if (val >= 1e12) return { num: fmtNum(val / 1e12), unit: '万亿' };
+    if (val >= 1e8) return { num: fmtNum(val / 1e8), unit: '亿' };
+    if (val >= 1e4) return { num: fmtNum(val / 1e4), unit: '万' };
+    return { num: fmtNum(val), unit: '' };
+  }
+
+  function computeCosmicEquivalents(energyFoe, energyJ) {
+    const foe = Number.isFinite(energyFoe) && energyFoe > 0 ? energyFoe : 0;
+    const joules = Number.isFinite(energyJ) && energyJ > 0 ? energyJ : foe * FOE_J;
+    const supernovae = foe;
+    const solarYears = joules / SOLAR_YEAR_J;
+    const solarLifetimes = foe / SOLAR_LIFETIME_FOE;
+
+    const snMag = formatCosmicMagnitude(supernovae);
+    const slMag = formatCosmicMagnitude(solarLifetimes);
+
+    const supernovaeText = `约 ${snMag.num} ${snMag.unit}颗超新星`;
+    const solarLifetimesText = `约 ${slMag.num} ${slMag.unit}个太阳一生`;
+    const solarYearsSci = toScientificParts(solarYears, 2);
+
+    return {
+      supernovae,
+      solarYears,
+      solarLifetimes,
+      supernovaeText,
+      solarLifetimesText,
+      solarYearsSci,
+      summaryText: `相当于 ${supernovaeText}爆发，或 ${solarLifetimesText}总辐射`
+    };
+  }
+
+  function escapeCsvCell(val) {
+    const str = val === null || typeof val === 'undefined' ? '' : String(val);
+    if (/[",\r\n]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }
+
+  function buildRecordsCSV(records, options) {
+    const includeBom = !options || options.bom !== false;
+    const headers = [
+      '次数',
+      '案例/模式',
+      '黑洞组合(太阳质量)',
+      '量级',
+      '总质量(太阳质量)',
+      '损失质量(太阳质量)',
+      '合体后质量(太阳质量)',
+      '释放能量(foe)',
+      'TNT当量(吨)',
+      '反冲速度(km/s)',
+      '反冲类型',
+      '超新星换算',
+      '太阳一生换算'
+    ];
+    const lines = [headers.map(escapeCsvCell).join(',')];
+    const list = Array.isArray(records) ? records : [];
+
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if (!r) continue;
+      const tier = getMassScaleTier(r);
+      const eSci = toScientificParts(r.energyFoe, 2);
+      const tSci = toScientificParts(r.tntTons, 2);
+      const eq = computeCosmicEquivalents(r.energyFoe, r.energyJ);
+      const recoilKms = typeof r.recoilSpeedKms === 'number' ? r.recoilSpeedKms : 0;
+      const recoilType = r.isSuperkick
+        ? '超级反冲(高速自旋)'
+        : recoilKms > 0
+          ? '普通反冲'
+          : '无明显反冲';
+      const row = [
+        i + 1,
+        r.eventLabel || (r.isTriple ? '三黑洞连环' : '双黑洞'),
+        r.comboText || (r.isTriple ? `${formatMass(r.m1)}+${formatMass(r.m2)}+${formatMass(r.m3)}` : `${formatMass(r.m1)}+${formatMass(r.m2)}`),
+        getMassScaleTierLabel(tier),
+        r.totalText || formatMass(r.total),
+        r.lossText || formatMass(r.loss),
+        r.finalMassText || formatMass(r.finalMass),
+        eSci.exp ? `${eSci.mantissa}×10^${eSci.exp}` : eSci.mantissa,
+        tSci.exp ? `${tSci.mantissa}×10^${tSci.exp}` : tSci.mantissa,
+        recoilKms,
+        recoilType,
+        eq.supernovaeText,
+        eq.solarLifetimesText
+      ];
+      lines.push(row.map(escapeCsvCell).join(','));
+    }
+
+    return (includeBom ? '\uFEFF' : '') + lines.join('\r\n');
   }
 
   function computeMerger(m1, m2, m3, options) {
@@ -114,6 +351,7 @@
 
     const energySci = toScientificParts(energyFoe, 2);
     const tntSci = toScientificParts(tntTons, 2);
+    const cosmic = computeCosmicEquivalents(energyFoe, energyJ);
 
     return {
       m1,
@@ -143,6 +381,8 @@
       tntTons,
       tntMantissa: tntSci.mantissa,
       tntExp: tntSci.exp,
+      supernovaeText: cosmic.supernovaeText,
+      solarLifetimesText: cosmic.solarLifetimesText,
       rank
     };
   }
@@ -177,14 +417,28 @@
     SPEED_OF_LIGHT,
     FOE_J,
     TNT_JOULES_PER_TON,
+    SOLAR_YEAR_J,
+    SOLAR_LIFETIME_FOE,
     MASS_LOSS_RATIO,
+    RECOIL_DURATION_MIN,
+    RECOIL_DURATION_MAX,
+    RECOIL_DURATION_DEFAULT,
+    clampRecoilDuration,
+    REAL_EVENTS,
+    toSuperscript,
     cleanNumber,
     formatMass,
     formatRatio,
+    formatCompactSci,
     toScientificParts,
     toScientificHTML,
     getEmptyChartExp,
+    getMassScaleTier,
+    getMassScaleTierLabel,
     getChartScale,
+    getLogChartScale,
+    computeCosmicEquivalents,
+    buildRecordsCSV,
     computeMerger,
     computeRecoil
   };

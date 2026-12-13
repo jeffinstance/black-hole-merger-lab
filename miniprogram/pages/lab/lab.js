@@ -43,6 +43,10 @@ Page({
     bhCount: 2,
     massScale: 1,
     highSpin: false,
+    recoilDuration: physics.RECOIL_DURATION_DEFAULT || 2,
+    playbackRate: 1,
+    paused: false,
+    stageStep: 0,
     scaleUnit: '',
     minMass: 5,
     soundOn: true,
@@ -57,18 +61,21 @@ Page({
     massCText: '10',
     initTotalText: '20',
     chartUnitExp: '3',
+    chartScaleMode: 'linear',
+    chartTierFilter: 'all',
     busy: false,
     launchText: '💥 开始合并！',
     stars: 0,
     progressPercent: 0,
     recordCount: 0,
     latest: null,
+    funCompareText: '💡 点「开始合并」，查看释放能量相当于多少颗超新星与多少个太阳一生的能量！',
     chipPop: false,
     stageBoom: false,
     stageRing: false,
     stageRecoil: false,
     stageSuperkick: false,
-    stageTagText: '✨ 点下方按钮或画面开始合并',
+    stageTagText: '✨ 待命',
     trophyTitle: '⭐ 探究进度：0 / 5 颗星',
     trophyDesc: '依次试试 10+10、20+20、30+30、40+40、50+50 五组，就能解锁“小小黑洞探险家”勋章！',
     presets: [
@@ -78,6 +85,9 @@ Page({
       { key: '40+40', icon: '👑', a: 40, b: 40, cleared: false },
       { key: '50+50', icon: '💎', a: 50, b: 50, cleared: false }
     ],
+    realEvents: physics.REAL_EVENTS || [],
+    activeEventId: '',
+    activeEventDesc: '',
     displayRecords: []
   },
 
@@ -144,9 +154,13 @@ Page({
       recoilHasKick: false,
       recoilSuper: false,
       recoilSpeedKms: 0,
+      recoilDuration: physics.RECOIL_DURATION_DEFAULT || 2,
+      recoilArcTimer: 0,
       recoilArcs: [],
       recoilTrail: [],
-      popText: ''
+      popText: '',
+      popTimer: 0,
+      popAlpha: 0
     };
   },
 
@@ -257,13 +271,116 @@ Page({
     };
   },
 
+  setPopText(text) {
+    this.anim.popText = text || '';
+    this.anim.popTimer = text ? 1.8 : 0;
+    this.anim.popAlpha = text ? 1 : 0;
+  },
+
+  togglePlaybackRate() {
+    const next = this.data.playbackRate < 1 ? 1 : 0.5;
+    this.setData({ playbackRate: next });
+  },
+
+  togglePause() {
+    if (!this.data.busy) return;
+    const next = !this.data.paused;
+    if (next) {
+      this._prePauseTag = this.data.stageTagText;
+      this.setData({ paused: true, stageTagText: '⏸ 已暂停' });
+    } else {
+      this.setData({ paused: false, stageTagText: this._prePauseTag || this.data.stageTagText });
+    }
+  },
+
+  stepRecoilDuration(e) {
+    if (this.data.busy) return;
+    const delta = Number(e.currentTarget.dataset.delta);
+    const next = physics.clampRecoilDuration(this.data.recoilDuration + delta);
+    this.anim.recoilDuration = next;
+    this.setData({ recoilDuration: next });
+  },
+
+  pickRealEvent(e) {
+    if (this.data.busy) return;
+    const id = e.currentTarget.dataset.id;
+    const list = physics.REAL_EVENTS || [];
+    const ev = list.find(item => item.id === id);
+    if (!ev) return;
+
+    const scale = ev.scale;
+    const minMass = scale > 1 ? 1 : 5;
+    const scaleUnit = scale === 1e8 ? '亿' : (scale === 10000 ? '万' : '');
+    const massA = ev.m1;
+    const massB = ev.m2;
+    const massC = Math.max(minMass, this.data.massC);
+    const texts = this.buildMassTexts(massA, massB, massC, 2, scale);
+
+    const nextData = {
+      bhCount: 2,
+      massScale: scale,
+      scaleUnit,
+      minMass,
+      massA,
+      massB,
+      massC,
+      ...texts,
+      activeEventId: ev.id,
+      activeEventDesc: `${ev.name}：${ev.desc}`
+    };
+    if (this.records.length === 0) {
+      nextData.chartUnitExp = String(physics.getEmptyChartExp(scale));
+    }
+    this.setData(nextData, () => {
+      this.resetStage();
+    });
+  },
+
+  setChartScaleMode(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (mode !== 'linear' && mode !== 'log') return;
+    if (mode === this.data.chartScaleMode) return;
+    this.setData({ chartScaleMode: mode }, () => {
+      this.initAndDrawChart();
+    });
+  },
+
+  setChartTierFilter(e) {
+    const tier = e.currentTarget.dataset.tier;
+    if (tier !== 'all' && tier !== 'regular' && tier !== 'wan' && tier !== 'yi') return;
+    if (tier === this.data.chartTierFilter) return;
+    this.setData({ chartTierFilter: tier }, () => {
+      this.initAndDrawChart();
+    });
+  },
+
+  getFilteredChartRecords() {
+    const tier = this.data.chartTierFilter || 'all';
+    if (tier === 'all') return this.records.slice();
+    return this.records.filter(r => physics.getMassScaleTier(r.massScale || r.total) === tier);
+  },
+
+  copyRecordsCSV() {
+    if (this.records.length === 0) {
+      wx.showToast({ title: '请先完成至少一次合并', icon: 'none' });
+      return;
+    }
+    const csv = physics.buildRecordsCSV(this.records, { bom: false });
+    wx.setClipboardData({
+      data: csv,
+      success: () => {
+        wx.showToast({ title: '已复制 CSV，可粘贴到表格', icon: 'success' });
+      }
+    });
+  },
+
   switchMode(e) {
     if (this.data.busy) return;
     const count = Number(e.currentTarget.dataset.count);
     if (count !== 2 && count !== 3) return;
     if (count === this.data.bhCount) return;
     const texts = this.buildMassTexts(this.data.massA, this.data.massB, this.data.massC, count, this.data.massScale);
-    this.setData({ bhCount: count, ...texts }, () => {
+    this.setData({ bhCount: count, activeEventId: '', activeEventDesc: '', ...texts }, () => {
       this.resetStage();
     });
   },
@@ -287,16 +404,14 @@ Page({
       massA,
       massB,
       massC,
+      activeEventId: '',
+      activeEventDesc: '',
       ...texts,
       stageBoom: false,
       stageRing: false,
       stageRecoil: false,
       stageSuperkick: false,
-      stageTagText: scale === 1e8
-        ? '🪐 已切至亿级：质量×1亿，黑洞大小不变！'
-        : scale === 10000
-          ? '🌌 已切至万级：质量×1万，黑洞大小不变！'
-          : '☀️ 已切回常规级：质量 5–300 ☀️'
+      stageTagText: '✨ 待命'
     };
     if (this.records.length === 0) {
       nextData.chartUnitExp = String(physics.getEmptyChartExp(scale));
@@ -323,9 +438,7 @@ Page({
       stageRing: false,
       stageRecoil: false,
       stageSuperkick: false,
-      stageTagText: next
-        ? '⚡ 已开启高速自旋！合并可触发 2000–5000 km/s 超级反冲'
-        : '✨ 已切回普通反冲（按质量不对称程度触发）'
+      stageTagText: '✨ 待命'
     });
     if (this.anim.mode === 'done') {
       this.resetStage();
@@ -366,7 +479,7 @@ Page({
     const massB = Math.max(minM, Math.min(300, Math.round(b)));
     const massC = Math.max(minM, Math.min(300, Math.round(typeof c === 'number' ? c : this.data.massC)));
     const texts = this.buildMassTexts(massA, massB, massC, this.data.bhCount, this.data.massScale);
-    this.setData({ massA, massB, massC, ...texts });
+    this.setData({ massA, massB, massC, activeEventId: '', activeEventDesc: '', ...texts });
 
     if (this.anim.mode === 'idle' || this.anim.mode === 'done') {
       this.anim.isTriple = this.data.bhCount === 3;
@@ -416,23 +529,24 @@ Page({
     this.anim.recoilHasKick = false;
     this.anim.recoilSuper = false;
     this.anim.recoilSpeedKms = 0;
+    this.anim.recoilDuration = physics.clampRecoilDuration(this.data.recoilDuration);
+    this.anim.recoilArcTimer = 0;
     this.anim.recoilArcs = [];
     this.anim.recoilTrail = [];
     this.anim.highSpin = this.data.highSpin;
     this.anim.flash = 0;
     this.anim.shake = 0;
+    this.setPopText('');
     this.setData({
       busy: false,
+      paused: false,
+      stageStep: 0,
       launchText: isTriple ? '💥 连环合并！' : '💥 开始合并！',
       stageBoom: false,
       stageRing: false,
       stageRecoil: false,
       stageSuperkick: false,
-      stageTagText: this.data.highSpin
-        ? '⚡ 高速自旋就绪！合并将触发 2000–5000 km/s 超级反冲'
-        : isTriple
-          ? '✨ 三黑洞就绪！大橘+小蓝先合体，再与小绿合并'
-          : '✨ 点下方按钮或画面开始合并'
+      stageTagText: '✨ 待命'
     });
   },
 
@@ -510,10 +624,34 @@ Page({
       this.data.massB * sc,
       isTriple ? this.data.massC * sc : null
     );
+    const recM1 = isTriple ? (res.midMass / sc) : this.data.massA;
+    const recM2 = isTriple ? this.data.massC : this.data.massB;
+    const rec = physics.computeRecoil(recM1, recM2, this.data.highSpin);
+    const activeEv = (physics.REAL_EVENTS || []).find(item => item.id === this.data.activeEventId);
+    const eq = physics.computeCosmicEquivalents(res.energyFoe, res.energyJ);
+
+    res.recoilSpeedKms = rec.speedKms;
+    res.isSuperkick = rec.isSuperkick;
+    res.hasKick = rec.hasKick;
+    res.highSpin = this.data.highSpin;
+    res.massScale = sc;
+    res.eventLabel = activeEv ? activeEv.name : '';
+    res.recoilDisplay = rec.isSuperkick
+      ? `⚡ ${rec.speedKms} km/s`
+      : `${rec.speedKms} km/s`;
+    res.recoilTag = rec.isSuperkick
+      ? '超级反冲 · 逃出星系'
+      : rec.hasKick
+        ? '普通不对称反冲'
+        : '质量对称 · 无反冲';
+    res.cosmicSummary = eq.summaryText;
+
     this.anim.mode = 'spin';
     this.anim.isTriple = isTriple;
     this.anim.scale = sc;
     this.anim.highSpin = this.data.highSpin;
+    this.anim.recoilDuration = physics.clampRecoilDuration(this.data.recoilDuration);
+    this.anim.recoilArcTimer = 0;
     this.anim.elapsed = 0;
     this.anim.massA = this.data.massA;
     this.anim.massB = this.data.massB;
@@ -544,19 +682,18 @@ Page({
     this.anim.recoilTrail = [];
     this.anim.flash = 0;
     this.anim.shake = 0;
+    this.setPopText('');
 
     this.setData({
       busy: true,
+      paused: false,
+      stageStep: 1,
       launchText: isTriple ? '🌀 第 1 步合并中...' : '🌀 旋进合并中...',
       stageBoom: false,
       stageRing: false,
       stageRecoil: false,
       stageSuperkick: false,
-      stageTagText: this.data.highSpin
-        ? '⚡ 高速自旋旋进中：反向狂转蓄力超级反冲...'
-        : isTriple
-          ? '🌀 第 1 步旋进：大橘与小蓝先加速靠近...'
-          : '🌀 旋进阶段：黑洞越转越快、互相靠近...'
+      stageTagText: '1/4 🌀 旋进'
     });
     sound.playMergerSound(this.data.soundOn);
   },
@@ -567,6 +704,7 @@ Page({
     this.celebrated = false;
     this.setData({
       latest: null,
+      funCompareText: '💡 点「开始合并」，查看释放能量相当于多少颗超新星与多少个太阳一生的能量！',
       recordCount: 0,
       chartUnitExp: String(physics.getEmptyChartExp(this.data.massScale)),
       displayRecords: [],
@@ -690,7 +828,7 @@ Page({
     this.anim.shake = 6 + power * 9;
     this.anim.flash = 0.72 + power * 0.24;
     this.anim.lensRing = 1;
-    this.anim.popText = '💥 5% 质量变身超级能量！';
+    this.setPopText('💥 5% 质量变身超级能量！');
 
     try {
       wx.vibrateShort({ type: 'medium' });
@@ -1115,16 +1253,27 @@ Page({
     if (!ctx) return;
 
     const now = Date.now();
-    const dt = Math.min(0.05, Math.max(0.008, (now - this.lastTime) / 1000));
+    const rawDt = Math.min(0.05, Math.max(0.008, (now - this.lastTime) / 1000));
     this.lastTime = now;
+    const dt = (this.data.paused && this.data.busy)
+      ? 0
+      : rawDt * (this.data.busy ? this.data.playbackRate : 1);
 
     const w = this.stageW;
     const h = this.stageH;
     const anim = this.anim;
 
+    if (anim.popTimer > 0 && dt > 0) {
+      anim.popTimer = Math.max(0, anim.popTimer - dt);
+      anim.popAlpha = anim.popTimer >= 0.5 ? 1 : (anim.popTimer / 0.5);
+      if (anim.popTimer === 0) {
+        anim.popText = '';
+      }
+    }
+
     let sx = 0;
     let sy = 0;
-    if (anim.shake > 0.1) {
+    if (anim.shake > 0.1 && dt > 0) {
       sx = (Math.random() - 0.5) * anim.shake;
       sy = (Math.random() - 0.5) * anim.shake;
       anim.shake *= Math.pow(0.08, dt);
@@ -1228,10 +1377,12 @@ Page({
       const x2 = pairCx - Math.cos(anim.angle) * r2;
       const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
 
-      anim.trailA.push({ x: x1, y: y1 });
-      anim.trailB.push({ x: x2, y: y2 });
-      if (anim.trailA.length > 16) anim.trailA.shift();
-      if (anim.trailB.length > 16) anim.trailB.shift();
+      if (dt > 0) {
+        anim.trailA.push({ x: x1, y: y1 });
+        anim.trailB.push({ x: x2, y: y2 });
+        if (anim.trailA.length > 16) anim.trailA.shift();
+        if (anim.trailB.length > 16) anim.trailB.shift();
+      }
 
       ctx.strokeStyle = `rgba(92, 232, 255, ${(0.22 + p * 0.45).toFixed(2)})`;
       ctx.lineWidth = 2.2;
@@ -1261,11 +1412,12 @@ Page({
           anim.mode = 'boom1';
           anim.elapsed = 0;
           this.triggerBoom(pairCx, cy, pairTotal);
-          anim.popText = `💥 第 1 次合体！损 ${anim.result.loss1Text}☀️`;
+          this.setPopText(`💥 第 1 次合体！损 ${anim.result.loss1Text}☀️`);
           this.setData({
+            stageStep: 2,
             stageBoom: true,
             stageRing: false,
-            stageTagText: '💥 第 1 次合体！小绿准备连环撞击...'
+            stageTagText: '2/4 💥 并合'
           });
         } else {
           anim.mode = 'boom';
@@ -1281,10 +1433,12 @@ Page({
             }
             this.setData({
               latest: anim.result,
+              funCompareText: anim.result.cosmicSummary || '',
               chipPop: true,
+              stageStep: 2,
               stageBoom: true,
               stageRing: false,
-              stageTagText: `💥 合并爆发！${anim.result.rank}`
+              stageTagText: '2/4 💥 并合'
             });
             setTimeout(() => {
               this.setData({ chipPop: false });
@@ -1342,11 +1496,12 @@ Page({
         anim.trailA = [];
         anim.trailB = [];
         this.setData({
+          stageStep: 1,
           launchText: '🌀 第 2 步合并中...',
           stageBoom: false,
           stageRing: false,
           stageRecoil: false,
-          stageTagText: '🌀 第 2 步旋进：合体1号与小绿加速靠近！'
+          stageTagText: '1/4 🌀 旋进'
         });
         sound.playMergerSound(this.data.soundOn);
       }
@@ -1369,10 +1524,12 @@ Page({
       const x2 = cx - Math.cos(anim.angle) * r2;
       const y2 = cy - Math.sin(anim.angle) * r2 * aspect;
 
-      anim.trailA.push({ x: x1, y: y1 });
-      anim.trailB.push({ x: x2, y: y2 });
-      if (anim.trailA.length > 16) anim.trailA.shift();
-      if (anim.trailB.length > 16) anim.trailB.shift();
+      if (dt > 0) {
+        anim.trailA.push({ x: x1, y: y1 });
+        anim.trailB.push({ x: x2, y: y2 });
+        if (anim.trailA.length > 16) anim.trailA.shift();
+        if (anim.trailB.length > 16) anim.trailB.shift();
+      }
 
       ctx.strokeStyle = `rgba(201, 139, 255, ${(0.25 + p * 0.5).toFixed(2)})`;
       ctx.lineWidth = 2.4;
@@ -1395,18 +1552,20 @@ Page({
         anim.mode = 'boom';
         anim.elapsed = 0;
         this.triggerBoom(cx, cy, total * 1.25);
-        anim.popText = `💥 二次连环爆发！共损 ${anim.result.lossText}☀️`;
+        this.setPopText(`💥 二次连环爆发！共损 ${anim.result.lossText}☀️`);
 
         if (!anim.recorded && anim.result) {
           anim.recorded = true;
           this.records.push(anim.result);
           this.setData({
             latest: anim.result,
+            funCompareText: anim.result.cosmicSummary || '',
             chipPop: true,
+            stageStep: 2,
             stageBoom: true,
             stageRing: false,
             stageRecoil: false,
-            stageTagText: `💥 二次连环爆发！${anim.result.rank}`
+            stageTagText: '2/4 💥 并合'
           });
           setTimeout(() => {
             this.setData({ chipPop: false });
@@ -1433,34 +1592,56 @@ Page({
       }
 
       if (anim.mode === 'recoil') {
-        const p = Math.min(1, anim.elapsed / 1.45);
+        const recDur = physics.clampRecoilDuration(anim.recoilDuration);
+        const p = Math.min(1, anim.elapsed / recDur);
         const ease = 1 - Math.pow(1 - p, 3);
         if (anim.recoilHasKick) {
           anim.recoilX = anim.recoilTargetX * ease;
           anim.recoilY = anim.recoilTargetY * ease;
-          anim.recoilTrail.push({ x: cx + anim.recoilX, y: cy + anim.recoilY });
-          if (anim.recoilTrail.length > (anim.recoilSuper ? 26 : 20)) anim.recoilTrail.shift();
+          if (dt > 0) {
+            anim.recoilTrail.push({ x: cx + anim.recoilX, y: cy + anim.recoilY });
+            const maxTrail = Math.min(60, Math.round((anim.recoilSuper ? 26 : 20) * (recDur / 2)));
+            if (anim.recoilTrail.length > maxTrail) anim.recoilTrail.shift();
 
-          const sparkProb = anim.recoilSuper ? 0.92 : 0.55;
-          if (p < (anim.recoilSuper ? 0.85 : 0.7) && Math.random() < sparkProb) {
-            const count = anim.recoilSuper ? 2 : 1;
-            for (let s = 0; s < count; s++) {
-              const rnd = Math.random();
-              anim.sparks.push({
-                x: cx + anim.recoilX - anim.recoilDir * 14,
-                y: cy + anim.recoilY + (Math.random() - 0.5) * (anim.recoilSuper ? 20 : 14),
-                vx: -anim.recoilDir * ((anim.recoilSuper ? 120 : 80) + Math.random() * (anim.recoilSuper ? 120 : 80)),
-                vy: (Math.random() - 0.5) * (anim.recoilSuper ? 56 : 38),
-                life: anim.recoilSuper ? 0.68 : 0.55,
-                size: Math.random() * (anim.recoilSuper ? 2.8 : 2.2) + 1.3,
-                color: anim.recoilSuper
-                  ? (rnd < 0.35 ? '#ffd059' : rnd < 0.7 ? '#ff79c6' : '#52f0a8')
-                  : (rnd > 0.5 ? '#52f0a8' : '#5ce8ff')
+            anim.recoilArcTimer += dt;
+            const arcInterval = anim.recoilSuper ? 0.34 : 0.48;
+            if (p < 0.85 && anim.recoilArcTimer >= arcInterval) {
+              anim.recoilArcTimer = 0;
+              const jetAngle = anim.recoilDir > 0 ? Math.PI : 0;
+              const jetColors = anim.recoilSuper ? ['#ffd059', '#ff79c6', '#52f0a8', '#5ce8ff'] : ['#52f0a8', '#ffd059'];
+              anim.recoilArcs.push({
+                r: 18,
+                speed: anim.recoilSuper ? 165 : 132,
+                alpha: anim.recoilSuper ? 0.86 : 0.72,
+                width: anim.recoilSuper ? 3.8 : 3.0,
+                a0: jetAngle - (anim.recoilSuper ? 0.72 : 0.58),
+                a1: jetAngle + (anim.recoilSuper ? 0.72 : 0.58),
+                color: jetColors[Math.floor(Math.random() * jetColors.length)]
               });
+            }
+
+            const sparkProb = anim.recoilSuper ? 0.92 : 0.55;
+            if (p < (anim.recoilSuper ? 0.85 : 0.7) && Math.random() < sparkProb) {
+              const count = anim.recoilSuper ? 2 : 1;
+              for (let s = 0; s < count; s++) {
+                const rnd = Math.random();
+                anim.sparks.push({
+                  x: cx + anim.recoilX - anim.recoilDir * 14,
+                  y: cy + anim.recoilY + (Math.random() - 0.5) * (anim.recoilSuper ? 20 : 14),
+                  vx: -anim.recoilDir * ((anim.recoilSuper ? 120 : 80) + Math.random() * (anim.recoilSuper ? 120 : 80)),
+                  vy: (Math.random() - 0.5) * (anim.recoilSuper ? 56 : 38),
+                  life: anim.recoilSuper ? 0.68 : 0.55,
+                  size: Math.random() * (anim.recoilSuper ? 2.8 : 2.2) + 1.3,
+                  color: anim.recoilSuper
+                    ? (rnd < 0.35 ? '#ffd059' : rnd < 0.7 ? '#ff79c6' : '#52f0a8')
+                    : (rnd > 0.5 ? '#52f0a8' : '#5ce8ff')
+                });
+              }
             }
           }
         } else {
-          anim.recoilX = Math.sin(anim.elapsed * 16) * Math.exp(-anim.elapsed * 3.2) * 4;
+          const normT = p * 1.45;
+          anim.recoilX = Math.sin(normT * 16) * Math.exp(-normT * 3.2) * 4;
           anim.recoilY = 0;
         }
       }
@@ -1611,7 +1792,9 @@ Page({
         anim.recoilDir
       );
 
-      if (anim.popText) {
+      if (anim.popText && anim.popAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, anim.popAlpha));
         ctx.font = 'bold 11.5px sans-serif';
         ctx.textAlign = 'center';
         const tw = ctx.measureText(anim.popText).width;
@@ -1628,6 +1811,7 @@ Page({
         ctx.stroke();
         ctx.fillStyle = isSup ? '#fff2b2' : isRec ? '#c6ffe4' : isRing ? '#f2dcff' : '#ffe999';
         ctx.fillText(anim.popText, px, py + 2);
+        ctx.restore();
       }
 
       const stageProg = anim.mode === 'boom' ? anim.elapsed / 0.85 : anim.mode === 'ringdown' ? anim.elapsed / 1.85 : 1;
@@ -1637,19 +1821,21 @@ Page({
         anim.mode = 'ringdown';
         anim.elapsed = 0;
         anim.ringWaveTimer = 0.2;
-        anim.popText = '🔔 振铃阶段：余波逐渐衰减！';
+        this.setPopText('🔔 振铃阶段：余波逐渐衰减！');
         this.setData({
+          stageStep: 3,
           launchText: '🔔 振铃衰减中...',
           stageBoom: false,
           stageRing: true,
           stageRecoil: false,
           stageSuperkick: false,
-          stageTagText: '🔔 振铃阶段！新黑洞抖动并逐渐平静...'
+          stageTagText: '3/4 🔔 振铃'
         });
         sound.playRingdownSound(this.data.soundOn);
       } else if (anim.mode === 'ringdown' && anim.elapsed > 1.85) {
         anim.mode = 'recoil';
         anim.elapsed = 0;
+        anim.recoilArcTimer = 0;
         anim.recoilTrail = [{ x: cx, y: cy }];
         const midBaseR = anim.result ? anim.result.midMass / sc : pairTotal * 0.95;
         const m1 = anim.isTriple ? midBaseR : anim.massA;
@@ -1666,7 +1852,6 @@ Page({
         const maxSafeX = Math.max(24, w * 0.5 - mergedR - 20);
         const maxSafeY = Math.max(12, Math.min(cy - mergedR - 46, h - cy - mergedR - 28));
 
-        let tagText = '🚀 反冲阶段：质量相等，几乎无反冲！';
         if (rec.isSuperkick) {
           const speedFrac = Math.min(1, Math.max(0, (rec.speedKms - 2000) / 3000));
           const kickMag = Math.min(maxSafeX, maxSafeX * (0.72 + 0.26 * speedFrac));
@@ -1687,8 +1872,7 @@ Page({
               color: jetColors[k % jetColors.length]
             });
           }
-          anim.popText = `⚡ 超级反冲！约 ${anim.recoilSpeedKms} km/s`;
-          tagText = `⚡ 超级反冲约 ${anim.recoilSpeedKms} km/s！超银河系逃逸速度，冲出星系！`;
+          this.setPopText(`⚡ 超级反冲！约 ${anim.recoilSpeedKms} km/s`);
         } else if (rec.hasKick) {
           const kickMag = Math.min(maxSafeX * 0.74, 40 + rec.asym * w * 0.24);
           anim.recoilTargetX = dir * kickMag;
@@ -1705,8 +1889,7 @@ Page({
               color: k % 2 === 0 ? '#52f0a8' : '#ffd059'
             });
           }
-          anim.popText = `🚀 反冲踢飞！约 ${anim.recoilSpeedKms} km/s`;
-          tagText = '🚀 反冲阶段：质量不对称，引力波踢飞新黑洞！';
+          this.setPopText(`🚀 反冲踢飞！约 ${anim.recoilSpeedKms} km/s`);
         } else {
           anim.recoilTargetX = 0;
           anim.recoilTargetY = 0;
@@ -1722,34 +1905,37 @@ Page({
               color: '#5ce8ff'
             });
           }
-          anim.popText = '🚀 反冲阶段：质量对称，稳稳留在原地！';
+          this.setPopText('🚀 质量对称，稳稳留在原地！');
         }
         this.setData({
+          stageStep: 4,
           launchText: rec.isSuperkick ? '⚡ 超级反冲中...' : '🚀 引力波反冲中...',
           stageBoom: false,
           stageRing: false,
           stageRecoil: !rec.isSuperkick,
           stageSuperkick: rec.isSuperkick,
-          stageTagText: tagText
+          stageTagText: rec.isSuperkick ? '4/4 ⚡ 超级反冲' : '4/4 🚀 反冲'
         });
         sound.playRecoilSound(this.data.soundOn, rec.hasKick, rec.isSuperkick);
-      } else if (anim.mode === 'recoil' && anim.elapsed > 1.45) {
+      } else if (anim.mode === 'recoil' && anim.elapsed >= physics.clampRecoilDuration(anim.recoilDuration)) {
         anim.mode = 'done';
-        anim.popText = anim.recoilSuper
-          ? `⚡ 超级反冲 ~${anim.recoilSpeedKms} km/s·飞出星系！`
-          : anim.recoilHasKick
-            ? `✨ 反冲稳定（~${anim.recoilSpeedKms} km/s）！可继续喂恒星`
-            : '✨ 四阶段完成！试试不等质量或开启超级反冲';
+        this.setPopText(
+          anim.recoilSuper
+            ? `⚡ 超级反冲 ${anim.recoilSpeedKms} km/s · 飞出星系！`
+            : anim.recoilHasKick
+              ? `✨ 反冲 ${anim.recoilSpeedKms} km/s 完成！`
+              : '✨ 四阶段合并完成！'
+        );
         this.setData({
           busy: false,
-          launchText: this.data.bhCount === 3 ? '💥 连环合并！' : '💥 开始合并！',
+          paused: false,
+          stageStep: 5,
+          launchText: '🔄 再合并一次',
           stageBoom: false,
           stageRing: false,
           stageRecoil: false,
           stageSuperkick: false,
-          stageTagText: anim.recoilSuper
-            ? `⚡ 超级反冲完成（约 ${anim.recoilSpeedKms} km/s，已超越银河系逃逸速度）！`
-            : '🎉 旋进→并合→振铃→反冲 全部完成！'
+          stageTagText: '🎉 完成'
         });
       }
     }
@@ -1771,7 +1957,7 @@ Page({
       fs.x = nx;
       fs.y = ny;
 
-      if (Math.random() < 0.7) {
+      if (dt > 0 && Math.random() < 0.7) {
         anim.sparks.push({
           x: nx + (Math.random() - 0.5) * 5,
           y: ny + (Math.random() - 0.5) * 5,
@@ -1909,7 +2095,139 @@ Page({
     ctx.restore();
   },
 
-  /* ==================== Chart Canvas 2D ==================== */
+  /* ==================== Chart Canvas 2D & Report Export ==================== */
+
+  drawChartOnCtx(ctx, w, h, filteredRecords, scaleMode, options) {
+    const opts = options || {};
+    const maxBars = opts.maxBars || 5;
+    const shown = filteredRecords.slice(-maxBars);
+
+    if (shown.length === 0) {
+      if (!opts.skipUnitSync) {
+        const emptyExp = String(physics.getEmptyChartExp(this.data.massScale));
+        if (emptyExp !== this.data.chartUnitExp) {
+          this.setData({ chartUnitExp: emptyExp });
+        }
+      }
+      ctx.fillStyle = '#9bb5e6';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      const emptyMsg = this.records.length === 0
+        ? '完成合并后，柱子就会在这里长高哦！✨'
+        : `当前「${physics.getMassScaleTierLabel(this.data.chartTierFilter)}」筛选下暂无记录`;
+      ctx.fillText(emptyMsg, w / 2, h / 2);
+      return;
+    }
+
+    const isLog = scaleMode === 'log';
+    const padL = isLog ? 42 : 38;
+    const padR = 12;
+    const padT = 24;
+    const padB = 38;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const palette = [
+      ['#ffd059', '#ff7b54'],
+      ['#5ce8ff', '#5f7cff'],
+      ['#7ef7bf', '#2ec4b6'],
+      ['#ff9ae0', '#9b6dff']
+    ];
+
+    let logScale = null;
+    let chartDiv = 1e3;
+    let maxVal = 1;
+
+    if (isLog) {
+      logScale = physics.getLogChartScale(shown.map(r => r.energyFoe));
+      const span = Math.max(1, logScale.maxExp - logScale.minExp);
+      ctx.strokeStyle = 'rgba(145, 186, 255, 0.16)';
+      ctx.fillStyle = '#8ea7d8';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'right';
+      logScale.ticks.forEach((tk, idx) => {
+        const frac = (tk - logScale.minExp) / span;
+        const y = padT + plotH - frac * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(logScale.tickLabels[idx], padL - 5, y + 3);
+      });
+    } else {
+      const scObj = physics.getChartScale(shown, this.data.massScale);
+      chartDiv = scObj.divisor;
+      if (!opts.skipUnitSync && String(scObj.exp) !== this.data.chartUnitExp) {
+        this.setData({ chartUnitExp: String(scObj.exp) });
+      }
+      const vals = shown.map(r => r.energyFoe / chartDiv);
+      maxVal = Math.max.apply(null, vals.concat([1])) * 1.24;
+
+      ctx.strokeStyle = 'rgba(145, 186, 255, 0.16)';
+      ctx.fillStyle = '#8ea7d8';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + plotH - (plotH * i) / 3;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(((maxVal * i) / 3).toFixed(1), padL - 5, y + 3);
+      }
+    }
+
+    const gap = Math.max(10, Math.min(20, plotW / (shown.length * 3.5)));
+    const barW = Math.min(48, (plotW - gap * (shown.length + 1)) / shown.length);
+    const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
+
+    shown.forEach((rec, i) => {
+      let barH = 8;
+      let valLabel = '';
+      if (isLog) {
+        const span = Math.max(1, logScale.maxExp - logScale.minExp);
+        const lv = Math.log10(Math.max(1e-6, rec.energyFoe));
+        const frac = Math.max(0.05, Math.min(1, (lv - logScale.minExp) / span));
+        barH = Math.max(8, frac * plotH);
+        valLabel = physics.formatCompactSci(rec.energyFoe, 1);
+      } else {
+        const val = rec.energyFoe / chartDiv;
+        barH = Math.max(8, (val / maxVal) * plotH);
+        valLabel = val >= 0.01 ? val.toFixed(2) : '<0.01';
+      }
+
+      const x = startX + i * (barW + gap);
+      const y = padT + plotH - barH;
+      const colors = palette[i % palette.length];
+      const grad = ctx.createLinearGradient(0, y, 0, padT + plotH);
+      grad.addColorStop(0, colors[0]);
+      grad.addColorStop(1, colors[1]);
+
+      ctx.fillStyle = grad;
+      const rad = Math.min(8, barW / 2.5, barH / 2);
+      ctx.beginPath();
+      ctx.moveTo(x, padT + plotH);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.lineTo(x + barW - rad, y);
+      ctx.quadraticCurveTo(x + barW, y, x + barW, y + rad);
+      ctx.lineTo(x + barW, padT + plotH);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fff5cf';
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(valLabel, x + barW / 2, y - 6);
+
+      ctx.fillStyle = '#e5f0ff';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText(rec.eventLabel || rec.comboText || `${rec.m1}+${rec.m2}`, x + barW / 2, padT + plotH + 15);
+      ctx.fillStyle = '#8fa8d9';
+      ctx.font = '9.5px sans-serif';
+      ctx.fillText(`共${rec.totalText || rec.total}☀️`, x + barW / 2, padT + plotH + 29);
+    });
+  },
 
   initAndDrawChart() {
     const run = () => {
@@ -1920,7 +2238,7 @@ Page({
         const canvas = res[0].node;
         const dpr = getPixelRatio();
         const w = Math.max(240, res[0].width || 300);
-        const h = Math.max(160, res[0].height || 180);
+        const h = Math.max(160, res[0].height || 195);
 
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
@@ -1929,90 +2247,8 @@ Page({
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        if (this.records.length === 0) {
-          const emptyExp = String(physics.getEmptyChartExp(this.data.massScale));
-          if (emptyExp !== this.data.chartUnitExp) {
-            this.setData({ chartUnitExp: emptyExp });
-          }
-          ctx.fillStyle = '#9bb5e6';
-          ctx.font = 'bold 13px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('完成合并后，柱子就会在这里长高哦！✨', w / 2, h / 2);
-          return;
-        }
-
-        const shown = this.records.slice(-5);
-        const { exp: chartExp, divisor: chartDiv } = physics.getChartScale(shown, this.data.massScale);
-        if (String(chartExp) !== this.data.chartUnitExp) {
-          this.setData({ chartUnitExp: String(chartExp) });
-        }
-        const vals = shown.map(r => r.energyFoe / chartDiv);
-        const maxVal = Math.max.apply(null, vals.concat([1])) * 1.24;
-        const padL = 38;
-        const padR = 10;
-        const padT = 24;
-        const padB = 38;
-        const plotW = w - padL - padR;
-        const plotH = h - padT - padB;
-
-        ctx.strokeStyle = 'rgba(145, 186, 255, 0.16)';
-        ctx.fillStyle = '#8ea7d8';
-        ctx.font = '10px sans-serif';
-        ctx.textAlign = 'right';
-        for (let i = 0; i <= 3; i++) {
-          const y = padT + plotH - (plotH * i) / 3;
-          ctx.beginPath();
-          ctx.moveTo(padL, y);
-          ctx.lineTo(w - padR, y);
-          ctx.stroke();
-          ctx.fillText(((maxVal * i) / 3).toFixed(1), padL - 5, y + 3);
-        }
-
-        const palette = [
-          ['#ffd059', '#ff7b54'],
-          ['#5ce8ff', '#5f7cff'],
-          ['#7ef7bf', '#2ec4b6'],
-          ['#ff9ae0', '#9b6dff']
-        ];
-
-        const gap = Math.max(10, Math.min(20, plotW / (shown.length * 3.5)));
-        const barW = Math.min(44, (plotW - gap * (shown.length + 1)) / shown.length);
-        const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
-
-        shown.forEach((rec, i) => {
-          const val = rec.energyFoe / chartDiv;
-          const barH = Math.max(8, (val / maxVal) * plotH);
-          const x = startX + i * (barW + gap);
-          const y = padT + plotH - barH;
-          const colors = palette[i % palette.length];
-          const grad = ctx.createLinearGradient(0, y, 0, padT + plotH);
-          grad.addColorStop(0, colors[0]);
-          grad.addColorStop(1, colors[1]);
-
-          ctx.fillStyle = grad;
-          const rad = Math.min(8, barW / 2.5, barH / 2);
-          ctx.beginPath();
-          ctx.moveTo(x, padT + plotH);
-          ctx.lineTo(x, y + rad);
-          ctx.quadraticCurveTo(x, y, x + rad, y);
-          ctx.lineTo(x + barW - rad, y);
-          ctx.quadraticCurveTo(x + barW, y, x + barW, y + rad);
-          ctx.lineTo(x + barW, padT + plotH);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = '#fff5cf';
-          ctx.font = 'bold 11px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(val >= 0.01 ? val.toFixed(2) : '<0.01', x + barW / 2, y - 6);
-
-          ctx.fillStyle = '#e5f0ff';
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillText(rec.comboText || `${rec.m1}+${rec.m2}`, x + barW / 2, padT + plotH + 15);
-          ctx.fillStyle = '#8fa8d9';
-          ctx.font = '9.5px sans-serif';
-          ctx.fillText(`共${rec.totalText || rec.total}☀️`, x + barW / 2, padT + plotH + 29);
-        });
+        const filtered = this.getFilteredChartRecords();
+        this.drawChartOnCtx(ctx, w, h, filtered, this.data.chartScaleMode);
       });
     };
     if (typeof wx.nextTick === 'function') {
@@ -2020,5 +2256,133 @@ Page({
     } else {
       setTimeout(run, 30);
     }
+  },
+
+  exportReportImage() {
+    if (this.records.length === 0) {
+      wx.showToast({ title: '请先完成至少一次合并', icon: 'none' });
+      return;
+    }
+    const query = wx.createSelectorQuery().in(this);
+    query.select('#reportCanvas').fields({ node: true }).exec(res => {
+      if (!res || !res[0] || !res[0].node) {
+        wx.showToast({ title: '画布初始化中，请重试', icon: 'none' });
+        return;
+      }
+      const canvas = res[0].node;
+      const rows = this.records.slice(-10);
+      const W = 860;
+      const rowH = 34;
+      const chartH = 260;
+      const tableY = 130 + chartH + 26;
+      const H = Math.max(660, tableY + 56 + rows.length * rowH + 64);
+
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      // Background
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0a1030');
+      bg.addColorStop(1, '#151242');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Header
+      ctx.fillStyle = '#ffe588';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('🌌 黑洞合并实验室 · 科学探究报告', 32, 50);
+
+      ctx.fillStyle = '#b9d0f8';
+      ctx.font = '15px sans-serif';
+      const guessTxt = this.data.guessLabel ? `我的猜想：黑洞更重时${this.data.guessLabel}` : '我的猜想：未选择';
+      const tierTxt = physics.getMassScaleTierLabel(this.data.chartTierFilter);
+      const modeTxt = this.data.chartScaleMode === 'log' ? '对数刻度' : '线性刻度';
+      ctx.fillText(`${guessTxt}   |   探究进度：${this.data.stars}/5 颗星   |   图表：${modeTxt} · ${tierTxt}`, 32, 82);
+
+      ctx.fillStyle = '#8fa9db';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(`共记录 ${this.records.length} 组模拟（模型假设：合并质量损失固定 5%，E = mc²，1 foe = 10⁴⁴ J）`, 32, 108);
+
+      // Chart card
+      drawRoundedRectPath(ctx, 28, 124, W - 56, chartH, 16);
+      ctx.fillStyle = 'rgba(20, 30, 72, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(145, 186, 255, 0.36)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(40, 134);
+      const filtered = this.getFilteredChartRecords();
+      this.drawChartOnCtx(ctx, W - 80, chartH - 20, filtered.length ? filtered : this.records, this.data.chartScaleMode, {
+        maxBars: 8,
+        skipUnitSync: true
+      });
+      ctx.restore();
+
+      // Table card
+      const tableH = 50 + rows.length * rowH + 14;
+      drawRoundedRectPath(ctx, 28, tableY, W - 56, tableH, 16);
+      ctx.fillStyle = 'rgba(20, 30, 72, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(145, 186, 255, 0.36)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const cols = [44, 96, 270, 385, 515, 650];
+      const headers = ['#', '黑洞组合 (☀️)', '损失质量', '释放能量 (foe)', '反冲速度', '超新星换算'];
+      ctx.fillStyle = '#82eeff';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'left';
+      headers.forEach((hd, idx) => {
+        ctx.fillText(hd, cols[idx], tableY + 32);
+      });
+
+      ctx.strokeStyle = 'rgba(145, 186, 255, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(40, tableY + 44);
+      ctx.lineTo(W - 40, tableY + 44);
+      ctx.stroke();
+
+      rows.forEach((r, idx) => {
+        const ry = tableY + 70 + idx * rowH;
+        const seq = this.records.length - rows.length + idx + 1;
+        const eq = physics.computeCosmicEquivalents(r.energyFoe, r.energyJ);
+        ctx.fillStyle = idx % 2 === 0 ? '#eef5ff' : '#cfe2ff';
+        ctx.font = '13.5px sans-serif';
+        ctx.fillText(String(seq), cols[0], ry);
+        const combo = r.eventLabel ? `${r.eventLabel} (${r.comboText})` : r.comboText;
+        ctx.fillText(combo.slice(0, 18), cols[1], ry);
+        ctx.fillText(`${r.lossText} ☀️`, cols[2], ry);
+        ctx.fillText(`${r.energyMantissa}×10${physics.toSuperscript(r.energyExp)}`, cols[3], ry);
+        ctx.fillStyle = r.isSuperkick ? '#ff9ae0' : '#7ef7bf';
+        ctx.fillText(r.recoilDisplay || `${r.recoilSpeedKms || 0} km/s`, cols[4], ry);
+        ctx.fillStyle = '#ffe599';
+        ctx.fillText(eq.supernovaeText, cols[5], ry);
+      });
+
+      // Footer
+      ctx.fillStyle = '#8fa9db';
+      ctx.font = '12.5px sans-serif';
+      ctx.fillText('💡 科普示意模型 · 长按预览图即可保存到相册分享', 32, H - 22);
+
+      wx.canvasToTempFilePath({
+        canvas,
+        fileType: 'png',
+        quality: 1,
+        success: out => {
+          wx.previewImage({
+            urls: [out.tempFilePath],
+            current: out.tempFilePath
+          });
+        },
+        fail: () => {
+          wx.showToast({ title: '生成报告图失败，请重试', icon: 'none' });
+        }
+      });
+    });
   }
 });
