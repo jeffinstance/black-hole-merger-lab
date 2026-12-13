@@ -46,7 +46,7 @@
           id="stageCanvas"
           class="stage-canvas"
         ></canvas>
-        <view class="stage-tag {{stageBoom ? 'boom' : ''}} {{stageRing ? 'ring' : ''}} {{stageRecoil ? 'recoil' : ''}}">{{stageTagText}}</view>
+        <view class="stage-tag {{stageBoom ? 'boom' : ''}} {{stageRing ? 'ring' : ''}} {{stageRecoil ? 'recoil' : ''}} {{stageSuperkick ? 'superkick' : ''}}">{{stageTagText}}</view>
         <view class="stage-note">科普示意 · 损失固定 5%</view>
       </view>
 
@@ -106,6 +106,11 @@
           <view class="mode-btn scale-btn {{massScale === 100000000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="100000000" bindtap="switchScale">
             🪐 亿级 ×1亿
           </view>
+        </view>
+
+        <view class="spin-toggle {{highSpin ? 'active' : ''}} {{busy ? 'disabled' : ''}}" bindtap="toggleHighSpin">
+          <text class="spin-label">⚡ 超级反冲（高速自旋）</text>
+          <text class="spin-badge">{{highSpin ? '开 · 2000-5000 km/s' : '关 · 普通反冲'}}</text>
         </view>
 
         <view class="level-row">
@@ -321,7 +326,7 @@
           <text class="sheet-key">🔔 振铃阶段（Ringdown）：</text>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复光滑球形！
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">🚀 反冲阶段（Recoil）：</text>当黑洞质量不对称时，引力波朝某一方向喷得更强，就像火箭一样把新黑洞朝反方向“踢飞”！质量相等时几乎留在原地。
+          <text class="sheet-key">🚀 反冲与 ⚡ 超级反冲（高速自旋）：</text>普通模式下，两黑洞质量不对称会让引力波朝一侧喷射更强，把新黑洞反方向踢飞（最高约 1800 km/s）；开启「⚡ 超级反冲（高速自旋）」后，高速反向自旋产生的超强非对称引力波反冲可达 2000–5000 km/s（质量越接近反冲越强），远超银河系逃逸速度（约 550 km/s），足以把新黑洞直接踢出星系！
         </view>
         <view class="sheet-item">
           <text class="sheet-key">🌌 万级 / 🪐 亿级模式（×1万 / ×1亿）：</text>切换到万级或亿级后，黑洞质量自动乘以 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），释放能量同步暴增 1 万倍或 1 亿倍，而画布上黑洞的视觉大小保持不变！

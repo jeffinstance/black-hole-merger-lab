@@ -104,6 +104,31 @@ function computeMerger(m1, m2, m3) {
   };
 }
 
+function computeRecoil(m1, m2, highSpin) {
+  const sum = Math.max(1e-9, m1 + m2);
+  const asym = Math.abs(m1 - m2) / sum;
+  const eta = (m1 * m2) / (sum * sum);
+  const fourEta = Math.min(1, Math.max(0, 4 * eta));
+  if (highSpin) {
+    const speedKms = Math.round(2100 + Math.pow(fourEta, 1.35) * 2850);
+    return {
+      hasKick: true,
+      isSuperkick: true,
+      asym,
+      fourEta,
+      speedKms
+    };
+  }
+  const hasKick = asym >= 0.05;
+  return {
+    hasKick,
+    isSuperkick: false,
+    asym,
+    fourEta,
+    speedKms: hasKick ? Math.round(180 + asym * 1650) : 0
+  };
+}
+
 module.exports = {
   SOLAR_MASS_KG,
   SPEED_OF_LIGHT,
@@ -113,5 +138,6 @@ module.exports = {
   cleanNumber,
   formatMass,
   toScientificParts,
-  computeMerger
+  computeMerger,
+  computeRecoil
 };

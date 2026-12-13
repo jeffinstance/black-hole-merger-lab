@@ -54,6 +54,7 @@ Page({
     tab: 'lab',
     bhCount: 2,
     massScale: 1,
+    highSpin: false,
     scaleUnit: '',
     minMass: 5,
     soundOn: true,
@@ -78,6 +79,7 @@ Page({
     stageBoom: false,
     stageRing: false,
     stageRecoil: false,
+    stageSuperkick: false,
     stageTagText: '✨ 点下方按钮或画面开始合并',
     trophyTitle: '⭐ 探究进度：0 / 5 颗星',
     trophyDesc: '依次试试 10+10、20+20、30+30、40+40、50+50 五组，就能解锁“小小黑洞探险家”勋章！',
@@ -119,6 +121,8 @@ Page({
       mode: 'idle',
       isTriple: false,
       scale: 1,
+      highSpin: false,
+      spinPhase: 0,
       elapsed: 0,
       angle: 0.4,
       angleC: 0.2,
@@ -149,6 +153,8 @@ Page({
       recoilTargetY: 0,
       recoilDir: 1,
       recoilAsym: 0,
+      recoilHasKick: false,
+      recoilSuper: false,
       recoilSpeedKms: 0,
       recoilArcs: [],
       recoilTrail: [],
@@ -297,6 +303,7 @@ Page({
       stageBoom: false,
       stageRing: false,
       stageRecoil: false,
+      stageSuperkick: false,
       stageTagText: scale === 1e8
         ? '🪐 已切至亿级：质量×1亿，黑洞大小不变！'
         : scale === 10000
@@ -314,6 +321,25 @@ Page({
       this.anim.massB = massB;
       this.anim.massC = massC;
     } else if (this.anim.mode === 'done') {
+      this.resetStage();
+    }
+  },
+
+  toggleHighSpin() {
+    if (this.data.busy) return;
+    const next = !this.data.highSpin;
+    this.anim.highSpin = next;
+    this.setData({
+      highSpin: next,
+      stageBoom: false,
+      stageRing: false,
+      stageRecoil: false,
+      stageSuperkick: false,
+      stageTagText: next
+        ? '⚡ 已开启高速自旋！合并可触发 2000–5000 km/s 超级反冲'
+        : '✨ 已切回普通反冲（按质量不对称程度触发）'
+    });
+    if (this.anim.mode === 'done') {
       this.resetStage();
     }
   },
@@ -399,9 +425,12 @@ Page({
     this.anim.recoilTargetX = 0;
     this.anim.recoilTargetY = 0;
     this.anim.recoilAsym = 0;
+    this.anim.recoilHasKick = false;
+    this.anim.recoilSuper = false;
     this.anim.recoilSpeedKms = 0;
     this.anim.recoilArcs = [];
     this.anim.recoilTrail = [];
+    this.anim.highSpin = this.data.highSpin;
     this.anim.flash = 0;
     this.anim.shake = 0;
     this.setData({
@@ -410,9 +439,12 @@ Page({
       stageBoom: false,
       stageRing: false,
       stageRecoil: false,
-      stageTagText: isTriple
-        ? '✨ 三黑洞就绪！大橘+小蓝先合体，再与小绿合并'
-        : '✨ 点下方按钮或画面开始合并'
+      stageSuperkick: false,
+      stageTagText: this.data.highSpin
+        ? '⚡ 高速自旋就绪！合并将触发 2000–5000 km/s 超级反冲'
+        : isTriple
+          ? '✨ 三黑洞就绪！大橘+小蓝先合体，再与小绿合并'
+          : '✨ 点下方按钮或画面开始合并'
     });
   },
 
@@ -493,6 +525,7 @@ Page({
     this.anim.mode = 'spin';
     this.anim.isTriple = isTriple;
     this.anim.scale = sc;
+    this.anim.highSpin = this.data.highSpin;
     this.anim.elapsed = 0;
     this.anim.massA = this.data.massA;
     this.anim.massB = this.data.massB;
@@ -516,6 +549,8 @@ Page({
     this.anim.recoilTargetX = 0;
     this.anim.recoilTargetY = 0;
     this.anim.recoilAsym = 0;
+    this.anim.recoilHasKick = false;
+    this.anim.recoilSuper = false;
     this.anim.recoilSpeedKms = 0;
     this.anim.recoilArcs = [];
     this.anim.recoilTrail = [];
@@ -528,9 +563,12 @@ Page({
       stageBoom: false,
       stageRing: false,
       stageRecoil: false,
-      stageTagText: isTriple
-        ? '🌀 第 1 步旋进：大橘与小蓝先加速靠近...'
-        : '🌀 旋进阶段：黑洞越转越快、互相靠近...'
+      stageSuperkick: false,
+      stageTagText: this.data.highSpin
+        ? '⚡ 高速自旋旋进中：反向狂转蓄力超级反冲...'
+        : isTriple
+          ? '🌀 第 1 步旋进：大橘与小蓝先加速靠近...'
+          : '🌀 旋进阶段：黑洞越转越快、互相靠近...'
     });
     sound.playMergerSound(this.data.soundOn);
   },
@@ -716,7 +754,53 @@ Page({
     }
   },
 
-  drawCuteBlackHole(ctx, x, y, r, glowColor, label, labelAbove, mood, lookX, lookY, wobble) {
+  drawHighSpinVortex(ctx, x, y, r, phase, dir) {
+    const spinDir = dir || 1;
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Inner frame-dragging dashed ring
+    ctx.save();
+    ctx.rotate(phase * spinDir * 1.25);
+    ctx.strokeStyle = 'rgba(255, 224, 118, 0.72)';
+    ctx.lineWidth = Math.max(1.5, r * 0.08);
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.28, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 4 glowing spiral vortex filaments
+    const arms = 4;
+    for (let k = 0; k < arms; k++) {
+      const baseA = phase * spinDir + (k * Math.PI * 2) / arms;
+      ctx.strokeStyle = k % 2 === 0 ? 'rgba(255, 121, 198, 0.88)' : 'rgba(255, 214, 98, 0.88)';
+      ctx.lineWidth = Math.max(1.6, r * 0.09);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let s = 0; s <= 10; s++) {
+        const t = s / 10;
+        const rad = r * (1.06 + t * 0.96);
+        const ang = baseA + spinDir * t * 1.55;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const tipA = baseA + spinDir * 1.55;
+      const tipR = r * 2.02;
+      ctx.fillStyle = k % 2 === 0 ? '#ffd059' : '#ff9ee0';
+      ctx.beginPath();
+      ctx.arc(Math.cos(tipA) * tipR, Math.sin(tipA) * tipR, Math.max(1.7, r * 0.08), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  drawCuteBlackHole(ctx, x, y, r, glowColor, label, labelAbove, mood, lookX, lookY, wobble, spinPhase, spinDir) {
     ctx.save();
     if (wobble) {
       ctx.translate(x, y);
@@ -724,6 +808,10 @@ Page({
       ctx.scale(wobble.sx, wobble.sy);
       ctx.rotate(-wobble.rot);
       ctx.translate(-x, -y);
+    }
+
+    if (typeof spinPhase === 'number') {
+      this.drawHighSpinVortex(ctx, x, y, r, spinPhase, spinDir);
     }
 
     const aura = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 2.3);
@@ -950,9 +1038,15 @@ Page({
       titleCol = '#ebd6ff';
     } else if (mode === 'recoil') {
       waveFrac = 1;
-      title = '🚀 引力波反冲';
-      borderCol = 'rgba(82, 240, 168, 0.86)';
-      titleCol = '#b8ffde';
+      if (this.anim && this.anim.recoilSuper) {
+        title = '⚡ 超级引力波反冲';
+        borderCol = 'rgba(255, 208, 89, 0.92)';
+        titleCol = '#ffe999';
+      } else {
+        title = '🚀 引力波反冲';
+        borderCol = 'rgba(82, 240, 168, 0.86)';
+        titleCol = '#b8ffde';
+      }
     } else {
       waveFrac = 1;
       title = '✨ 完整波形已记录';
@@ -1076,6 +1170,9 @@ Page({
     const total = anim.isTriple ? pairTotal + anim.massC : pairTotal;
     const sc = anim.scale || 1;
     const fmt = physics.formatMass;
+    const spinActive = anim.mode === 'idle' ? this.data.highSpin : anim.highSpin;
+    anim.spinPhase += dt * (anim.mode === 'spin' || anim.mode === 'spin2' ? 14 : 7.5);
+    const spinArg = spinActive ? anim.spinPhase : null;
 
     if (anim.eatPulseA > 0) anim.eatPulseA = Math.max(0, anim.eatPulseA - dt * 2.2);
     if (anim.eatPulseB > 0) anim.eatPulseB = Math.max(0, anim.eatPulseB - dt * 2.2);
@@ -1121,10 +1218,10 @@ Page({
       const pulseA = anim.eatPulseA > 0 ? Math.sin(anim.eatPulseA * Math.PI) * 6 : 0;
       const pulseB = anim.eatPulseB > 0 ? Math.sin(anim.eatPulseB * Math.PI) * 6 : 0;
       const pulseC = anim.eatPulseC > 0 ? Math.sin(anim.eatPulseC * Math.PI) * 6 : 0;
-      this.drawCuteBlackHole(ctx, x1, y1, bhRadius(anim.massA) + pulseA, '#ffb84d', `大橘 ${fmt(anim.massA * sc)}☀️`, aAbove, anim.eatPulseA > 0.2 ? 'happy' : 'normal', x2, y2);
-      this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massB) + pulseB, '#5ce8ff', `小蓝 ${fmt(anim.massB * sc)}☀️`, !aAbove, anim.eatPulseB > 0.2 ? 'happy' : 'normal', x1, y1);
+      this.drawCuteBlackHole(ctx, x1, y1, bhRadius(anim.massA) + pulseA, '#ffb84d', `大橘 ${fmt(anim.massA * sc)}☀️`, aAbove, anim.eatPulseA > 0.2 ? 'happy' : 'normal', x2, y2, null, spinArg, 1);
+      this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massB) + pulseB, '#5ce8ff', `小蓝 ${fmt(anim.massB * sc)}☀️`, !aAbove, anim.eatPulseB > 0.2 ? 'happy' : 'normal', x1, y1, null, spinArg, -1);
       if (anim.isTriple) {
-        this.drawCuteBlackHole(ctx, posC.x, posC.y, bhRadius(anim.massC) + pulseC, '#52f0a8', `小绿 ${fmt(anim.massC * sc)}☀️`, posC.y < cy, anim.eatPulseC > 0.2 ? 'happy' : 'normal', pairCx, cy);
+        this.drawCuteBlackHole(ctx, posC.x, posC.y, bhRadius(anim.massC) + pulseC, '#52f0a8', `小绿 ${fmt(anim.massC * sc)}☀️`, posC.y < cy, anim.eatPulseC > 0.2 ? 'happy' : 'normal', pairCx, cy, null, spinArg, 1);
       }
     } else if (anim.mode === 'spin') {
       anim.elapsed += dt;
@@ -1161,13 +1258,13 @@ Page({
       }
 
       const aAbove = y1 < y2;
-      this.drawCuteBlackHole(ctx, x1, y1, bhRadius(anim.massA), '#ffb84d', p < 0.5 ? `大橘 ${fmt(anim.massA * sc)}☀️` : '', aAbove, 'excited', x2, y2);
-      this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massB), '#5ce8ff', p < 0.5 ? `小蓝 ${fmt(anim.massB * sc)}☀️` : '', !aAbove, 'excited', x1, y1);
+      this.drawCuteBlackHole(ctx, x1, y1, bhRadius(anim.massA), '#ffb84d', p < 0.5 ? `大橘 ${fmt(anim.massA * sc)}☀️` : '', aAbove, 'excited', x2, y2, null, spinArg, 1);
+      this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massB), '#5ce8ff', p < 0.5 ? `小蓝 ${fmt(anim.massB * sc)}☀️` : '', !aAbove, 'excited', x1, y1, null, spinArg, -1);
 
       if (anim.isTriple) {
         const cX = cx + Math.min(w * 0.3, 104);
         const cY = cy + Math.sin(anim.elapsed * 3.5) * 10;
-        this.drawCuteBlackHole(ctx, cX, cY, bhRadius(anim.massC), '#52f0a8', `小绿 ${fmt(anim.massC * sc)}☀️`, false, 'excited', pairCx, cy);
+        this.drawCuteBlackHole(ctx, cX, cY, bhRadius(anim.massC), '#52f0a8', `小绿 ${fmt(anim.massC * sc)}☀️`, false, 'excited', pairCx, cy, null, spinArg, 1);
       }
       this.drawMergerWave(ctx, w, h, 'spin', p);
 
@@ -1246,8 +1343,8 @@ Page({
 
       const bounce = Math.sin(anim.elapsed * 22) * Math.exp(-anim.elapsed * 3.5) * 4;
       const cX = cx + Math.min(w * 0.3, 104) - anim.elapsed * 16;
-      this.drawCuteBlackHole(ctx, pairCx, cy, bhRadius(midBase) + bounce, '#c98bff', `合体1号 ${fmt(midMass)}☀️`, false, 'happy', cX, cy);
-      this.drawCuteBlackHole(ctx, cX, cy, bhRadius(anim.massC), '#52f0a8', `小绿 ${fmt(anim.massC * sc)}☀️`, true, 'excited', pairCx, cy);
+      this.drawCuteBlackHole(ctx, pairCx, cy, bhRadius(midBase) + bounce, '#c98bff', `合体1号 ${fmt(midMass)}☀️`, false, 'happy', cX, cy, null, spinArg, 1);
+      this.drawCuteBlackHole(ctx, cX, cy, bhRadius(anim.massC), '#52f0a8', `小绿 ${fmt(anim.massC * sc)}☀️`, true, 'excited', pairCx, cy, null, spinArg, -1);
 
       if (anim.elapsed > 0.9) {
         anim.mode = 'spin2';
@@ -1302,8 +1399,8 @@ Page({
       }
 
       const mAbove = y1 < y2;
-      this.drawCuteBlackHole(ctx, x1, y1, bhRadius(midBase), '#c98bff', p < 0.5 ? `合体1号 ${fmt(midMass)}☀️` : '', mAbove, 'excited', x2, y2);
-      this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massC), '#52f0a8', p < 0.5 ? `小绿 ${fmt(anim.massC * sc)}☀️` : '', !mAbove, 'excited', x1, y1);
+      this.drawCuteBlackHole(ctx, x1, y1, bhRadius(midBase), '#c98bff', p < 0.5 ? `合体1号 ${fmt(midMass)}☀️` : '', mAbove, 'excited', x2, y2, null, spinArg, 1);
+      this.drawCuteBlackHole(ctx, x2, y2, bhRadius(anim.massC), '#52f0a8', p < 0.5 ? `小绿 ${fmt(anim.massC * sc)}☀️` : '', !mAbove, 'excited', x1, y1, null, spinArg, -1);
       this.drawMergerWave(ctx, w, h, 'spin2', p);
 
       if (p >= 1) {
@@ -1350,22 +1447,29 @@ Page({
       if (anim.mode === 'recoil') {
         const p = Math.min(1, anim.elapsed / 1.45);
         const ease = 1 - Math.pow(1 - p, 3);
-        if (anim.recoilAsym >= 0.05) {
+        if (anim.recoilHasKick) {
           anim.recoilX = anim.recoilTargetX * ease;
           anim.recoilY = anim.recoilTargetY * ease;
           anim.recoilTrail.push({ x: cx + anim.recoilX, y: cy + anim.recoilY });
-          if (anim.recoilTrail.length > 20) anim.recoilTrail.shift();
+          if (anim.recoilTrail.length > (anim.recoilSuper ? 26 : 20)) anim.recoilTrail.shift();
 
-          if (p < 0.7 && Math.random() < 0.55) {
-            anim.sparks.push({
-              x: cx + anim.recoilX - anim.recoilDir * 14,
-              y: cy + anim.recoilY + (Math.random() - 0.5) * 14,
-              vx: -anim.recoilDir * (80 + Math.random() * 80),
-              vy: (Math.random() - 0.5) * 38,
-              life: 0.55,
-              size: Math.random() * 2.2 + 1.2,
-              color: Math.random() > 0.5 ? '#52f0a8' : '#5ce8ff'
-            });
+          const sparkProb = anim.recoilSuper ? 0.92 : 0.55;
+          if (p < (anim.recoilSuper ? 0.85 : 0.7) && Math.random() < sparkProb) {
+            const count = anim.recoilSuper ? 2 : 1;
+            for (let s = 0; s < count; s++) {
+              const rnd = Math.random();
+              anim.sparks.push({
+                x: cx + anim.recoilX - anim.recoilDir * 14,
+                y: cy + anim.recoilY + (Math.random() - 0.5) * (anim.recoilSuper ? 20 : 14),
+                vx: -anim.recoilDir * ((anim.recoilSuper ? 120 : 80) + Math.random() * (anim.recoilSuper ? 120 : 80)),
+                vy: (Math.random() - 0.5) * (anim.recoilSuper ? 56 : 38),
+                life: anim.recoilSuper ? 0.68 : 0.55,
+                size: Math.random() * (anim.recoilSuper ? 2.8 : 2.2) + 1.3,
+                color: anim.recoilSuper
+                  ? (rnd < 0.35 ? '#ffd059' : rnd < 0.7 ? '#ff79c6' : '#52f0a8')
+                  : (rnd > 0.5 ? '#52f0a8' : '#5ce8ff')
+              });
+            }
           }
         } else {
           anim.recoilX = Math.sin(anim.elapsed * 16) * Math.exp(-anim.elapsed * 3.2) * 4;
@@ -1445,7 +1549,12 @@ Page({
       }
 
       if (anim.recoilTrail.length > 1) {
-        this.drawOrbitTrail(ctx, anim.recoilTrail, '#52f0a8');
+        if (anim.recoilSuper) {
+          this.drawOrbitTrail(ctx, anim.recoilTrail, '#ff79c6');
+          this.drawOrbitTrail(ctx, anim.recoilTrail, '#ffd059');
+        } else {
+          this.drawOrbitTrail(ctx, anim.recoilTrail, '#52f0a8');
+        }
         if (Math.sqrt(anim.recoilX * anim.recoilX + anim.recoilY * anim.recoilY) > 14) {
           ctx.save();
           ctx.strokeStyle = 'rgba(145, 186, 255, 0.38)';
@@ -1490,23 +1599,28 @@ Page({
         ctx.stroke();
         ctx.restore();
       } else if (anim.mode === 'recoil') {
-        mood = anim.recoilAsym >= 0.05 ? 'recoil' : 'happy';
+        mood = anim.recoilHasKick ? 'recoil' : 'happy';
       } else if (anim.eatPulseMerged > 0) {
         extraR = Math.sin(anim.eatPulseMerged * Math.PI) * 6;
       }
 
+      const bhGlow = anim.mode === 'recoil' && anim.recoilHasKick
+        ? (anim.recoilSuper ? '#ffd059' : '#52f0a8')
+        : '#c98bff';
       this.drawCuteBlackHole(
         ctx,
         bhX,
         bhY,
         bhRadius(displayBaseFm) + extraR,
-        anim.mode === 'recoil' && anim.recoilAsym >= 0.05 ? '#52f0a8' : '#c98bff',
+        bhGlow,
         `合体大黑洞 ${fmText}☀️`,
         false,
         mood,
         bhX + anim.recoilDir * 40,
         bhY,
-        wobble
+        wobble,
+        anim.mode === 'recoil' && anim.recoilSuper ? anim.spinPhase : null,
+        anim.recoilDir
       );
 
       if (anim.popText) {
@@ -1514,16 +1628,17 @@ Page({
         ctx.textAlign = 'center';
         const tw = ctx.measureText(anim.popText).width;
         const px = Math.max(tw / 2 + 14, Math.min(w - tw / 2 - 14, bhX));
-        const py = bhY - bhRadius(displayBaseFm) - 20;
+        const py = Math.max(46, bhY - bhRadius(displayBaseFm) - 20);
         const isRing = anim.mode === 'ringdown';
         const isRec = anim.mode === 'recoil';
+        const isSup = isRec && anim.recoilSuper;
         drawRoundedRectPath(ctx, px - tw / 2 - 10, py - 13, tw + 20, 22, 10);
-        ctx.fillStyle = isRec ? 'rgba(20, 128, 92, 0.28)' : isRing ? 'rgba(179, 128, 255, 0.25)' : 'rgba(255, 208, 89, 0.22)';
+        ctx.fillStyle = isSup ? 'rgba(132, 32, 84, 0.85)' : isRec ? 'rgba(20, 128, 92, 0.28)' : isRing ? 'rgba(179, 128, 255, 0.25)' : 'rgba(255, 208, 89, 0.22)';
         ctx.fill();
-        ctx.strokeStyle = isRec ? 'rgba(82, 240, 168, 0.85)' : isRing ? 'rgba(201, 139, 255, 0.85)' : 'rgba(255, 208, 89, 0.78)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = isSup ? '#ffd059' : isRec ? 'rgba(82, 240, 168, 0.85)' : isRing ? 'rgba(201, 139, 255, 0.85)' : 'rgba(255, 208, 89, 0.78)';
+        ctx.lineWidth = isSup ? 1.5 : 1.2;
         ctx.stroke();
-        ctx.fillStyle = isRec ? '#c6ffe4' : isRing ? '#f2dcff' : '#ffe999';
+        ctx.fillStyle = isSup ? '#fff2b2' : isRec ? '#c6ffe4' : isRing ? '#f2dcff' : '#ffe999';
         ctx.fillText(anim.popText, px, py + 2);
       }
 
@@ -1540,6 +1655,7 @@ Page({
           stageBoom: false,
           stageRing: true,
           stageRecoil: false,
+          stageSuperkick: false,
           stageTagText: '🔔 振铃阶段！新黑洞抖动并逐渐平静...'
         });
         sound.playRingdownSound(this.data.soundOn);
@@ -1548,19 +1664,47 @@ Page({
         anim.elapsed = 0;
         anim.recoilTrail = [{ x: cx, y: cy }];
         const midBaseR = anim.result ? anim.result.midMass / sc : pairTotal * 0.95;
-        const asym = anim.isTriple
-          ? Math.abs(midBaseR - anim.massC) / Math.max(1, midBaseR + anim.massC)
-          : Math.abs(anim.massA - anim.massB) / Math.max(1, anim.massA + anim.massB);
+        const m1 = anim.isTriple ? midBaseR : anim.massA;
+        const m2 = anim.isTriple ? anim.massC : anim.massB;
+        const rec = physics.computeRecoil(m1, m2, anim.highSpin);
         const dir = anim.isTriple ? 1 : (anim.massA >= anim.massB ? 1 : -1);
-        anim.recoilAsym = asym;
+        anim.recoilAsym = rec.asym;
+        anim.recoilHasKick = rec.hasKick;
+        anim.recoilSuper = rec.isSuperkick;
         anim.recoilDir = dir;
+        anim.recoilSpeedKms = rec.speedKms;
+
+        const mergedR = bhRadius(displayBaseFm);
+        const maxSafeX = Math.max(24, w * 0.5 - mergedR - 20);
+        const maxSafeY = Math.max(12, Math.min(cy - mergedR - 46, h - cy - mergedR - 28));
 
         let tagText = '🚀 反冲阶段：质量相等，几乎无反冲！';
-        if (asym >= 0.05) {
-          const kickMag = Math.min(w * 0.26, 40 + asym * w * 0.24);
+        if (rec.isSuperkick) {
+          const speedFrac = Math.min(1, Math.max(0, (rec.speedKms - 2000) / 3000));
+          const kickMag = Math.min(maxSafeX, maxSafeX * (0.72 + 0.26 * speedFrac));
           anim.recoilTargetX = dir * kickMag;
-          anim.recoilTargetY = -kickMag * 0.14;
-          anim.recoilSpeedKms = Math.round(180 + asym * 1650);
+          anim.recoilTargetY = -Math.min(maxSafeY, kickMag * 0.18);
+          anim.shake = 9;
+          anim.flash = 0.42;
+          const jetAngle = dir > 0 ? Math.PI : 0;
+          const jetColors = ['#ffd059', '#ff79c6', '#52f0a8', '#5ce8ff'];
+          for (let k = 0; k < 8; k++) {
+            anim.recoilArcs.push({
+              r: 14 + k * 11,
+              speed: 155 + k * 24,
+              alpha: 0.96 - k * 0.08,
+              width: 4.8 - k * 0.32,
+              a0: jetAngle - 0.78,
+              a1: jetAngle + 0.78,
+              color: jetColors[k % jetColors.length]
+            });
+          }
+          anim.popText = `⚡ 超级反冲！约 ${anim.recoilSpeedKms} km/s`;
+          tagText = `⚡ 超级反冲约 ${anim.recoilSpeedKms} km/s！超银河系逃逸速度，冲出星系！`;
+        } else if (rec.hasKick) {
+          const kickMag = Math.min(maxSafeX * 0.74, 40 + rec.asym * w * 0.24);
+          anim.recoilTargetX = dir * kickMag;
+          anim.recoilTargetY = -Math.min(maxSafeY, kickMag * 0.14);
           const jetAngle = dir > 0 ? Math.PI : 0;
           for (let k = 0; k < 5; k++) {
             anim.recoilArcs.push({
@@ -1578,7 +1722,6 @@ Page({
         } else {
           anim.recoilTargetX = 0;
           anim.recoilTargetY = 0;
-          anim.recoilSpeedKms = 0;
           for (let k = 0; k < 2; k++) {
             const aCenter = k === 0 ? 0 : Math.PI;
             anim.recoilArcs.push({
@@ -1594,25 +1737,31 @@ Page({
           anim.popText = '🚀 反冲阶段：质量对称，稳稳留在原地！';
         }
         this.setData({
-          launchText: '🚀 引力波反冲中...',
+          launchText: rec.isSuperkick ? '⚡ 超级反冲中...' : '🚀 引力波反冲中...',
           stageBoom: false,
           stageRing: false,
-          stageRecoil: true,
+          stageRecoil: !rec.isSuperkick,
+          stageSuperkick: rec.isSuperkick,
           stageTagText: tagText
         });
-        sound.playRecoilSound(this.data.soundOn, asym >= 0.05);
+        sound.playRecoilSound(this.data.soundOn, rec.hasKick, rec.isSuperkick);
       } else if (anim.mode === 'recoil' && anim.elapsed > 1.45) {
         anim.mode = 'done';
-        anim.popText = anim.recoilAsym >= 0.05
-          ? `✨ 反冲稳定（~${anim.recoilSpeedKms} km/s）！可继续喂恒星`
-          : '✨ 四阶段完成！试试不等质量触发强力反冲';
+        anim.popText = anim.recoilSuper
+          ? `⚡ 超级反冲 ~${anim.recoilSpeedKms} km/s·飞出星系！`
+          : anim.recoilHasKick
+            ? `✨ 反冲稳定（~${anim.recoilSpeedKms} km/s）！可继续喂恒星`
+            : '✨ 四阶段完成！试试不等质量或开启超级反冲';
         this.setData({
           busy: false,
           launchText: this.data.bhCount === 3 ? '💥 连环合并！' : '💥 开始合并！',
           stageBoom: false,
           stageRing: false,
           stageRecoil: false,
-          stageTagText: '🎉 旋进→并合→振铃→反冲 全部完成！'
+          stageSuperkick: false,
+          stageTagText: anim.recoilSuper
+            ? `⚡ 超级反冲完成（约 ${anim.recoilSpeedKms} km/s，已超越银河系逃逸速度）！`
+            : '🎉 旋进→并合→振铃→反冲 全部完成！'
         });
       }
     }
