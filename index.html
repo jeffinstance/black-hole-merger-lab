@@ -531,19 +531,19 @@
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       background: rgba(8, 13, 36, 0.7);
       border: 1px solid rgba(201, 139, 255, 0.35);
       border-radius: 12px;
-      padding: 3px 5px;
+      padding: 4px 6px;
       max-width: 100%;
     }
 
     .events-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: var(--sub);
-      padding: 0 6px;
+      padding: 0 4px 0 2px;
       white-space: nowrap;
     }
 
@@ -552,9 +552,9 @@
       border: 1px solid transparent;
       background: transparent;
       color: #e2d4ff;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 9px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -709,7 +709,8 @@
       flex-wrap: nowrap;
       align-items: center;
       gap: 8px;
-      flex: 1 0 auto;
+      flex: 0 0 auto;
+      margin-left: auto;
       justify-content: flex-end;
     }
 
@@ -717,8 +718,8 @@
       appearance: none;
       border: none;
       border-radius: 999px;
-      padding: 13px 26px;
-      font-size: 1.08rem;
+      padding: 10px 20px;
+      font-size: 1.02rem;
       font-weight: 900;
       letter-spacing: 0.03em;
       color: #1c1000;
@@ -748,8 +749,8 @@
       appearance: none;
       border: 1.5px solid rgba(255, 212, 92, 0.68);
       border-radius: 999px;
-      padding: 11px 16px;
-      font-size: 0.94rem;
+      padding: 10px 14px;
+      font-size: 0.9rem;
       font-weight: 900;
       color: #fff3c4;
       background: linear-gradient(135deg, rgba(255, 196, 61, 0.28), rgba(255, 118, 56, 0.3));
@@ -1108,6 +1109,25 @@
       }
     }
 
+    @media (max-width: 920px) {
+      .real-events {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .real-event-btn {
+        flex: 1 1 auto;
+        text-align: center;
+      }
+      .go-wrap {
+        width: 100%;
+        margin-left: 0;
+        justify-content: stretch;
+      }
+      .btn-go {
+        flex: 1;
+      }
+    }
+
     @media (max-width: 760px) {
       .controls-grid,
       .result-strip,
@@ -1116,13 +1136,6 @@
       }
       .stage-wrap {
         height: 290px;
-      }
-      .go-wrap {
-        justify-content: stretch;
-        width: 100%;
-      }
-      .btn-go {
-        flex: 1;
       }
       .mode-switch.scale-switch {
         display: flex;
