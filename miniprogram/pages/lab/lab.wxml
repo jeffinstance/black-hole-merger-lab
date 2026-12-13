@@ -51,21 +51,18 @@
       </view>
 
       <!-- 4-Stage Progress & Playback Controls -->
-      <view class="stage-ctrl-bar">
+      <view class="demo-bar">
         <view class="stage-steps">
-          <view class="step-pill {{stageStep === 1 ? 'active' : (stageStep > 1 ? 'done' : '')}}">1 旋进</view>
-          <text class="step-arrow">→</text>
-          <view class="step-pill {{stageStep === 2 ? 'active' : (stageStep > 2 ? 'done' : '')}}">2 并合</view>
-          <text class="step-arrow">→</text>
-          <view class="step-pill {{stageStep === 3 ? 'active' : (stageStep > 3 ? 'done' : '')}}">3 振铃</view>
-          <text class="step-arrow">→</text>
-          <view class="step-pill {{stageStep === 4 ? 'active' : (stageStep > 4 ? 'done' : '')}}">4 反冲</view>
+          <view class="stage-step {{stageStep === 1 ? 'active' : (stageStep > 1 ? 'done' : '')}}">1 旋进</view>
+          <view class="stage-step {{stageStep === 2 ? 'active' : (stageStep > 2 ? 'done' : '')}}">2 并合</view>
+          <view class="stage-step {{stageStep === 3 ? 'active' : (stageStep > 3 ? 'done' : '')}}">3 振铃</view>
+          <view class="stage-step {{stageStep === 4 ? 'active' : (stageStep > 4 ? 'done' : '')}}">4 反冲</view>
         </view>
-        <view class="playback-btns">
-          <view class="pb-btn {{playbackRate < 1 ? 'active' : ''}}" bindtap="togglePlaybackRate">
-            {{playbackRate < 1 ? '🐢 0.5×' : '⚡ 1×'}}
+        <view class="demo-actions">
+          <view class="demo-btn {{playbackRate < 1 ? 'active' : ''}}" bindtap="togglePlaybackRate">
+            {{playbackRate < 1 ? '🐢 0.5× 开' : '🐢 0.5×'}}
           </view>
-          <view class="pb-btn {{paused ? 'active' : ''}} {{!busy ? 'disabled' : ''}}" bindtap="togglePause">
+          <view class="demo-btn {{paused ? 'active' : ''}} {{!busy ? 'disabled' : ''}}" bindtap="togglePause">
             {{paused ? '▶ 继续' : '⏸ 暂停'}}
           </view>
         </view>
@@ -99,17 +96,22 @@
           <view class="chip-unit">吨 TNT</view>
         </view>
         <view class="chip {{chipPop ? 'pop' : ''}}">
-          <view class="chip-label">🚀 反冲速度</view>
-          <view class="chip-val {{latest && latest.isSuperkick ? 'pink' : 'purple'}}">
+          <view class="chip-label">🚀 合并反冲速度</view>
+          <view class="chip-val pink">
             {{latest ? latest.recoilDisplay : '—'}}
           </view>
-          <view class="chip-unit">{{latest ? latest.recoilTag : '合并后显示'}}</view>
+          <view class="chip-unit">{{latest ? latest.recoilTag : '普通 / 超级反冲'}}</view>
         </view>
       </view>
 
       <!-- Cosmic Equivalents Strip -->
       <view class="fun-compare">
-        <text>{{funCompareText}}</text>
+        <block wx:if="{{latest}}">
+          <text>🌠 </text><text class="fun-bold">宇宙趣味换算：</text><text>相当于 </text><text class="fun-bold">{{latest.supernovaeText}}</text><text>爆发，</text><text class="fun-bold">{{latest.solarLifetimesText}}</text><text>总辐射 ｜ </text><text class="fun-bold">{{funCompareRight}}</text>
+        </block>
+        <block wx:else>
+          <text>💡 </text><text class="fun-bold">趣味换算：</text><text>点击下方 </text><text class="fun-bold">💥 开始合并</text><text>，看看能量相当于多少颗超新星和多少个太阳一生！</text>
+        </block>
       </view>
 
       <!-- 5-Star Unlock Jump Banner -->
@@ -141,27 +143,26 @@
           </view>
         </view>
 
-        <view class="spin-toggle {{highSpin ? 'active' : ''}} {{busy ? 'disabled' : ''}}" bindtap="toggleHighSpin">
-          <text class="spin-label">⚡ 超级反冲（高速自旋）</text>
-          <text class="spin-badge">{{highSpin ? '开 · 2000-5000 km/s' : '关 · 普通反冲'}}</text>
-        </view>
-
-        <view class="recoil-dur-row {{busy ? 'disabled' : ''}}">
-          <text class="recoil-dur-label">⏱ 反冲时长（1–10秒）</text>
-          <view class="recoil-stepper">
-            <view class="recoil-step-btn {{busy || recoilDuration <= 1 ? 'disabled' : ''}}" data-delta="-1" bindtap="stepRecoilDuration">−</view>
-            <text class="recoil-dur-val">{{recoilDuration}} 秒</text>
-            <view class="recoil-step-btn {{busy || recoilDuration >= 10 ? 'disabled' : ''}}" data-delta="1" bindtap="stepRecoilDuration">+</view>
+        <view class="spin-row">
+          <view class="spin-toggle {{highSpin ? 'active' : ''}} {{busy ? 'disabled' : ''}}" bindtap="toggleHighSpin">
+            <text class="spin-label">⚡ 超级反冲</text>
+            <text class="spin-badge">{{highSpin ? '开' : '关'}}</text>
+          </view>
+          <view class="recoil-dur-box {{busy ? 'disabled' : ''}}">
+            <text class="recoil-dur-label">⏱ 反冲</text>
+            <view class="recoil-dur-btn {{busy || recoilDuration <= 1 ? 'disabled' : ''}}" data-delta="-1" bindtap="stepRecoilDuration">−</view>
+            <text class="recoil-dur-val">{{recoilDuration}}秒</text>
+            <view class="recoil-dur-btn {{busy || recoilDuration >= 10 ? 'disabled' : ''}}" data-delta="1" bindtap="stepRecoilDuration">+</view>
           </view>
         </view>
 
-        <view class="real-events-row">
-          <text class="real-events-tag">🔭 真实案例</text>
-          <view class="real-events-grid">
+        <view class="event-box">
+          <view class="event-tag">🔭 真实案例</view>
+          <view class="event-row">
             <view
               wx:for="{{realEvents}}"
               wx:key="id"
-              class="ev-btn {{activeEventId === item.id ? 'active' : ''}} {{busy ? 'disabled' : ''}}"
+              class="event-btn {{activeEventId === item.id ? 'active' : ''}} {{busy ? 'disabled' : ''}}"
               data-id="{{item.id}}"
               bindtap="pickRealEvent"
             >
@@ -170,8 +171,8 @@
           </view>
         </view>
 
-        <view wx:if="{{activeEventDesc}}" class="event-banner">
-          <text>🔭 {{activeEventDesc}}</text>
+        <view wx:if="{{activeEventName}}" class="event-banner">
+          <text>🔭 </text><text class="event-banner-name">{{activeEventName}}</text><text>：{{activeEventDesc}}</text>
         </view>
 
         <view class="mass-pair">
@@ -285,7 +286,7 @@
         <view class="panel-head">
           <text class="panel-title">📊 释放能量对比柱状图</text>
           <text class="panel-unit">
-            <block wx:if="{{chartScaleMode === 'log'}}">对数刻度 · log₁₀(foe)</block>
+            <block wx:if="{{chartScaleMode === 'log'}}">对数 log₁₀(foe)</block>
             <block wx:else>× 10<text class="sup">{{chartUnitExp}}</text> foe</block>
           </text>
         </view>
@@ -328,11 +329,11 @@
             class="rec-item {{index === 0 ? 'latest' : ''}}"
           >
             <view class="rec-top">
-              <text>#{{item.seq}} · {{item.comboDisplay}} ☀️</text>
-              <view class="rec-badges">
-                <text wx:if="{{item.eventLabel}}" class="rec-ev-badge">{{item.eventLabel}}</text>
-                <text class="rec-badge">共 {{item.totalText}} ☀️</text>
+              <view class="rec-title-wrap">
+                <text>#{{item.seq}} · {{item.comboDisplay}} ☀️</text>
+                <text wx:if="{{item.eventLabel}}" class="rec-ev-badge">🔭 {{item.eventLabel}}</text>
               </view>
+              <text class="rec-badge">共 {{item.totalText}} ☀️</text>
             </view>
             <view class="rec-metrics-grid">
               <view class="rec-col">
@@ -382,28 +383,28 @@
           <text class="sheet-key">质能方程 E = mc²：</text>黑洞合并时消失的质量会全部转化为强大的引力波能量。
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">为什么是 5%？</text>这是便于青少年探究的简化模型假设。真实黑洞合并的能量损失比例不是固定 5%，还受质量比和自旋影响。
+          <text class="sheet-key">为什么是 5%？</text>这是便于小学生探究的简化模型假设。真实黑洞合并的能量损失比例不是固定 5%，还受<text class="sheet-key">质量比</text>和<text class="sheet-key">自旋</text>影响。
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">控制变量小窍门：</text>推荐测试 10+10、20+20、30+30、40+40、50+50 五组，保持质量比 1:1 不变，只改变总质量，规律最清晰！
+          <text class="sheet-key">控制变量小窍门：</text>可自由调质量测试 10+10、20+20、30+30、40+40、50+50 五组，保持质量比 1:1 不变，只改变总质量，规律最清晰！
         </view>
         <view class="sheet-item">
           <text class="sheet-key">🟢 三黑洞连环合并：</text>切换到「3 个黑洞」模式，大橘与小蓝先合并损失 5% 质量，再与小绿二次合并再损失 5%，最后进入振铃阶段！
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">☀️ 黑洞吞恒星：</text>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞质量变大！点击「喂恒星」即可观察黑洞吞噬恒星增加 5 个太阳质量。
+          <text class="sheet-key">☀️ 黑洞吞恒星：</text>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞质量变大！点「喂恒星」即可观察黑洞吞噬恒星增加 5 个太阳质量。
         </view>
         <view class="sheet-item">
           <text class="sheet-key">🔔 振铃阶段（Ringdown）：</text>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复光滑球形！
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">🚀 反冲与 ⚡ 超级反冲（高速自旋）：</text>普通模式下，两黑洞质量不对称会让引力波朝一侧喷射更强，把新黑洞反方向踢飞（最高约 1800 km/s）；开启「⚡ 超级反冲（高速自旋）」后，高速反向自旋产生的超强非对称引力波反冲可达 2000–5000 km/s（质量越接近反冲越强），远超银河系逃逸速度（约 550 km/s），足以把新黑洞直接踢出星系！⏱ 反冲时长支持 1–10 秒自由调节，反冲路程按 s = v × t 随速度与时长同步拉长。
+          <text class="sheet-key">🚀 反冲与 ⚡ 超级反冲（高速自旋）：</text>普通模式下，两黑洞质量不对称会让引力波朝一侧喷射更强，把新黑洞反方向踢飞（最高约 1800 km/s）；开启「⚡ 超级反冲（高速自旋）」后，高速反向自旋产生的超强非对称引力波反冲可达 <text class="sheet-key">2000–5000 km/s</text>（质量越接近反冲越强），远超银河系逃逸速度（约 550 km/s），足以把新黑洞直接踢出星系！⏱ 反冲时长支持 <text class="sheet-key">1–10 秒</text>可调，反冲路程按 <text class="sheet-key">s = v × t</text> 随速度与时长同步拉长。
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">🌌 万级 / 🪐 亿级模式（×1万 / ×1亿）：</text>切换到万级或亿级后，黑洞质量自动乘以 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），亿级最高支持 600 亿 ☀️，并内置 6 个真实天文案例（含 TON 618、凤凰座 A），释放能量同步暴增，而画布上黑洞的视觉大小保持不变！
+          <text class="sheet-key">🌌 万级 / 🪐 亿级模式（×1万 / ×1亿）：</text>切换到万级或亿级后，黑洞质量自动乘以 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），亿级最高支持 <text class="sheet-key">600 亿 ☀️</text>，并内置 <text class="sheet-key">6 个真实天文案例</text>（含 TON 618、凤凰座 A），释放能量同步暴增，而画布上黑洞的视觉大小保持不变！
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">动画仅为示意：</text>卡通表情、火花和波纹都是为了直观演示画出的科普示意，不代表真实引力波波形。
+          <text class="sheet-key">动画仅为示意：</text>卡通表情、火花和波纹都是为了好玩好懂画出的科普示意，不代表真实引力波波形。
         </view>
         <view class="sheet-item">
           <text class="sheet-key">计算常数：</text>1 太阳质量 = 1.989×10³⁰ kg；光速 c = 299,792,458 m/s；1 foe = 10⁴⁴ 焦耳（10⁵¹ 尔格，约一次超新星爆发能量）；1 吨 TNT = 4.184×10⁹ 焦耳。

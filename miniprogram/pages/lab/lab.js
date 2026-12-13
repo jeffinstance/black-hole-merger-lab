@@ -70,7 +70,7 @@ Page({
     progressPercent: 0,
     recordCount: 0,
     latest: null,
-    funCompareText: '💡 点「开始合并」，查看释放能量相当于多少颗超新星与多少个太阳一生的能量！',
+    funCompareRight: '',
     chipPop: false,
     stageBoom: false,
     stageRing: false,
@@ -78,9 +78,10 @@ Page({
     stageSuperkick: false,
     stageTagText: '✨ 待命',
     trophyTitle: '⭐ 探究进度：0 / 5 颗星',
-    trophyDesc: '自由调节质量滑块或选择 🔭 真实案例，完成 5 组不同总质量的模拟即可解锁“小小黑洞探险家”勋章！',
+    trophyDesc: '自由调节质量滑块或选择 🔭 真实案例，完成 5 组不同总质量的模拟，就能解锁“小小黑洞探险家”勋章！',
     realEvents: physics.REAL_EVENTS || [],
     activeEventId: '',
+    activeEventName: '',
     activeEventDesc: '',
     displayRecords: []
   },
@@ -277,13 +278,7 @@ Page({
 
   togglePause() {
     if (!this.data.busy) return;
-    const next = !this.data.paused;
-    if (next) {
-      this._prePauseTag = this.data.stageTagText;
-      this.setData({ paused: true, stageTagText: '⏸ 已暂停' });
-    } else {
-      this.setData({ paused: false, stageTagText: this._prePauseTag || this.data.stageTagText });
-    }
+    this.setData({ paused: !this.data.paused });
   },
 
   stepRecoilDuration(e) {
@@ -321,7 +316,8 @@ Page({
       massC,
       ...texts,
       activeEventId: ev.id,
-      activeEventDesc: `${ev.name}：${ev.desc}`
+      activeEventName: ev.name,
+      activeEventDesc: ev.desc
     };
     if (this.records.length === 0) {
       nextData.chartUnitExp = String(physics.getEmptyChartExp(scale));
@@ -361,7 +357,7 @@ Page({
     if (count !== 2 && count !== 3) return;
     if (count === this.data.bhCount) return;
     const texts = this.buildMassTexts(this.data.massA, this.data.massB, this.data.massC, count, this.data.massScale);
-    this.setData({ bhCount: count, activeEventId: '', activeEventDesc: '', ...texts }, () => {
+    this.setData({ bhCount: count, activeEventId: '', activeEventName: '', activeEventDesc: '', ...texts }, () => {
       this.resetStage();
     });
   },
@@ -388,6 +384,7 @@ Page({
       massB,
       massC,
       activeEventId: '',
+      activeEventName: '',
       activeEventDesc: '',
       ...texts,
       stageBoom: false,
@@ -455,7 +452,7 @@ Page({
     const massB = Math.max(minM, Math.min(maxM, Math.round(b)));
     const massC = Math.max(minM, Math.min(maxM, Math.round(typeof c === 'number' ? c : this.data.massC)));
     const texts = this.buildMassTexts(massA, massB, massC, this.data.bhCount, this.data.massScale);
-    this.setData({ massA, massB, massC, activeEventId: '', activeEventDesc: '', ...texts });
+    this.setData({ massA, massB, massC, activeEventId: '', activeEventName: '', activeEventDesc: '', ...texts });
 
     if (this.anim.mode === 'idle' || this.anim.mode === 'done') {
       this.anim.isTriple = this.data.bhCount === 3;
@@ -579,22 +576,20 @@ Page({
     });
   },
 
-  buildFunCompareText(res) {
+  buildFunCompareRight(res) {
     if (!res) return '';
-    const eq = physics.computeCosmicEquivalents(res.energyFoe, res.energyJ);
-    const cosmicLine = `🌟 ${eq.summaryText}`;
     if (this.records.length >= 2) {
       const first = this.records[0];
       const massMult = res.total / first.total;
       const energyMult = res.energyJ / first.energyJ;
-      const ratioLine = Math.abs(energyMult - 1) > 0.01
-        ? (Math.abs(energyMult - massMult) / Math.max(1, massMult) < 0.02
-            ? `对比第 1 次：总质量 ×${physics.formatRatio(massMult)}，能量也正好 ×${physics.formatRatio(energyMult)}！`
-            : `对比第 1 次：总质量 ×${physics.formatRatio(massMult)}，连环合并能量跃升至 ×${physics.formatRatio(energyMult)}！`)
-        : '这次和第 1 次能量一样大，试试换一组更重的黑洞吧！';
-      return `${cosmicLine} ｜ ${ratioLine}`;
+      if (Math.abs(energyMult - 1) > 0.01) {
+        return Math.abs(energyMult - massMult) / Math.max(1, massMult) < 0.02
+          ? `对比第 1 次：总质量 ×${physics.formatRatio(massMult)}，能量也正好 ×${physics.formatRatio(energyMult)}！`
+          : `对比第 1 次：总质量 ×${physics.formatRatio(massMult)}，连环合并能量跃升至 ×${physics.formatRatio(energyMult)}！`;
+      }
+      return '这次和第 1 次能量一样大，试试换一组更重的黑洞吧！';
     }
-    return `${cosmicLine} ｜ 评级：${res.rank}`;
+    return `评级：${res.rank}`;
   },
 
   startMerge() {
@@ -634,7 +629,9 @@ Page({
       ? `超级反冲 · ${recDur}秒 · 飞出 ${distFull}`
       : rec.hasKick
         ? `${recDur}秒 · 飞出 ${distFull}`
-        : '质量对称 · 无反冲';
+        : '质量对称 · 原地平衡';
+    res.supernovaeText = eq.supernovaeText;
+    res.solarLifetimesText = eq.solarLifetimesText;
     res.cosmicSummary = eq.summaryText;
 
     this.anim.mode = 'spin';
@@ -669,7 +666,7 @@ Page({
     this.anim.recoilAsym = 0;
     this.anim.recoilHasKick = false;
     this.anim.recoilSuper = false;
-    this.anim.recoilSpeedKms = 0;
+    this.anim.recoilSpeedKms = rec.speedKms;
     this.anim.recoilArcs = [];
     this.anim.recoilTrail = [];
     this.anim.flash = 0;
@@ -695,7 +692,7 @@ Page({
     this.celebrated = false;
     this.setData({
       latest: null,
-      funCompareText: '💡 点「开始合并」，查看释放能量相当于多少颗超新星与多少个太阳一生的能量！',
+      funCompareRight: '',
       recordCount: 0,
       chartUnitExp: String(physics.getEmptyChartExp(this.data.massScale)),
       displayRecords: []
@@ -1125,7 +1122,7 @@ Page({
   },
 
   drawMergerWave(ctx, w, h, mode, stageProgress) {
-    const bw = 148;
+    const bw = 150;
     const bh = 42;
     const bx = 8;
     const by = h - bh - 8;
@@ -1413,7 +1410,7 @@ Page({
             this.records.push(anim.result);
             this.setData({
               latest: anim.result,
-              funCompareText: this.buildFunCompareText(anim.result),
+              funCompareRight: this.buildFunCompareRight(anim.result),
               chipPop: true,
               stageStep: 2,
               stageBoom: true,
@@ -1539,7 +1536,7 @@ Page({
           this.records.push(anim.result);
           this.setData({
             latest: anim.result,
-            funCompareText: this.buildFunCompareText(anim.result),
+            funCompareRight: this.buildFunCompareRight(anim.result),
             chipPop: true,
             stageStep: 2,
             stageBoom: true,
@@ -1580,7 +1577,7 @@ Page({
           anim.recoilY = anim.recoilTargetY * ease;
           if (dt > 0) {
             anim.recoilTrail.push({ x: cx + anim.recoilX, y: cy + anim.recoilY });
-            const maxTrail = Math.min(60, Math.round((anim.recoilSuper ? 26 : 20) * (recDur / 2)));
+            const maxTrail = Math.min(84, Math.round((anim.recoilSuper ? 34 : 24) * Math.max(1, recDur / 2)));
             if (anim.recoilTrail.length > maxTrail) anim.recoilTrail.shift();
 
             anim.recoilArcTimer += dt;
@@ -1589,11 +1586,12 @@ Page({
               anim.recoilArcTimer = 0;
               const jetAngle = anim.recoilDir > 0 ? Math.PI : 0;
               const jetColors = anim.recoilSuper ? ['#ffd059', '#ff79c6', '#52f0a8', '#5ce8ff'] : ['#52f0a8', '#ffd059'];
+              const fade = 1 - p * 0.65;
               anim.recoilArcs.push({
                 r: 18,
                 speed: anim.recoilSuper ? 165 : 132,
-                alpha: anim.recoilSuper ? 0.86 : 0.72,
-                width: anim.recoilSuper ? 3.8 : 3.0,
+                alpha: (anim.recoilSuper ? 0.86 : 0.72) * fade,
+                width: (anim.recoilSuper ? 3.8 : 3.0) * (0.7 + 0.3 * fade),
                 a0: jetAngle - (anim.recoilSuper ? 0.72 : 0.58),
                 a1: jetAngle + (anim.recoilSuper ? 0.72 : 0.58),
                 color: jetColors[Math.floor(Math.random() * jetColors.length)]
@@ -1936,10 +1934,10 @@ Page({
         anim.mode = 'done';
         this.setPopText(
           anim.recoilSuper
-            ? `⚡ 超级反冲 ${anim.recoilSpeedKms} km/s · 飞出星系！`
+            ? `⚡ 超级反冲 ~${anim.recoilSpeedKms} km/s！`
             : anim.recoilHasKick
-              ? `✨ 反冲 ${anim.recoilSpeedKms} km/s 完成！`
-              : '✨ 四阶段合并完成！'
+              ? `✨ 反冲稳定 ~${anim.recoilSpeedKms} km/s`
+              : '✨ 四阶段演示完成！'
         );
         this.setData({
           busy: false,
@@ -2129,14 +2127,14 @@ Page({
       ctx.textAlign = 'center';
       const emptyMsg = this.records.length === 0
         ? '完成合并后，柱子就会在这里长高哦！✨'
-        : `当前「${physics.getMassScaleTierLabel(this.data.chartTierFilter)}」筛选下暂无记录`;
+        : '当前量级筛选暂无记录，切回「全部」查看';
       ctx.fillText(emptyMsg, w / 2, h / 2);
       return;
     }
 
     const isLog = scaleMode === 'log';
     const padL = isLog ? 42 : 38;
-    const padR = 12;
+    const padR = 10;
     const padT = 24;
     const padB = 38;
     const plotW = w - padL - padR;
@@ -2194,7 +2192,7 @@ Page({
 
     const isDense = shown.length >= 6;
     const gap = Math.max(isDense ? 6 : 10, Math.min(isDense ? 14 : 20, plotW / (shown.length * (isDense ? 4.2 : 3.5))));
-    const barW = Math.min(48, (plotW - gap * (shown.length + 1)) / shown.length);
+    const barW = Math.min(44, (plotW - gap * (shown.length + 1)) / shown.length);
     const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
     const maxLblW = Math.max(24, barW + gap - 2);
 
@@ -2203,8 +2201,8 @@ Page({
       let valLabel = '';
       if (isLog) {
         const span = Math.max(1, logScale.maxExp - logScale.minExp);
-        const lv = Math.log10(Math.max(1e-6, rec.energyFoe));
-        const frac = Math.max(0.05, Math.min(1, (lv - logScale.minExp) / span));
+        const lv = Math.log10(Math.max(1e-9, rec.energyFoe));
+        const frac = Math.max(0.04, Math.min(1, (lv - logScale.minExp) / span));
         barH = Math.max(8, frac * plotH);
         valLabel = physics.formatCompactSci(rec.energyFoe, 1);
       } else {
@@ -2255,7 +2253,7 @@ Page({
         const canvas = res[0].node;
         const dpr = getPixelRatio();
         const w = Math.max(240, res[0].width || 300);
-        const h = Math.max(160, res[0].height || 195);
+        const h = Math.max(160, res[0].height || 190);
 
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
