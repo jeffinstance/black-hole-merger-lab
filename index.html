@@ -526,15 +526,7 @@
       cursor: not-allowed;
     }
 
-    /* Real Astronomical Events Row */
-    .real-events-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
+    /* Real Astronomical Events inside Play Bar */
     .real-events {
       display: inline-flex;
       flex-wrap: wrap;
@@ -544,6 +536,15 @@
       border: 1px solid rgba(201, 139, 255, 0.35);
       border-radius: 12px;
       padding: 3px 5px;
+      max-width: 100%;
+    }
+
+    .events-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--sub);
+      padding: 0 6px;
+      white-space: nowrap;
     }
 
     .real-event-btn {
@@ -579,8 +580,8 @@
 
     .event-banner {
       display: none;
-      flex: 1 1 260px;
-      padding: 6px 12px;
+      margin-top: 8px;
+      padding: 7px 12px;
       border-radius: 10px;
       background: rgba(201, 139, 255, 0.14);
       border: 1px solid rgba(201, 139, 255, 0.42);
@@ -693,7 +694,7 @@
     #massBSlider { accent-color: var(--cyan); }
     #massCSlider { accent-color: var(--green); }
 
-    /* Challenge Presets + Big Go Button */
+    /* Real Events + Big Go Button */
     .play-bar {
       display: flex;
       flex-wrap: wrap;
@@ -701,64 +702,6 @@
       justify-content: space-between;
       gap: 8px;
       margin-top: 10px;
-    }
-
-    .missions {
-      display: inline-flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 3px;
-      background: rgba(8, 13, 36, 0.7);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 3px;
-      max-width: 100%;
-      overflow-x: auto;
-    }
-
-    .missions-label {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--sub);
-      padding: 0 6px;
-      white-space: nowrap;
-    }
-
-    .mission-btn {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #cfe0ff;
-      padding: 5px 9px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.14s ease;
-    }
-
-    .mission-btn:hover:not(:disabled) {
-      border-color: rgba(92, 232, 255, 0.45);
-      background: rgba(92, 232, 255, 0.14);
-      color: #ffffff;
-    }
-
-    .mission-btn.active {
-      border-color: var(--cyan);
-      background: rgba(92, 232, 255, 0.24);
-      color: #ffffff;
-    }
-
-    .mission-btn.cleared {
-      color: var(--green);
-      border-color: rgba(82, 240, 168, 0.45);
-    }
-
-    .mission-btn.active.cleared {
-      color: #ffffff;
-      border-color: var(--green);
-      background: rgba(82, 240, 168, 0.24);
     }
 
     .go-wrap {
@@ -1312,29 +1255,17 @@
         </div>
       </div>
 
-      <!-- Challenge Presets + Big Merge Button -->
+      <!-- Real Astronomical Event Presets + Big Merge Button -->
       <div class="play-bar">
-        <div class="missions" role="group" aria-label="推荐挑战关卡">
-          <span class="missions-label">🎯 关卡</span>
-          <button class="mission-btn active" type="button" data-a="10" data-b="10" title="第1关">10+10</button>
-          <button class="mission-btn" type="button" data-a="20" data-b="20" title="第2关">20+20</button>
-          <button class="mission-btn" type="button" data-a="30" data-b="30" title="第3关">30+30</button>
-          <button class="mission-btn" type="button" data-a="40" data-b="40" title="第4关">40+40</button>
-          <button class="mission-btn" type="button" data-a="50" data-b="50" title="第5关">50+50</button>
+        <div id="realEventsGroup" class="real-events" role="group" aria-label="真实天文事件案例">
+          <span class="events-label">🔭 真实案例</span>
         </div>
         <div class="go-wrap">
           <button id="feedStarBtn" class="btn-star" type="button">☀️ 投喂恒星</button>
           <button id="mergeBtn" class="btn-go" type="button">💥 开始合并！</button>
         </div>
       </div>
-
-      <!-- Real Astronomical Event Presets -->
-      <div class="real-events-row">
-        <div id="realEventsGroup" class="real-events" role="group" aria-label="真实天文事件案例">
-          <span class="missions-label">🔭 真实案例</span>
-        </div>
-        <div id="eventBanner" class="event-banner"></div>
-      </div>
+      <div id="eventBanner" class="event-banner"></div>
 
       <!-- 4 Big Kid-Friendly Result Cards -->
       <div class="result-strip">
@@ -1409,7 +1340,7 @@
             </thead>
             <tbody id="logBody">
               <tr>
-                <td colspan="6" class="empty-msg">还没有记录哦～试着依次挑战 10+10、20+20、30+30、40+40、50+50 五关，集齐 5 颗探究星！</td>
+                <td colspan="6" class="empty-msg">还没有记录哦～自由调节质量滑块或选择真实案例，完成 5 组不同总质量的合并，集齐 5 颗探究星！</td>
               </tr>
             </tbody>
           </table>
@@ -1417,7 +1348,7 @@
       </div>
 
       <div id="trophyBanner" class="trophy-banner">
-        <div id="trophyTitle" class="trophy-title">🏆 闯关成功！获得“小小黑洞探险家”勋章！</div>
+        <div id="trophyTitle" class="trophy-title">🏆 探究完成！获得“小小黑洞探险家”勋章！</div>
         <p id="trophyText" class="trophy-text"></p>
         <p class="trophy-note">💡 小提醒：这是“损失比例固定为 5%”简化模型内的规律，不是真实黑洞合并的直接实验验证；真实宇宙中还会受质量比、自旋等因素影响哦！</p>
       </div>
@@ -1434,7 +1365,7 @@
       <ul class="modal-list">
         <li><strong>质能方程 E = mc<sup>2</sup>：</strong>黑洞合并时，消失的质量并不会凭空不见，而是全部变成了强大的引力波能量！</li>
         <li><strong>为什么是 5%？</strong>这是适合小学生探究的简化模型假设。真实黑洞合并的能量损失比例并不是固定 5%，还与<strong>质量比</strong>和<strong>自旋</strong>有关。</li>
-        <li><strong>控制变量小窍门：</strong>推荐玩 10+10、20+20、30+30、40+40、50+50 五关，让两个黑洞质量保持相等（质量比 1:1 不变），只改变总质量，规律看得最清楚！</li>
+        <li><strong>控制变量小窍门：</strong>可自由调质量测试 10+10、20+20、30+30、40+40、50+50 五组，让两个黑洞质量保持相等（质量比 1:1 不变），只改变总质量，规律看得最清楚！</li>
         <li><strong>🟢 三黑洞连环合并（层级合并）：</strong>切换到「3 个黑洞」模式后，先由大橘与小蓝合并并损失 5% 质量，再与小绿发生第二次合并再损失 5%，最终进入振铃阶段！现实中密集星团里真的可能发生这种连环合并。</li>
         <li><strong>☀️ 黑洞吞恒星：</strong>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞的质量变大！点击「投喂恒星」即可观察黑洞吃掉恒星增加 5 个太阳质量。</li>
         <li><strong>🔔 振铃阶段（Ringdown）：</strong>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复成光滑的球形！</li>
@@ -1492,7 +1423,6 @@
         massC: 10,
         soundOn: true,
         records: [],
-        clearedMissions: new Set(),
         trophyCelebrated: false,
         feedToggle: 0,
         anim: {
@@ -1586,7 +1516,6 @@
       const plusB = document.getElementById('plusB');
       const minusC = document.getElementById('minusC');
       const plusC = document.getElementById('plusC');
-      const missionBtns = Array.from(document.querySelectorAll('.mission-btn'));
       const realEventsGroup = document.getElementById('realEventsGroup');
       const eventBanner = document.getElementById('eventBanner');
       const feedStarBtn = document.getElementById('feedStarBtn');
@@ -1914,7 +1843,6 @@
         [massASlider, massBSlider, massCSlider, minusA, plusA, minusB, plusB, minusC, plusC, mergeBtn, feedStarBtn, mode2Btn, mode3Btn, scale1Btn, scale10kBtn, scale100mBtn, highSpinBtn].forEach(el => {
           el.disabled = disabled;
         });
-        missionBtns.forEach(b => (b.disabled = disabled));
         realEventBtns.forEach(b => (b.disabled = disabled));
         if (disabled) {
           mergeBtn.textContent = label || '🌀 旋进合并中...';
@@ -2078,20 +2006,6 @@
           subLoss.textContent = `合并前总质量：${formatMass(initTotal)} 个太阳`;
         }
 
-        const unitTag = state.massScale === 1e8 ? '亿' : (state.massScale === 10000 ? '万' : '');
-        missionBtns.forEach(btn => {
-          const a = Number(btn.dataset.a);
-          const b = Number(btn.dataset.b);
-          const key = `${a}+${b}`;
-          const active = state.bhCount === 3
-            ? (a === state.massA && b === state.massB && a === state.massC)
-            : (a === state.massA && b === state.massB);
-          btn.classList.toggle('active', active);
-          btn.classList.toggle('cleared', state.clearedMissions.has(key));
-          const base = state.bhCount === 3 ? `${a}${unitTag}×3` : `${a}${unitTag}+${b}${unitTag}`;
-          btn.textContent = state.clearedMissions.has(key) ? `${base} ✓` : base;
-        });
-
         if (state.anim.mode === 'idle' || state.anim.mode === 'done') {
           state.anim.isTriple = state.bhCount === 3;
           state.anim.scale = state.massScale;
@@ -2111,17 +2025,6 @@
       plusB.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massB += 5; syncMassUI(); } });
       minusC.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massC -= 5; syncMassUI(); } });
       plusC.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massC += 5; syncMassUI(); } });
-
-      missionBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (isBusy()) return;
-          clearActiveEvent();
-          state.massA = Number(btn.dataset.a);
-          state.massB = Number(btn.dataset.b);
-          if (state.bhCount === 3) state.massC = Number(btn.dataset.a);
-          syncMassUI();
-        });
-      });
 
       function resetStage() {
         state.paused = false;
@@ -2332,7 +2235,7 @@
         if (!hasRecs) {
           logBody.innerHTML = `
             <tr>
-              <td colspan="6" class="empty-msg">还没有记录哦～试着依次挑战 10+10、20+20、30+30、40+40、50+50 五关，集齐 5 颗探究星！</td>
+              <td colspan="6" class="empty-msg">还没有记录哦～自由调节质量滑块或选择真实案例，完成 5 组不同总质量的合并，集齐 5 颗探究星！</td>
             </tr>`;
         } else {
           logBody.innerHTML = state.records
@@ -2391,7 +2294,7 @@
         } else if (state.guess === 'smaller' || state.guess === 'same') {
           trophyTitle.textContent = '🏆 发现新规律！获得“小小黑洞探险家”勋章！';
         } else {
-          trophyTitle.textContent = '🏆 闯关成功！获得“小小黑洞探险家”勋章！';
+          trophyTitle.textContent = '🏆 探究完成！获得“小小黑洞探险家”勋章！';
         }
 
         trophyText.innerHTML =
@@ -2401,7 +2304,6 @@
 
       clearBtn.addEventListener('click', () => {
         state.records = [];
-        state.clearedMissions.clear();
         state.trophyCelebrated = false;
         valLoss.textContent = '等待合并';
         const initTotal = (state.bhCount === 3 ? state.massA + state.massB + state.massC : state.massA + state.massB) * state.massScale;
@@ -3379,10 +3281,6 @@
               if (!anim.recorded && anim.result) {
                 anim.recorded = true;
                 state.records.push(anim.result);
-                const key = `${anim.massA}+${anim.massB}`;
-                if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40' || key === '50+50') {
-                  state.clearedMissions.add(key);
-                }
                 syncMassUI();
                 showResult(anim.result);
                 renderBoard();

@@ -177,6 +177,16 @@ test('精简冗余元素防回归（无 #modeHint、无常驻重置按钮、猜�
   assert.ok(mobile.includes('data-event="TON618"'), 'mobile.html 应包含 TON 618 按钮');
   assert.ok(mobile.includes('data-event="PhoenixA"'), 'mobile.html 应包含凤凰座 A 按钮');
 
+  assert.strictEqual(desktop.includes('mission-btn'), false, 'index.html 不应保留关卡按钮 .mission-btn');
+  assert.strictEqual(desktop.includes('clearedMissions'), false, 'index.html 不应保留 clearedMissions');
+  assert.strictEqual(mobile.includes('level-row'), false, 'mobile.html 不应保留关卡栏 .level-row');
+  assert.strictEqual(mobile.includes('lvl-btn'), false, 'mobile.html 不应保留关卡按钮 .lvl-btn');
+  assert.strictEqual(mobile.includes('clearedLevels'), false, 'mobile.html 不应保留 clearedLevels');
+  assert.strictEqual(mpWxml.includes('level-row'), false, 'lab.wxml 不应保留关卡栏 .level-row');
+  assert.strictEqual(mpWxml.includes('pickPreset'), false, 'lab.wxml 不应保留 pickPreset');
+  assert.strictEqual(mpWxss.includes('.level-row'), false, 'lab.wxss 不应保留 .level-row 样式');
+  assert.strictEqual(mpWxss.includes('.lvl-btn'), false, 'lab.wxss 不应保留 .lvl-btn 样式');
+
   assert.strictEqual(mpWxml.includes('btn-reset'), false, 'lab.wxml 不应保留常驻 .btn-reset');
   assert.strictEqual(mpWxss.includes('.btn-reset'), false, 'lab.wxss 不应保留 .btn-reset 样式');
   assert.ok(mpWxml.includes('max="{{maxMass}}"'), 'lab.wxml 滑块应绑定动态上限 maxMass');
@@ -185,6 +195,8 @@ test('精简冗余元素防回归（无 #modeHint、无常驻重置按钮、猜�
   assert.ok(mobile.includes('guess-card'), '移动版顶部猜想栏应常驻保留');
 
   const mpJs = readText('miniprogram/pages/lab/lab.js');
+  assert.strictEqual(mpJs.includes('pickPreset'), false, 'lab.js 不应保留 pickPreset');
+  assert.strictEqual(mpJs.includes('clearedKeys'), false, 'lab.js 不应保留 clearedKeys');
   assert.ok(mpJs.includes('REAL_EVENTS'), '小程序应接入 REAL_EVENTS');
   assert.ok(mpJs.includes('getMaxBaseMass'), '小程序应接入 getMaxBaseMass');
   assert.ok(mpJs.includes('getLogChartScale'), '小程序应接入 getLogChartScale');

@@ -535,52 +535,6 @@
       flex-shrink: 0;
     }
 
-    .level-row {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 4px;
-      background: rgba(8, 13, 36, 0.62);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 3px;
-    }
-
-    .lvl-btn {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #cfe0ff;
-      padding: 5px 2px;
-      border-radius: 8px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-      text-align: center;
-    }
-
-    .lvl-btn.active {
-      border-color: var(--cyan);
-      background: rgba(92, 232, 255, 0.24);
-      color: #ffffff;
-    }
-
-    .lvl-btn.cleared {
-      color: var(--green);
-      border-color: rgba(82, 240, 168, 0.45);
-    }
-
-    .lvl-btn.active.cleared {
-      color: #ffffff;
-      border-color: var(--green);
-      background: rgba(82, 240, 168, 0.24);
-    }
-
-    .lvl-btn:disabled {
-      opacity: 0.5;
-    }
-
     /* Mode Toggle */
     .mode-row {
       display: flex;
@@ -1356,14 +1310,6 @@
             </div>
           </div>
 
-          <div class="level-row" role="group" aria-label="推荐挑战关卡">
-            <button class="lvl-btn active" type="button" data-a="10" data-b="10">10+10</button>
-            <button class="lvl-btn" type="button" data-a="20" data-b="20">20+20</button>
-            <button class="lvl-btn" type="button" data-a="30" data-b="30">30+30</button>
-            <button class="lvl-btn" type="button" data-a="40" data-b="40">40+40</button>
-            <button class="lvl-btn" type="button" data-a="50" data-b="50">50+50</button>
-          </div>
-
           <div class="event-row" role="group" aria-label="真实天文事件预设">
             <button class="event-btn" type="button" data-event="GW150914">🔭 GW150914</button>
             <button class="event-btn" type="button" data-event="GW190521">GW190521</button>
@@ -1428,7 +1374,7 @@
           <div id="trophyTitle" class="trophy-title">⭐ 探究进度：0 / 5 颗星</div>
           <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
           <p id="trophyDesc" class="trophy-desc">
-            依次试试 <strong>10+10</strong>、<strong>20+20</strong>、<strong>30+30</strong>、<strong>40+40</strong>、<strong>50+50</strong> 五关，就能解锁“小小黑洞探险家”勋章！
+            自由调节质量滑块或选择 🔭 真实案例，完成 <strong>5 组</strong>不同总质量的模拟，就能解锁“小小黑洞探险家”勋章！
           </p>
           <p class="trophy-caution">
             💡 科学提示：本实验假设质量损失固定为 5%，得出的规律是<strong>模型内的计算结果</strong>；真实宇宙还会受质量比、自旋等因素影响。
@@ -1492,7 +1438,7 @@
       <ul class="sheet-list">
         <li><strong>质能方程 E = mc<sup>2</sup>：</strong>黑洞合并时消失的质量会全部转化为强大的引力波能量。</li>
         <li><strong>为什么是 5%？</strong>这是便于小学生探究的简化模型假设。真实黑洞合并的能量损失比例不是固定 5%，还受<strong>质量比</strong>和<strong>自旋</strong>影响。</li>
-        <li><strong>控制变量小窍门：</strong>推荐玩 10+10、20+20、30+30、40+40、50+50 五关，保持质量比 1:1 不变，只改变总质量，规律最清晰！</li>
+        <li><strong>控制变量小窍门：</strong>可自由调质量测试 10+10、20+20、30+30、40+40、50+50 五组，保持质量比 1:1 不变，只改变总质量，规律最清晰！</li>
         <li><strong>🟢 三黑洞连环合并：</strong>切换到「3 个黑洞」模式，大橘与小蓝先合并损失 5% 质量，再与小绿二次合并再损失 5%，最后进入振铃阶段！</li>
         <li><strong>☀️ 黑洞吞恒星：</strong>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞质量变大！点「喂恒星」即可观察黑洞吞噬恒星增加 5 个太阳质量。</li>
         <li><strong>🔔 振铃阶段（Ringdown）：</strong>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复光滑球形！</li>
@@ -1549,7 +1495,6 @@
         massC: 10,
         soundOn: true,
         records: [],
-        clearedLevels: new Set(),
         celebrated: false,
         feedToggle: 0,
         anim: {
@@ -1659,7 +1604,6 @@
       const chartTierBtns = Array.from(document.querySelectorAll('.chart-tier-btn'));
       const exportPngBtn = document.getElementById('exportPngBtn');
       const exportCsvBtn = document.getElementById('exportCsvBtn');
-      const lvlBtns = Array.from(document.querySelectorAll('.lvl-btn'));
       const eventBtns = Array.from(document.querySelectorAll('.event-btn'));
       const eventBanner = document.getElementById('eventBanner');
       const massASlider = document.getElementById('massASlider');
@@ -2053,7 +1997,6 @@
         [massASlider, massBSlider, massCSlider, minusA, plusA, minusB, plusB, minusC, plusC, mergeBtn, feedStarBtn, mode2Btn, mode3Btn, scale1Btn, scale10kBtn, scale100mBtn, highSpinBtn].forEach(el => {
           el.disabled = disabled;
         });
-        lvlBtns.forEach(b => (b.disabled = disabled));
         eventBtns.forEach(b => (b.disabled = disabled));
         if (disabled) {
           mergeBtn.textContent = label || '🌀 旋进合并中...';
@@ -2138,22 +2081,6 @@
           unitLoss.textContent = `共 ${formatMass(initTotal)} ☀️`;
         }
 
-        const unitTag = state.massScale === 1e8 ? '亿' : (state.massScale === 10000 ? '万' : '');
-        lvlBtns.forEach(btn => {
-          const a = Number(btn.dataset.a);
-          const b = Number(btn.dataset.b);
-          const key = `${a}+${b}`;
-          const active = state.bhCount === 3
-            ? (a === state.massA && b === state.massB && a === state.massC)
-            : (a === state.massA && b === state.massB);
-          btn.classList.toggle('active', active);
-          btn.classList.toggle('cleared', state.clearedLevels.has(key));
-          const label = unitTag
-            ? (state.bhCount === 3 ? `${a}${unitTag}×3` : `${a}${unitTag}×2`)
-            : (state.bhCount === 3 ? `${a}×3` : key);
-          btn.textContent = state.clearedLevels.has(key) ? `${label}✓` : label;
-        });
-
         if (state.anim.mode === 'idle' || state.anim.mode === 'done') {
           state.anim.isTriple = state.bhCount === 3;
           state.anim.scale = state.massScale;
@@ -2173,17 +2100,6 @@
       plusB.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massB += 5; syncMassUI(); } });
       minusC.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massC -= 5; syncMassUI(); } });
       plusC.addEventListener('click', () => { if (!isBusy()) { clearActiveEvent(); state.massC += 5; syncMassUI(); } });
-
-      lvlBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (isBusy()) return;
-          clearActiveEvent();
-          state.massA = Number(btn.dataset.a);
-          state.massB = Number(btn.dataset.b);
-          if (state.bhCount === 3) state.massC = Number(btn.dataset.a);
-          syncMassUI();
-        });
-      });
 
       function resetStage() {
         state.paused = false;
@@ -2390,7 +2306,7 @@
           } else if (state.guess === 'smaller' || state.guess === 'same') {
             trophyTitle.textContent = '🏆 发现新规律！“小小黑洞探险家”勋章';
           } else {
-            trophyTitle.textContent = '🏆 闯关成功！“小小黑洞探险家”勋章';
+            trophyTitle.textContent = '🏆 探究完成！“小小黑洞探险家”勋章';
           }
 
           trophyDesc.innerHTML =
@@ -2406,7 +2322,7 @@
           unlockToast.classList.remove('show');
           trophyCard.classList.add('locked');
           trophyTitle.textContent = `⭐ 探究进度：${stars} / 5 颗星`;
-          trophyDesc.innerHTML = `还差 <strong>${5 - stars} 组</strong>不同总质量的模拟！推荐测试 <strong>10+10</strong>、<strong>20+20</strong>、<strong>30+30</strong>、<strong>40+40</strong>、<strong>50+50</strong>。`;
+          trophyDesc.innerHTML = `还差 <strong>${5 - stars} 组</strong>不同总质量的模拟！可自由调节质量滑块或选择上方 <strong>🔭 真实案例</strong>继续探索。`;
         }
 
         if (state.records.length === 0) {
@@ -2451,7 +2367,6 @@
 
       clearBtn.addEventListener('click', () => {
         state.records = [];
-        state.clearedLevels.clear();
         state.celebrated = false;
         valLoss.textContent = '等待合并';
         const initTotal = (state.bhCount === 3 ? state.massA + state.massB + state.massC : state.massA + state.massB) * state.massScale;
@@ -3417,10 +3332,6 @@
                 if (!anim.recorded && anim.result) {
                   anim.recorded = true;
                   state.records.push(anim.result);
-                  const key = `${anim.massA}+${anim.massB}`;
-                  if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40' || key === '50+50') {
-                    state.clearedLevels.add(key);
-                  }
                   syncMassUI();
                   updateResultChips(anim.result);
                   renderCompare();

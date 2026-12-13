@@ -78,14 +78,7 @@ Page({
     stageSuperkick: false,
     stageTagText: '✨ 待命',
     trophyTitle: '⭐ 探究进度：0 / 5 颗星',
-    trophyDesc: '依次试试 10+10、20+20、30+30、40+40、50+50 五组，就能解锁“小小黑洞探险家”勋章！',
-    presets: [
-      { key: '10+10', icon: '🥉', a: 10, b: 10, cleared: false },
-      { key: '20+20', icon: '🥈', a: 20, b: 20, cleared: false },
-      { key: '30+30', icon: '🥇', a: 30, b: 30, cleared: false },
-      { key: '40+40', icon: '👑', a: 40, b: 40, cleared: false },
-      { key: '50+50', icon: '💎', a: 50, b: 50, cleared: false }
-    ],
+    trophyDesc: '自由调节质量滑块或选择 🔭 真实案例，完成 5 组不同总质量的模拟即可解锁“小小黑洞探险家”勋章！',
     realEvents: physics.REAL_EVENTS || [],
     activeEventId: '',
     activeEventDesc: '',
@@ -94,7 +87,6 @@ Page({
 
   onLoad() {
     this.records = [];
-    this.clearedKeys = {};
     this.celebrated = false;
     this.feedToggle = 0;
 
@@ -450,14 +442,6 @@ Page({
     }
   },
 
-  pickPreset(e) {
-    if (this.data.busy) return;
-    const a = Number(e.currentTarget.dataset.a);
-    const b = Number(e.currentTarget.dataset.b);
-    const c = this.data.bhCount === 3 ? a : this.data.massC;
-    this.updateMasses(a, b, c);
-  },
-
   stepMass(e) {
     if (this.data.busy) return;
     const target = e.currentTarget.dataset.target;
@@ -718,15 +702,13 @@ Page({
 
   clearRecords() {
     this.records = [];
-    this.clearedKeys = {};
     this.celebrated = false;
     this.setData({
       latest: null,
       funCompareText: '💡 点「开始合并」，查看释放能量相当于多少颗超新星与多少个太阳一生的能量！',
       recordCount: 0,
       chartUnitExp: String(physics.getEmptyChartExp(this.data.massScale)),
-      displayRecords: [],
-      presets: this.data.presets.map(p => ({ ...p, cleared: false }))
+      displayRecords: []
     });
     this.refreshComparisonState();
     this.resetStage();
@@ -745,7 +727,7 @@ Page({
     const progressPercent = Math.round((stars / 5) * 100);
 
     let trophyTitle = `⭐ 探究进度：${stars} / 5 颗星`;
-    let trophyDesc = `还差 ${5 - stars} 组不同总质量的模拟！推荐测试 10+10、20+20、30+30、40+40、50+50。`;
+    let trophyDesc = `还差 ${5 - stars} 组不同总质量的模拟！可自由调节质量滑块或选择上方 🔭 真实案例继续探索。`;
 
     if (uniqueCount >= 5) {
       const sorted = this.records.slice().sort((a, b) => a.total - b.total);
@@ -758,7 +740,7 @@ Page({
       } else if (this.data.guess === 'smaller' || this.data.guess === 'same') {
         trophyTitle = '🏆 发现新规律！“小小黑洞探险家”勋章';
       } else {
-        trophyTitle = '🏆 闯关成功！“小小黑洞探险家”勋章';
+        trophyTitle = '🏆 探究完成！“小小黑洞探险家”勋章';
       }
 
       trophyDesc = `总质量从 ${low.totalText}☀️ 增至 ${high.totalText}☀️，损失质量与释放能量同步扩大到 ${ratio} 倍！在 5% 模型中，黑洞总质量越大，根据 E=mc² 释放的能量越大。`;
@@ -774,19 +756,13 @@ Page({
       .map((r, idx) => ({ ...r, seq: idx + 1 }))
       .reverse();
 
-    const presets = this.data.presets.map(p => ({
-      ...p,
-      cleared: !!this.clearedKeys[p.key]
-    }));
-
     this.setData({
       stars,
       progressPercent,
       recordCount: this.records.length,
       trophyTitle,
       trophyDesc,
-      displayRecords,
-      presets
+      displayRecords
     });
   },
 
@@ -1445,10 +1421,6 @@ Page({
           if (!anim.recorded && anim.result) {
             anim.recorded = true;
             this.records.push(anim.result);
-            const key = `${anim.massA}+${anim.massB}`;
-            if (key === '10+10' || key === '20+20' || key === '30+30' || key === '40+40' || key === '50+50') {
-              this.clearedKeys[key] = true;
-            }
             this.setData({
               latest: anim.result,
               funCompareText: anim.result.cosmicSummary || '',

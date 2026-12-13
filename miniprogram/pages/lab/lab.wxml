@@ -155,19 +155,6 @@
           </view>
         </view>
 
-        <view class="level-row">
-          <view
-            wx:for="{{presets}}"
-            wx:key="key"
-            class="lvl-btn {{(bhCount === 3 ? (massA === item.a && massB === item.b && massC === item.a) : (massA === item.a && massB === item.b)) ? 'active' : ''}} {{item.cleared ? 'cleared' : ''}} {{busy ? 'disabled' : ''}}"
-            data-a="{{item.a}}"
-            data-b="{{item.b}}"
-            bindtap="pickPreset"
-          >
-            {{scaleUnit ? (bhCount === 3 ? (item.a + scaleUnit + '×3') : (item.a + scaleUnit + '×2')) : (bhCount === 3 ? (item.a + '×3') : item.key)}}{{item.cleared ? '✓' : ''}}
-          </view>
-        </view>
-
         <view class="real-events-row">
           <text class="real-events-tag">🔭 真实案例</text>
           <view class="real-events-grid">
