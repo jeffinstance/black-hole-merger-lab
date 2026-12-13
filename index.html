@@ -1457,6 +1457,7 @@
         computeRecoilDistanceKm,
         formatDistanceKm,
         getRecoilVisualScale,
+        getRecoilMotionProgress,
         REAL_EVENTS,
         getMaxBaseMass,
         formatMass,
@@ -3540,7 +3541,7 @@
           const recDur = clampRecoilDuration(anim.recoilDuration);
           if (anim.mode === 'recoil') {
             const p = Math.min(1, anim.elapsed / recDur);
-            const ease = 1 - Math.pow(1 - p, 3);
+            const ease = getRecoilMotionProgress(p);
             if (anim.recoilHasKick) {
               anim.recoilX = anim.recoilTargetX * ease;
               anim.recoilY = anim.recoilTargetY * ease;
@@ -3552,7 +3553,7 @@
                 // Periodic jet arcs so longer recoil durations stay visually vibrant
                 anim.recoilArcTimer += dt;
                 const arcInterval = anim.recoilSuper ? 0.34 : 0.48;
-                if (anim.recoilArcTimer >= arcInterval && p < 0.85) {
+                if (anim.recoilArcTimer >= arcInterval && p < 0.95) {
                   anim.recoilArcTimer = 0;
                   const jetAngle = anim.recoilDir > 0 ? Math.PI : 0;
                   const fade = 1 - p * 0.65;
@@ -3568,7 +3569,7 @@
                 }
 
                 const sparkProb = anim.recoilSuper ? 0.92 : 0.55;
-                if (p < (anim.recoilSuper ? 0.88 : 0.78) && Math.random() < sparkProb) {
+                if (p < 0.95 && Math.random() < sparkProb) {
                   const count = anim.recoilSuper ? 2 : 1;
                   for (let s = 0; s < count; s++) {
                     const rnd = Math.random();

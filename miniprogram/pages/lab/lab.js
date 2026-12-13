@@ -1612,7 +1612,7 @@ Page({
       if (anim.mode === 'recoil') {
         const recDur = physics.clampRecoilDuration(anim.recoilDuration);
         const p = Math.min(1, anim.elapsed / recDur);
-        const ease = 1 - Math.pow(1 - p, 3);
+        const ease = physics.getRecoilMotionProgress(p);
         if (anim.recoilHasKick) {
           anim.recoilX = anim.recoilTargetX * ease;
           anim.recoilY = anim.recoilTargetY * ease;
@@ -1623,7 +1623,7 @@ Page({
 
             anim.recoilArcTimer += dt;
             const arcInterval = anim.recoilSuper ? 0.34 : 0.48;
-            if (p < 0.85 && anim.recoilArcTimer >= arcInterval) {
+            if (p < 0.95 && anim.recoilArcTimer >= arcInterval) {
               anim.recoilArcTimer = 0;
               const jetAngle = anim.recoilDir > 0 ? Math.PI : 0;
               const jetColors = anim.recoilSuper ? ['#ffd059', '#ff79c6', '#52f0a8', '#5ce8ff'] : ['#52f0a8', '#ffd059'];
@@ -1639,7 +1639,7 @@ Page({
             }
 
             const sparkProb = anim.recoilSuper ? 0.92 : 0.55;
-            if (p < (anim.recoilSuper ? 0.85 : 0.7) && Math.random() < sparkProb) {
+            if (p < 0.95 && Math.random() < sparkProb) {
               const count = anim.recoilSuper ? 2 : 1;
               for (let s = 0; s < count; s++) {
                 const rnd = Math.random();

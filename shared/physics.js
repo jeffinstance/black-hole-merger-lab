@@ -46,6 +46,18 @@
     return 0.25 + 0.75 * ((d - RECOIL_DURATION_MIN) / (RECOIL_DURATION_MAX - RECOIL_DURATION_MIN));
   }
 
+  function getRecoilMotionProgress(p) {
+    const n = Number(p);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    if (n >= 1) return 1;
+    const a = 0.08;
+    const denom = 1 - a / 2;
+    if (n <= a) {
+      return (n * n) / (2 * a * denom);
+    }
+    return (n - a / 2) / denom;
+  }
+
   const SUPERSCRIPT_MAP = {
     '0': '⁰',
     '1': '¹',
@@ -475,6 +487,7 @@
     computeRecoilDistanceKm,
     formatDistanceKm,
     getRecoilVisualScale,
+    getRecoilMotionProgress,
     REAL_EVENTS,
     getMaxBaseMass,
     toSuperscript,

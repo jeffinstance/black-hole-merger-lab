@@ -470,6 +470,28 @@ test('computeRecoilDistanceKm / formatDistanceKm / getRecoilVisualScale（时间
   }
 });
 
+test('getRecoilMotionProgress：极短加速 + 真空匀速滑行（尾段不卡顿）', () => {
+  assert.strictEqual(physics.getRecoilMotionProgress(-0.5), 0);
+  assert.strictEqual(physics.getRecoilMotionProgress(0), 0);
+  assert.strictEqual(physics.getRecoilMotionProgress(NaN), 0);
+  assert.strictEqual(physics.getRecoilMotionProgress(1), 1);
+  assert.strictEqual(physics.getRecoilMotionProgress(1.5), 1);
+
+  const samples = [0, 0.04, 0.08, 0.2, 0.5, 0.7, 0.8, 0.9, 1];
+  for (let i = 1; i < samples.length; i++) {
+    assert.ok(
+      physics.getRecoilMotionProgress(samples[i]) > physics.getRecoilMotionProgress(samples[i - 1]),
+      `getRecoilMotionProgress(${samples[i]}) 应严格大于 (${samples[i - 1]})`
+    );
+  }
+
+  // 验证匀速段斜率恒定与尾段 [0.7, 1.0] 仍有约 31.25% 位移（而非旧三次缓动的 2.7%）
+  const dMid = physics.getRecoilMotionProgress(0.5) - physics.getRecoilMotionProgress(0.2);
+  const dTail = physics.getRecoilMotionProgress(1.0) - physics.getRecoilMotionProgress(0.7);
+  assert.ok(Math.abs(dMid - dTail) < 1e-9, '匀速段 [0.2, 0.5] 与 [0.7, 1.0] 位移增量应完全相等');
+  assert.ok(dTail > 0.30 && dTail < 0.33, `后段 [0.7, 1.0] 位移应约 31.25%，实得 ${dTail}`);
+});
+
 test('getMassScaleTier / getMassScaleTierLabel 与 getLogChartScale', () => {
   assert.strictEqual(physics.getMassScaleTier(1), 'regular');
   assert.strictEqual(physics.getMassScaleTier(10000), 'wan');
