@@ -215,6 +215,71 @@ test('精简冗余元素防回归（无 #modeHint、无常驻重置按钮、猜�
   assert.ok(mpJs.includes('再合并一次'), '小程序完成后应切换主按钮为“再合并一次”');
 });
 
+test('三端功能一致性校验（桌面版 / 移动版 / 微信小程序）', () => {
+  const desktop = readText('index.html');
+  const mobile = readText('mobile.html');
+  const mpWxml = readText('miniprogram/pages/lab/lab.wxml');
+  const mpJs = readText('miniprogram/pages/lab/lab.js');
+  const mpAll = `${mpWxml}\n${mpJs}`;
+
+  // 1. 6 个真实天文案例（桌面/小程序由 REAL_EVENTS 渲染，移动版含全部 6 个 data-event 按钮）
+  assert.ok(desktop.includes('REAL_EVENTS'), '桌面版应接入 REAL_EVENTS');
+  assert.ok(mobile.includes('REAL_EVENTS') && mobile.includes('🔭 真实案例'), '移动版应接入 REAL_EVENTS 与 🔭 真实案例 标签');
+  for (const id of ['GW150914', 'GW190521', 'SgrA', 'M87', 'TON618', 'PhoenixA']) {
+    assert.ok(mobile.includes(`data-event="${id}"`), `移动版缺少真实案例按钮 ${id}`);
+  }
+  assert.ok(mpJs.includes('REAL_EVENTS') && mpWxml.includes('🔭 真实案例'), '小程序应接入 REAL_EVENTS 与 🔭 真实案例 标签');
+
+  // 2. 三端共用能力检查
+  const sharedTokens = [
+    ['getMaxBaseMass', '亿级 600 动态上限'],
+    ['clampRecoilDuration', '1–10 秒反冲时长'],
+    ['getRecoilMotionProgress', '匀速滑行反冲缓动'],
+    ['computeRecoilDistanceKm', '反冲路程计算'],
+    ['formatDistanceKm', '反冲路程格式化'],
+    ['computeCosmicEquivalents', '超新星与太阳一生换算'],
+    ['formatRatio', '对比第 1 次实验倍率'],
+    ['对比第 1 次', '趣味换算栏对比第 1 次实验倍率文案'],
+    ['评级：', '首次合并趣味换算栏评级文案'],
+    ['getLogChartScale', '对比图对数刻度'],
+    ['getMassScaleTier', '对比图量级筛选'],
+    ['0.5×', '0.5× 慢放控制'],
+    ['暂停', '暂停/继续控制'],
+    ['旋进', '四阶段进度条-旋进'],
+    ['并合', '四阶段进度条-并合'],
+    ['振铃', '四阶段进度条-振铃'],
+    ['反冲', '四阶段进度条-反冲'],
+    ['超级反冲', '超级反冲（高速自旋）'],
+    ['万级', '万级量级切换'],
+    ['亿级', '亿级量级切换'],
+    ['3 个黑洞', '三黑洞连环合并模式'],
+    ['600 亿', '科学小卡片亿级上限 600 亿说明'],
+    ['s = v × t', '科学小卡片反冲路程公式说明'],
+    ['TON 618', '科学小卡片 TON 618 说明'],
+    ['凤凰座 A', '科学小卡片凤凰座 A 说明']
+  ];
+  for (const [label, content] of [['index.html', desktop], ['mobile.html', mobile], ['miniprogram', mpAll]]) {
+    for (const [token, desc] of sharedTokens) {
+      assert.ok(content.includes(token), `${label} 缺少三端一致能力：${desc}（${token}）`);
+    }
+  }
+
+  // 3. 对比图三端统一最多展示最近 6 组
+  assert.ok(desktop.includes('maxBars || 6') && desktop.includes('maxBars: 6'), '桌面版对比图应展示最近 6 组');
+  assert.ok(mobile.includes('filtered.slice(-6)'), '移动版对比图应展示最近 6 组');
+  assert.ok(mpJs.includes('opts.maxBars || 6'), '小程序对比图应展示最近 6 组');
+
+  // 4. 三黑洞结果副文案与小程序极简喂恒星徽章
+  assert.ok(mobile.includes('两步连环 · 剩'), '移动版三黑洞损失质量卡应标注连环信息');
+  assert.ok(mpWxml.includes('两步连环 · 剩'), '小程序三黑洞损失质量卡应标注连环信息');
+  assert.ok(mpJs.includes("stageTagText: '☀️ 投喂中'"), '小程序喂恒星徽章应极简为 ☀️ 投喂中');
+  assert.strictEqual(mpJs.includes('黑洞准备吞噬'), false, '小程序不应保留长句子喂恒星徽章');
+  assert.strictEqual(mpJs.includes('roundRect'), false, '小程序不应使用 ctx.roundRect');
+
+  // 5. 桌面版空图表提示同步更新
+  assert.ok(desktop.includes('试试调节质量滑块或点击 🔭 真实案例'), '桌面版空图表副提示应同步更新');
+});
+
 test('全仓库无残留旧单位（容焦 / RONNAJOULE / energyRJ）', () => {
   const targets = [
     path.join(ROOT_DIR, 'shared', 'physics.js'),

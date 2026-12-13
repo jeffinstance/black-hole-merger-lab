@@ -76,7 +76,7 @@
         <view class="chip {{chipPop ? 'pop' : ''}}">
           <view class="chip-label">✨ 损失质量(5%)</view>
           <view class="chip-val gold">{{latest ? latest.lossText + ' ☀️' : '等待合并'}}</view>
-          <view class="chip-unit">{{latest ? '剩 ' + latest.finalMassText + ' ☀️' : '共 ' + initTotalText + ' ☀️'}}</view>
+          <view class="chip-unit">{{latest ? (latest.isTriple ? '两步连环 · 剩 ' : '剩 ') + latest.finalMassText + ' ☀️' : '共 ' + initTotalText + ' ☀️'}}</view>
         </view>
         <view class="chip {{chipPop ? 'pop' : ''}}">
           <view class="chip-label">⚡ 释放能量</view>
@@ -397,10 +397,10 @@
           <text class="sheet-key">🔔 振铃阶段（Ringdown）：</text>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复光滑球形！
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">🚀 反冲与 ⚡ 超级反冲（高速自旋）：</text>普通模式下，两黑洞质量不对称会让引力波朝一侧喷射更强，把新黑洞反方向踢飞（最高约 1800 km/s）；开启「⚡ 超级反冲（高速自旋）」后，高速反向自旋产生的超强非对称引力波反冲可达 2000–5000 km/s（质量越接近反冲越强），远超银河系逃逸速度（约 550 km/s），足以把新黑洞直接踢出星系！
+          <text class="sheet-key">🚀 反冲与 ⚡ 超级反冲（高速自旋）：</text>普通模式下，两黑洞质量不对称会让引力波朝一侧喷射更强，把新黑洞反方向踢飞（最高约 1800 km/s）；开启「⚡ 超级反冲（高速自旋）」后，高速反向自旋产生的超强非对称引力波反冲可达 2000–5000 km/s（质量越接近反冲越强），远超银河系逃逸速度（约 550 km/s），足以把新黑洞直接踢出星系！⏱ 反冲时长支持 1–10 秒自由调节，反冲路程按 s = v × t 随速度与时长同步拉长。
         </view>
         <view class="sheet-item">
-          <text class="sheet-key">🌌 万级 / 🪐 亿级模式（×1万 / ×1亿）：</text>切换到万级或亿级后，黑洞质量自动乘以 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），释放能量同步暴增 1 万倍或 1 亿倍，而画布上黑洞的视觉大小保持不变！
+          <text class="sheet-key">🌌 万级 / 🪐 亿级模式（×1万 / ×1亿）：</text>切换到万级或亿级后，黑洞质量自动乘以 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），亿级最高支持 600 亿 ☀️，并内置 6 个真实天文案例（含 TON 618、凤凰座 A），释放能量同步暴增，而画布上黑洞的视觉大小保持不变！
         </view>
         <view class="sheet-item">
           <text class="sheet-key">动画仅为示意：</text>卡通表情、火花和波纹都是为了直观演示画出的科普示意，不代表真实引力波波形。

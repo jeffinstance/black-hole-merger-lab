@@ -299,22 +299,24 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       margin-top: 12px;
     }
 
     .mode-switch {
       display: inline-flex;
-      gap: 6px;
+      align-items: center;
+      gap: 4px;
       background: rgba(8, 13, 36, 0.72);
       border: 1.5px solid var(--border);
       border-radius: 999px;
-      padding: 4px;
+      padding: 3px;
+      min-height: 36px;
       max-width: 100%;
     }
 
     .mode-switch.scale-switch {
-      gap: 4px;
+      gap: 3px;
     }
 
     .mode-btn {
@@ -322,9 +324,9 @@
       border: none;
       background: transparent;
       color: #b7cdf6;
-      padding: 6px 14px;
+      padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -332,7 +334,7 @@
     }
 
     .mode-btn.scale-btn {
-      padding: 6px 11px;
+      padding: 6px 9px;
     }
 
     .mode-btn.active {
@@ -356,13 +358,15 @@
       appearance: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
       border: 1.5px solid rgba(145, 186, 255, 0.36);
       background: rgba(8, 13, 36, 0.72);
       color: #cfe0ff;
-      padding: 7px 13px;
+      padding: 6px 11px;
+      min-height: 38px;
       border-radius: 999px;
-      font-size: 0.83rem;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -390,13 +394,15 @@
     .recoil-dur-ctrl {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
       border: 1.5px solid rgba(145, 186, 255, 0.34);
       background: rgba(8, 13, 36, 0.72);
       border-radius: 999px;
       padding: 4px 8px;
+      min-height: 38px;
       color: #cfe0ff;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       white-space: nowrap;
       flex-shrink: 0;
@@ -1128,6 +1134,24 @@
       }
     }
 
+    @media (max-width: 885px) {
+      .mode-switch-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        gap: 8px;
+      }
+      .mode-switch-row > .mode-switch,
+      .mode-switch-row > .spin-toggle,
+      .mode-switch-row > .recoil-dur-ctrl {
+        width: 100%;
+      }
+      .mode-switch-row .mode-btn {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+      }
+    }
+
     @media (max-width: 760px) {
       .controls-grid,
       .result-strip,
@@ -1137,15 +1161,15 @@
       .stage-wrap {
         height: 290px;
       }
-      .mode-switch.scale-switch {
-        display: flex;
-        width: 100%;
-      }
       .mode-btn.scale-btn {
-        flex: 1;
-        min-width: 0;
-        padding: 5px 8px;
-        font-size: 0.78rem;
+        padding: 5px 6px;
+        font-size: 0.75rem;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .mode-switch-row {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -1213,16 +1237,16 @@
       <div class="mode-switch-row">
         <div class="mode-switch" role="group" aria-label="黑洞数量模式">
           <button id="mode2Btn" class="mode-btn active" type="button">🟠🔵 2 个黑洞</button>
-          <button id="mode3Btn" class="mode-btn" type="button">🟠🔵🟢 3 个黑洞（连环合并）</button>
+          <button id="mode3Btn" class="mode-btn" type="button" title="3 个黑洞连环合并">🟠🔵🟢 3 个黑洞</button>
         </div>
         <div class="mode-switch scale-switch" role="group" aria-label="质量量级模式">
-          <button id="scale1Btn" class="mode-btn scale-btn active" type="button">☀️ 常规 (5–300)</button>
-          <button id="scale10kBtn" class="mode-btn scale-btn" type="button">🌌 万级 (×1万)</button>
-          <button id="scale100mBtn" class="mode-btn scale-btn" type="button">🪐 亿级 (×1亿)</button>
+          <button id="scale1Btn" class="mode-btn scale-btn active" type="button" title="常规量级：5–300 太阳质量">☀️ 常规</button>
+          <button id="scale10kBtn" class="mode-btn scale-btn" type="button" title="万级量级：×1万 太阳质量">🌌 万级 ×1万</button>
+          <button id="scale100mBtn" class="mode-btn scale-btn" type="button" title="亿级量级：×1亿 太阳质量（最高 600 亿）">🪐 亿级 ×1亿</button>
         </div>
         <button id="highSpinBtn" class="spin-toggle" type="button" aria-pressed="false" title="开启高速自旋后，合并可触发 2000–5000 km/s 超级反冲">⚡ 超级反冲：关</button>
         <div class="recoil-dur-ctrl" title="调节反冲阶段演示时长（1–10 秒）">
-          <span>⏱ 反冲时长</span>
+          <span>⏱ 反冲</span>
           <button id="recoilDurMinus" class="recoil-dur-btn" type="button" aria-label="减少反冲时长">−</button>
           <span id="recoilDurText" class="recoil-dur-val">2秒</span>
           <button id="recoilDurPlus" class="recoil-dur-btn" type="button" aria-label="增加反冲时长">+</button>
@@ -1380,8 +1404,8 @@
         <li><strong>🟢 三黑洞连环合并（层级合并）：</strong>切换到「3 个黑洞」模式后，先由大橘与小蓝合并并损失 5% 质量，再与小绿发生第二次合并再损失 5%，最终进入振铃阶段！现实中密集星团里真的可能发生这种连环合并。</li>
         <li><strong>☀️ 黑洞吞恒星：</strong>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞的质量变大！点击「投喂恒星」即可观察黑洞吃掉恒星增加 5 个太阳质量。</li>
         <li><strong>🔔 振铃阶段（Ringdown）：</strong>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复成光滑的球形！</li>
-        <li><strong>🚀 反冲阶段（Recoil）与 ⚡ 超级反冲（高速自旋）：</strong>普通模式下，两黑洞质量不相等时引力波朝一侧辐射更强，像火箭一样把新黑洞反方向踢飞（最高约 1800 km/s），等质量则几乎留在原地；开启「⚡ 超级反冲（高速自旋）」后，高速反向自旋会产生强烈的非对称引力波反冲，速度飙升至 <strong>2000–5000 km/s</strong>（质量越接近反冲越强），远超银河系逃逸速度（约 550 km/s），能把合并后的黑洞直接踢出星系！</li>
-        <li><strong>🌌 万级 / 🪐 亿级模式（×1万 / ×1亿 太阳质量）：</strong>切换到万级或亿级后，黑洞质量自动扩大 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），释放能量也同步暴增 1 万倍或 1 亿倍，而舞台上黑洞的视觉大小保持不变，方便清晰观察对比！</li>
+        <li><strong>🚀 反冲阶段（Recoil）与 ⚡ 超级反冲（高速自旋）：</strong>普通模式下，两黑洞质量不相等时引力波朝一侧辐射更强，像火箭一样把新黑洞反方向踢飞（最高约 1800 km/s），等质量则几乎留在原地；开启「⚡ 超级反冲（高速自旋）」后，高速反向自旋会产生强烈的非对称引力波反冲，速度飙升至 <strong>2000–5000 km/s</strong>（质量越接近反冲越强），远超银河系逃逸速度（约 550 km/s），能把合并后的黑洞直接踢出星系！⏱ 反冲时长支持 <strong>1–10 秒</strong>自由调节，反冲路程按 <strong>s = v × t</strong> 随速度与时长同步拉长（时间越长、飞得越远）。</li>
+        <li><strong>🌌 万级 / 🪐 亿级模式（×1万 / ×1亿 太阳质量）：</strong>切换到万级或亿级后，黑洞质量自动扩大 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），亿级最高支持 <strong>600 亿 ☀️</strong>，并内置 <strong>6 个真实天文案例</strong>（GW150914、GW190521、人马座 A*、M87*、TON 618、凤凰座 A），释放能量也同步暴增，而舞台上黑洞的视觉大小保持不变，方便清晰观察对比！</li>
         <li><strong>动画说明：</strong>可爱的黑洞眼睛、爆炸火花和波纹都是为了好玩好懂画出来的示意效果，不是真实引力波波形。</li>
         <li><strong>科学常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> 千克；光速 c = 299,792,458 米/秒；1 foe = 10<sup>44</sup> 焦耳（10<sup>51</sup> 尔格，约一次超新星爆发能量）；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
       </ul>
@@ -2345,7 +2369,7 @@
           targetCtx.fillText('点“开始合并”，柱子就会长出来哦！✨', w / 2, h / 2 - 4);
           targetCtx.fillStyle = '#6c84b8';
           targetCtx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
-          targetCtx.fillText('试试 10+10、20+20、30+30、40+40、50+50 或真实天文案例', w / 2, h / 2 + 18);
+          targetCtx.fillText('试试调节质量滑块或点击 🔭 真实案例', w / 2, h / 2 + 18);
           return;
         }
 

@@ -674,14 +674,24 @@
       text-align: center;
     }
 
+    .event-box {
+      background: rgba(8, 13, 36, 0.62);
+      border: 1px solid rgba(255, 208, 89, 0.28);
+      border-radius: 11px;
+      padding: 4px 5px 5px;
+    }
+
+    .event-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #ffe799;
+      padding: 0 3px 4px;
+    }
+
     .event-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
-      background: rgba(8, 13, 36, 0.62);
-      border: 1px solid rgba(255, 208, 89, 0.28);
-      border-radius: 11px;
-      padding: 3px;
     }
 
     .event-btn {
@@ -1286,13 +1296,16 @@
             </div>
           </div>
 
-          <div class="event-row" role="group" aria-label="真实天文事件预设">
-            <button class="event-btn" type="button" data-event="GW150914">🔭 GW150914</button>
-            <button class="event-btn" type="button" data-event="GW190521">GW190521</button>
-            <button class="event-btn" type="button" data-event="SgrA">人马座 A*</button>
-            <button class="event-btn" type="button" data-event="M87">M87*</button>
-            <button class="event-btn" type="button" data-event="TON618">TON 618</button>
-            <button class="event-btn" type="button" data-event="PhoenixA">凤凰座 A</button>
+          <div class="event-box">
+            <div class="event-tag">🔭 真实案例</div>
+            <div class="event-row" role="group" aria-label="真实天文事件预设">
+              <button class="event-btn" type="button" data-event="GW150914">GW150914</button>
+              <button class="event-btn" type="button" data-event="GW190521">GW190521</button>
+              <button class="event-btn" type="button" data-event="SgrA">人马座 A*</button>
+              <button class="event-btn" type="button" data-event="M87">M87*</button>
+              <button class="event-btn" type="button" data-event="TON618">TON 618</button>
+              <button class="event-btn" type="button" data-event="PhoenixA">凤凰座 A</button>
+            </div>
           </div>
           <div id="eventBanner" class="event-banner"></div>
 
@@ -1414,8 +1427,8 @@
         <li><strong>🟢 三黑洞连环合并：</strong>切换到「3 个黑洞」模式，大橘与小蓝先合并损失 5% 质量，再与小绿二次合并再损失 5%，最后进入振铃阶段！</li>
         <li><strong>☀️ 黑洞吞恒星：</strong>恒星靠近黑洞时会被强大的引力拉扯并吞噬，让黑洞质量变大！点「喂恒星」即可观察黑洞吞噬恒星增加 5 个太阳质量。</li>
         <li><strong>🔔 振铃阶段（Ringdown）：</strong>两个黑洞刚合体时形状还不规则，会像刚敲响的大钟一样抖动并放出越来越弱的引力波“余音”，直到恢复光滑球形！</li>
-        <li><strong>🚀 反冲与 ⚡ 超级反冲（高速自旋）：</strong>普通模式下，两黑洞质量不对称会让引力波朝一侧喷射更强，把新黑洞反方向踢飞（最高约 1800 km/s）；开启「⚡ 超级反冲（高速自旋）」后，高速反向自旋产生的超强非对称引力波反冲可达 <strong>2000–5000 km/s</strong>（质量越接近反冲越强），远超银河系逃逸速度（约 550 km/s），足以把新黑洞直接踢出星系！</li>
-        <li><strong>🌌 万级 / 🪐 亿级模式（×1万 / ×1亿）：</strong>切换到万级或亿级后，黑洞质量自动乘以 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），释放能量同步暴增 1 万倍或 1 亿倍，而画布上黑洞的视觉大小保持不变！</li>
+        <li><strong>🚀 反冲与 ⚡ 超级反冲（高速自旋）：</strong>普通模式下，两黑洞质量不对称会让引力波朝一侧喷射更强，把新黑洞反方向踢飞（最高约 1800 km/s）；开启「⚡ 超级反冲（高速自旋）」后，高速反向自旋产生的超强非对称引力波反冲可达 <strong>2000–5000 km/s</strong>（质量越接近反冲越强），远超银河系逃逸速度（约 550 km/s），足以把新黑洞直接踢出星系！⏱ 反冲时长支持 <strong>1–10 秒</strong>可调，反冲路程按 <strong>s = v × t</strong> 随速度与时长同步拉长。</li>
+        <li><strong>🌌 万级 / 🪐 亿级模式（×1万 / ×1亿）：</strong>切换到万级或亿级后，黑洞质量自动乘以 1 万倍或 1 亿倍（如 10 万 ☀️ 到 10 亿 ☀️，接近星系中心超大质量黑洞），亿级最高支持 <strong>600 亿 ☀️</strong>，并内置 <strong>6 个真实天文案例</strong>（含 TON 618、凤凰座 A），释放能量同步暴增，而画布上黑洞的视觉大小保持不变！</li>
         <li><strong>动画仅为示意：</strong>卡通表情、火花和波纹都是为了好玩好懂画出的科普示意，不代表真实引力波波形。</li>
         <li><strong>计算常数：</strong>1 太阳质量 = 1.989 × 10<sup>30</sup> kg；光速 c = 299,792,458 m/s；1 foe = 10<sup>44</sup> 焦耳（10<sup>51</sup> 尔格，约一次超新星爆发能量）；1 吨 TNT = 4.184 × 10<sup>9</sup> 焦耳。</li>
       </ul>
@@ -2232,7 +2245,9 @@
 
       function updateResultChips(res) {
         valLoss.textContent = `${formatMass(res.loss)} ☀️`;
-        unitLoss.textContent = `剩 ${formatMass(res.finalMass)} ☀️`;
+        unitLoss.textContent = res.isTriple
+          ? `两步连环 · 剩 ${formatMass(res.finalMass)} ☀️`
+          : `剩 ${formatMass(res.finalMass)} ☀️`;
         valEnergy.innerHTML = toScientificHTML(res.energyFoe, 2, true);
         valTnt.innerHTML = toScientificHTML(res.tntTons, 2, true);
         const recSpeed = Number.isFinite(res.recoilSpeedKms) ? res.recoilSpeedKms : 0;
@@ -2248,7 +2263,21 @@
             ? `${recDur}秒 · 飞出 ${distText}`
             : '质量对称 · 原地平衡';
         const eq = computeCosmicEquivalents(res.energyFoe, res.energyJ);
-        funCompare.innerHTML = `🌠 <strong>宇宙趣味换算：</strong>这次合并相当于 <strong>${eq.supernovaeText}</strong> 同时爆发，约等于 <strong>${eq.solarLifetimesText}</strong> 的总辐射能量！`;
+        const cosmicPart = `🌠 <strong>宇宙趣味换算：</strong>相当于 <strong>${eq.supernovaeText}</strong>爆发，约 <strong>${eq.solarLifetimesText}</strong>总辐射`;
+        let comparePart = '';
+        if (state.records.length >= 2) {
+          const first = state.records[0];
+          const massMult = res.total / first.total;
+          const energyMult = res.energyJ / first.energyJ;
+          comparePart = Math.abs(energyMult - 1) > 0.01
+            ? (Math.abs(energyMult - massMult) / Math.max(1, massMult) < 0.02
+                ? `对比第 1 次：总质量 ×${formatRatio(massMult)}，能量也正好 ×${formatRatio(energyMult)}！`
+                : `对比第 1 次：总质量 ×${formatRatio(massMult)}，连环合并能量跃升至 ×${formatRatio(energyMult)}！`)
+            : '这次和第 1 次能量一样大，试试换一组更重的黑洞吧！';
+        } else {
+          comparePart = `评级：${res.rank}`;
+        }
+        funCompare.innerHTML = `${cosmicPart} ｜ <strong>${comparePart}</strong>`;
         [chipLoss, chipEnergy, chipTnt, chipRecoil].forEach(el => {
           el.classList.add('pop');
           setTimeout(() => el.classList.remove('pop'), 600);
@@ -2395,7 +2424,7 @@
           return;
         }
 
-        const shown = filtered.slice(-5);
+        const shown = filtered.slice(-6);
         const isLog = state.chartScale === 'log';
         const logInfo = isLog ? getLogChartScale(shown) : null;
         const linInfo = !isLog ? getChartScale(shown, state.massScale) : null;
@@ -2440,9 +2469,11 @@
           ['#ff9ae0', '#9b6dff']
         ];
 
-        const gap = Math.max(10, Math.min(20, plotW / (shown.length * 3.5)));
+        const isDense = shown.length >= 6;
+        const gap = Math.max(isDense ? 6 : 10, Math.min(isDense ? 14 : 20, plotW / (shown.length * (isDense ? 4.2 : 3.5))));
         const barW = Math.min(44, (plotW - gap * (shown.length + 1)) / shown.length);
         const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
+        const maxLblW = Math.max(24, barW + gap - 2);
 
         shown.forEach((rec, i) => {
           let frac = 0;
@@ -2477,16 +2508,16 @@
           chartCtx.fill();
 
           chartCtx.fillStyle = '#fff5cf';
-          chartCtx.font = 'bold 10.5px system-ui, sans-serif';
+          chartCtx.font = isDense ? 'bold 9.5px system-ui, sans-serif' : 'bold 10.5px system-ui, sans-serif';
           chartCtx.textAlign = 'center';
-          chartCtx.fillText(topLabel, x + barW / 2, y - 6);
+          chartCtx.fillText(topLabel, x + barW / 2, y - 6, maxLblW);
 
           chartCtx.fillStyle = '#e5f0ff';
-          chartCtx.font = 'bold 10px "PingFang SC", "Microsoft YaHei", sans-serif';
-          chartCtx.fillText(rec.eventLabel || rec.comboText || `${formatMass(rec.m1)}+${formatMass(rec.m2)}`, x + barW / 2, padT + plotH + 15);
+          chartCtx.font = isDense ? 'bold 9px "PingFang SC", "Microsoft YaHei", sans-serif' : 'bold 10px "PingFang SC", "Microsoft YaHei", sans-serif';
+          chartCtx.fillText(rec.eventLabel || rec.comboText || `${formatMass(rec.m1)}+${formatMass(rec.m2)}`, x + barW / 2, padT + plotH + 15, maxLblW);
           chartCtx.fillStyle = '#8fa8d9';
-          chartCtx.font = '9.5px system-ui, sans-serif';
-          chartCtx.fillText(`共${formatMass(rec.total)}☀️`, x + barW / 2, padT + plotH + 29);
+          chartCtx.font = isDense ? '8.5px system-ui, sans-serif' : '9.5px system-ui, sans-serif';
+          chartCtx.fillText(`共${formatMass(rec.total)}☀️`, x + barW / 2, padT + plotH + 29, maxLblW);
         });
       }
 

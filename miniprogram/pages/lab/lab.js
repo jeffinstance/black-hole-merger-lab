@@ -539,11 +539,7 @@ Page({
       if (this.data.massB < maxM) candidates.push('B');
       if (this.data.bhCount === 3 && this.data.massC < maxM) candidates.push('C');
       if (candidates.length === 0) {
-        this.setData({
-          stageBoom: false,
-          stageRing: false,
-          stageTagText: `🌟 黑洞们都吃饱啦（上限 ${physics.formatMass(maxM * this.data.massScale)} ☀️）`
-        });
+        this.setPopText(`🌟 都吃饱啦（上限 ${physics.formatMass(maxM * this.data.massScale)}☀️）`);
         return;
       }
       target = candidates[this.feedToggle % candidates.length];
@@ -553,11 +549,7 @@ Page({
       const maxM = physics.getMaxBaseMass(sc);
       const baseFm = this.anim.result ? this.anim.result.finalMass : (this.anim.massA + this.anim.massB) * sc * 0.95;
       if ((baseFm + this.anim.mergedExtraMass) / sc >= maxM * 4) {
-        this.setData({
-          stageBoom: false,
-          stageRing: false,
-          stageTagText: '🌟 合体大黑洞已经超大啦！'
-        });
+        this.setPopText('🌟 合体黑洞已经超大啦！');
         return;
       }
       target = 'merged';
@@ -583,14 +575,26 @@ Page({
     this.setData({
       stageBoom: false,
       stageRing: false,
-      stageTagText: target === 'A'
-        ? '☀️ 恒星飞向大橘！黑洞准备吞噬...'
-        : target === 'B'
-          ? '☀️ 恒星飞向小蓝！黑洞准备吞噬...'
-          : target === 'C'
-            ? '☀️ 恒星飞向小绿！黑洞准备吞噬...'
-            : '☀️ 恒星飞向合体大黑洞！'
+      stageTagText: '☀️ 投喂中'
     });
+  },
+
+  buildFunCompareText(res) {
+    if (!res) return '';
+    const eq = physics.computeCosmicEquivalents(res.energyFoe, res.energyJ);
+    const cosmicLine = `🌟 ${eq.summaryText}`;
+    if (this.records.length >= 2) {
+      const first = this.records[0];
+      const massMult = res.total / first.total;
+      const energyMult = res.energyJ / first.energyJ;
+      const ratioLine = Math.abs(energyMult - 1) > 0.01
+        ? (Math.abs(energyMult - massMult) / Math.max(1, massMult) < 0.02
+            ? `对比第 1 次：总质量 ×${physics.formatRatio(massMult)}，能量也正好 ×${physics.formatRatio(energyMult)}！`
+            : `对比第 1 次：总质量 ×${physics.formatRatio(massMult)}，连环合并能量跃升至 ×${physics.formatRatio(energyMult)}！`)
+        : '这次和第 1 次能量一样大，试试换一组更重的黑洞吧！';
+      return `${cosmicLine} ｜ ${ratioLine}`;
+    }
+    return `${cosmicLine} ｜ 评级：${res.rank}`;
   },
 
   startMerge() {
@@ -1409,7 +1413,7 @@ Page({
             this.records.push(anim.result);
             this.setData({
               latest: anim.result,
-              funCompareText: anim.result.cosmicSummary || '',
+              funCompareText: this.buildFunCompareText(anim.result),
               chipPop: true,
               stageStep: 2,
               stageBoom: true,
@@ -1535,7 +1539,7 @@ Page({
           this.records.push(anim.result);
           this.setData({
             latest: anim.result,
-            funCompareText: anim.result.cosmicSummary || '',
+            funCompareText: this.buildFunCompareText(anim.result),
             chipPop: true,
             stageStep: 2,
             stageBoom: true,
@@ -2007,7 +2011,7 @@ Page({
           this.setData({
             massA: nextA,
             ...texts,
-            stageTagText: `☀️ 大橘吞掉恒星！质量增至 ${fmt(nextA * sc)} ☀️`
+            stageTagText: '✨ 待命'
           });
         } else if (fs.target === 'B' && anim.mode === 'idle') {
           const nextB = Math.min(maxM, this.data.massB + fs.mass);
@@ -2018,7 +2022,7 @@ Page({
           this.setData({
             massB: nextB,
             ...texts,
-            stageTagText: `☀️ 小蓝吞掉恒星！质量增至 ${fmt(nextB * sc)} ☀️`
+            stageTagText: '✨ 待命'
           });
         } else if (fs.target === 'C' && anim.mode === 'idle') {
           const nextC = Math.min(maxM, this.data.massC + fs.mass);
@@ -2029,15 +2033,14 @@ Page({
           this.setData({
             massC: nextC,
             ...texts,
-            stageTagText: `☀️ 小绿吞掉恒星！质量增至 ${fmt(nextC * sc)} ☀️`
+            stageTagText: '✨ 待命'
           });
         } else if (fs.target === 'merged' && anim.mode === 'done') {
           anim.mergedExtraMass += fs.mass * sc;
           anim.eatPulseMerged = 1;
-          const baseFm = anim.result ? anim.result.finalMass : total * sc * 0.95;
           anim.floatTexts.push({ x: cx + anim.recoilX, y: cy + anim.recoilY - 26, text: `😋 合体 +${fmt(fs.mass * sc)}☀️`, color: '#e5b8ff', life: 1 });
           this.setData({
-            stageTagText: `☀️ 合体黑洞吞恒星！当前 ${fmt(baseFm + anim.mergedExtraMass)} ☀️`
+            stageTagText: '🎉 完成'
           });
         }
       } else {
@@ -2107,11 +2110,11 @@ Page({
     ctx.restore();
   },
 
-  /* ==================== Chart Canvas 2D & Report Export ==================== */
+  /* ==================== Chart Canvas 2D ==================== */
 
   drawChartOnCtx(ctx, w, h, filteredRecords, scaleMode, options) {
     const opts = options || {};
-    const maxBars = opts.maxBars || 5;
+    const maxBars = opts.maxBars || 6;
     const shown = filteredRecords.slice(-maxBars);
 
     if (shown.length === 0) {
@@ -2189,9 +2192,11 @@ Page({
       }
     }
 
-    const gap = Math.max(10, Math.min(20, plotW / (shown.length * 3.5)));
+    const isDense = shown.length >= 6;
+    const gap = Math.max(isDense ? 6 : 10, Math.min(isDense ? 14 : 20, plotW / (shown.length * (isDense ? 4.2 : 3.5))));
     const barW = Math.min(48, (plotW - gap * (shown.length + 1)) / shown.length);
     const startX = padL + (plotW - (barW * shown.length + gap * (shown.length - 1))) / 2;
+    const maxLblW = Math.max(24, barW + gap - 2);
 
     shown.forEach((rec, i) => {
       let barH = 8;
@@ -2228,16 +2233,16 @@ Page({
       ctx.fill();
 
       ctx.fillStyle = '#fff5cf';
-      ctx.font = 'bold 10.5px sans-serif';
+      ctx.font = isDense ? 'bold 9.5px sans-serif' : 'bold 10.5px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(valLabel, x + barW / 2, y - 6);
+      ctx.fillText(valLabel, x + barW / 2, y - 6, maxLblW);
 
       ctx.fillStyle = '#e5f0ff';
-      ctx.font = 'bold 10px sans-serif';
-      ctx.fillText(rec.eventLabel || rec.comboText || `${rec.m1}+${rec.m2}`, x + barW / 2, padT + plotH + 15);
+      ctx.font = isDense ? 'bold 9px sans-serif' : 'bold 10px sans-serif';
+      ctx.fillText(rec.eventLabel || rec.comboText || `${rec.m1}+${rec.m2}`, x + barW / 2, padT + plotH + 15, maxLblW);
       ctx.fillStyle = '#8fa8d9';
-      ctx.font = '9.5px sans-serif';
-      ctx.fillText(`共${rec.totalText || rec.total}☀️`, x + barW / 2, padT + plotH + 29);
+      ctx.font = isDense ? '8.5px sans-serif' : '9.5px sans-serif';
+      ctx.fillText(`共${rec.totalText || rec.total}☀️`, x + barW / 2, padT + plotH + 29, maxLblW);
     });
   },
 
