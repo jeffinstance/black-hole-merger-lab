@@ -295,8 +295,8 @@ test('三端功能一致性校验（桌面版 / 移动版 / 微信小程序）',
   assert.ok(mpJs.includes('switchTab(e)'), 'lab.js 应实现 switchTab(e)');
   assert.strictEqual(mpWxml.includes('bottom-nav'), false, 'lab.wxml 不应残留废弃的 .bottom-nav');
   assert.strictEqual(mpWxss.includes('.bottom-nav'), false, 'lab.wxss 不应残留废弃的 .bottom-nav');
-  assert.ok(mobile.includes('>2黑洞<') && mobile.includes('>3黑洞<'), 'mobile.html 应使用 2黑洞 / 3黑洞 按钮文案');
-  assert.ok(mpWxml.includes('2黑洞') && mpWxml.includes('3黑洞'), 'lab.wxml 应使用 2黑洞 / 3黑洞 按钮文案');
+  assert.ok(mobile.includes('🟠🔵 2黑洞') && mobile.includes('🟠🔵🟢 3黑洞'), 'mobile.html 应使用 🟠🔵 2黑洞 / 🟠🔵🟢 3黑洞 按钮文案');
+  assert.ok(mpWxml.includes('🟠🔵 2黑洞') && mpWxml.includes('🟠🔵🟢 3黑洞'), 'lab.wxml 应使用 🟠🔵 2黑洞 / 🟠🔵🟢 3黑洞 按钮文案');
 });
 
 test('全仓库无残留旧单位（容焦 / RONNAJOULE / energyRJ）', () => {

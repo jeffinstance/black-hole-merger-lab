@@ -144,26 +144,24 @@
 
       <!-- Control Deck -->
       <view class="deck">
-        <view class="combo-row">
-          <view class="mode-row">
-            <view class="mode-btn {{bhCount === 2 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="2" bindtap="switchMode">
-              2黑洞
-            </view>
-            <view class="mode-btn {{bhCount === 3 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="3" bindtap="switchMode">
-              3黑洞
-            </view>
+        <view class="mode-row">
+          <view class="mode-btn {{bhCount === 2 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="2" bindtap="switchMode">
+            🟠🔵 2黑洞
           </view>
+          <view class="mode-btn {{bhCount === 3 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-count="3" bindtap="switchMode">
+            🟠🔵🟢 3黑洞
+          </view>
+        </view>
 
-          <view class="mode-row scale-row">
-            <view class="mode-btn scale-btn {{massScale === 1 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="1" bindtap="switchScale">
-              常规
-            </view>
-            <view class="mode-btn scale-btn {{massScale === 10000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="10000" bindtap="switchScale">
-              ×1万
-            </view>
-            <view class="mode-btn scale-btn {{massScale === 100000000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="100000000" bindtap="switchScale">
-              ×1亿
-            </view>
+        <view class="mode-row scale-row">
+          <view class="mode-btn scale-btn {{massScale === 1 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="1" bindtap="switchScale">
+            ☀️ 常规
+          </view>
+          <view class="mode-btn scale-btn {{massScale === 10000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="10000" bindtap="switchScale">
+            🌌 万级 ×1万
+          </view>
+          <view class="mode-btn scale-btn {{massScale === 100000000 ? 'active' : ''}} {{busy ? 'disabled' : ''}}" data-scale="100000000" bindtap="switchScale">
+            🪐 亿级 ×1亿
           </view>
         </view>
 
@@ -218,7 +216,7 @@
               disabled="{{busy}}"
               activeColor="#ffd059"
               backgroundColor="rgba(255,255,255,0.18)"
-              block-size="16"
+              block-size="20"
               block-color="#ffd059"
               data-target="A"
               bindchanging="onSliderChange"
@@ -244,7 +242,7 @@
               disabled="{{busy}}"
               activeColor="#5ce8ff"
               backgroundColor="rgba(255,255,255,0.18)"
-              block-size="16"
+              block-size="20"
               block-color="#5ce8ff"
               data-target="B"
               bindchanging="onSliderChange"
@@ -271,7 +269,7 @@
             disabled="{{busy}}"
             activeColor="#52f0a8"
             backgroundColor="rgba(255,255,255,0.18)"
-            block-size="16"
+            block-size="20"
             block-color="#52f0a8"
             data-target="C"
             bindchanging="onSliderChange"
